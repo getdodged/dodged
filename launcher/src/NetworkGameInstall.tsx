@@ -539,6 +539,27 @@ export default function NetworkGameInstall({
           </div>
         </div>
       )}
+      {status.outdatedDeps && status.outdatedDeps.length > 0 && (
+        <div className="notice warn" role="status">
+          <p>{t("Доступно обновление для требуемого пакета файлов:")}</p>
+          <div className="actions">
+            {status.outdatedDeps.map((depKey) =>
+              onOpenGame ? (
+                <button
+                  key={depKey}
+                  type="button"
+                  className="secondary-button small"
+                  onClick={() => onOpenGame(depKey)}
+                >
+                  {t("Открыть пакет {id}", { id: depKey.slice(0, 8) })}
+                </button>
+              ) : (
+                <code key={depKey}>{depKey.slice(0, 8)}</code>
+              ),
+            )}
+          </div>
+        </div>
+      )}
       {status.phase === "downloading" && (
         <div className="install-transfer">
           <DownloadProgress status={status} />

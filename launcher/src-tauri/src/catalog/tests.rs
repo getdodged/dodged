@@ -2442,4 +2442,266 @@ fn deps_v1_games_sharing_uses_group_into_one_card() {
     assert_eq!(games[1]["groupKey"], expected_key);
     assert_eq!(games[0]["group"], "Базовый мир");
     assert_eq!(games[1]["group"], "Базовый мир");
+    assert!(games[0].get("dataOnly").is_none());
+}
+
+/// A game first read while unpicked («Отборочные») skips its cover; once a
+/// subscribed curator picks it without a restart (`card.root == current`),
+/// both `arrived(Purpose::List)` and `shown_header` request its cover, while
+/// unpicked «Отборочные» covers remain refused (policy §6, §9).
+#[test]
+fn cover_is_fetched_when_unpicked_card_joins_curator_without_restart() {
+    use super::commands::image;
+    let dir = tempfile::tempdir().unwrap();
+    let objects = dir.path().join("objects");
+    let delivery = Delivery::default();
+    delivery
+        .open_library(&dodged_core::Paths::for_test(dir.path()))
+        .unwrap();
+    delivery.with_sink_role();
+    let picked_game = crate::ton_reads::game_key_by_id(1).unwrap();
+    let fresh_game = crate::ton_reads::game_key_by_id(2).unwrap();
+    let picked_cover = b"picked game cover bytes";
+    let fresh_cover = b"fresh game cover bytes";
+    let page_manifest = |key: GameKey, title: &str, cover: &[u8]| {
+        json!({
+            "format": 3, "kind": "game", "gameKey": key.to_hex(),
+            "version": "1", "requires": ["native-windows-x64/1"], "permissions": {},
+            "page": {"title": title, "cover": reference(cover)},
+            "payload": {"entrypoint": "Game.exe", "content": reference(title.as_bytes())}
+        })
+    };
+    let root_picked = seal(
+        &objects,
+        &serde_json::to_vec(&page_manifest(picked_game, "Избранная", picked_cover)).unwrap(),
+    );
+    let root_fresh = seal(
+        &objects,
+        &serde_json::to_vec(&page_manifest(fresh_game, "Отборочная", fresh_cover)).unwrap(),
+    );
+    let list = json!({
+        "picks": [{"game": picked_game.to_hex(), "card": {"title": "Избранная"}}],
+        "labels": []
+    });
+    let root_curator = curator_list(&objects, CURATOR, "Куратор", list);
+    let reads: Reads = Arc::new(move |key| match key {
+        key if key == picked_game => Ok(aged(1, root_picked, DAY)),
+        key if key == fresh_game => Ok(aged(2, root_fresh, DAY)),
+        CURATOR => Ok(read(3, root_curator, 3)),
+        _ => anyhow::bail!("no such record"),
+    });
+    let state = showcase_on(delivery.clone(), &objects, 3, &[], reads);
+    let awaited = |state: &Showcase| {
+        let catalog = state.catalog.lock().unwrap();
+        let mut hashes: Vec<Hash> = catalog.fetches.values().map(|f| f.hash).collect();
+        hashes.sort();
+        hashes
+    };
+    let hash = |bytes: &[u8]| *blake3::hash(bytes).as_bytes();
+    let hex = |bytes: &[u8]| hex::encode(hash(bytes));
+
+    // Phase 1: neither game is picked yet — neither cover is requested.
+    refresh(&state);
+    let none: [Hash; 0] = [];
+    assert_eq!(awaited(&state), none);
+    assert_eq!(
+        image(&state, &hex(fresh_cover), fresh_cover.len() as u64),
+        None
+    );
+    assert_eq!(
+        image(&state, &hex(picked_cover), picked_cover.len() as u64),
+        None
+    );
+    assert_eq!(awaited(&state), none, "unpicked covers must never be fetched");
+
+    // Phase 2: subscribe to CURATOR who picks `picked_game` (already in `cards`
+    // with the exact same `root`). Its cover is requested immediately without restart!
+    state.locked().saved.curators.push(CURATOR);
+    refresh(&state);
+    assert_eq!(
+        awaited(&state),
+        vec![hash(picked_cover)],
+        "picked game cover must be fetched right away when curator list arrives"
+    );
+
+    // Phase 3: clear in-flight fetches and verify `catalog_image` (via `shown_header`)
+    // also fetches `picked_cover` on demand, while still refusing `fresh_cover`.
+    state.locked().fetches.clear();
+    assert_eq!(
+        image(&state, &hex(fresh_cover), fresh_cover.len() as u64),
+        None
+    );
+    assert_eq!(awaited(&state), none, "unpicked cover remains refused");
+    assert_eq!(
+        image(&state, &hex(picked_cover), picked_cover.len() as u64),
+        None
+    );
+    assert_eq!(awaited(&state), vec![hash(picked_cover)]);
+    let _ = delivery.stop_role();
+}
+
+/// `GameView` exposes `dataOnly: true` for `deps/1` data-only file packages so
+/// the showcase banner prefers playable games over shared data packs.
+#[test]
+fn game_view_marks_data_only_packages() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_pkg = GameKey([0x61; 32]);
+    let game_pkg = GameKey([0x62; 32]);
+    let data_manifest = json!({
+        "format": 3, "kind": "game", "gameKey": data_pkg.to_hex(),
+        "version": "1", "requires": [dodged_package::DEPS], "permissions": {},
+        "page": {"title": "GTADATA"},
+        "payload": {"content": reference(b"data")}
+    });
+    let game_manifest = json!({
+        "format": 3, "kind": "game", "gameKey": game_pkg.to_hex(),
+        "version": "1", "requires": ["native-windows-x64/1", dodged_package::DEPS],
+        "permissions": {},
+        "page": {"title": "GTA VI"},
+        "payload": {
+            "entrypoint": "launcher.exe",
+            "uses": [data_pkg.to_hex()],
+            "content": reference(b"game")
+        }
+    });
+    let root_data = seal(dir.path(), &serde_json::to_vec(&data_manifest).unwrap());
+    let root_game = seal(dir.path(), &serde_json::to_vec(&game_manifest).unwrap());
+    let list = json!({
+        "picks": [
+            {"game": data_pkg.to_hex(), "card": {"title": "GTADATA"}},
+            {"game": game_pkg.to_hex(), "card": {"title": "GTA VI"}}
+        ],
+        "labels": []
+    });
+    let root_curator = curator_list(dir.path(), CURATOR, "Куратор", list);
+    let source: Reads = Arc::new(move |key| match key {
+        CURATOR => Ok(read(1, root_curator, 1)),
+        k if k == data_pkg => Ok(read(2, root_data, 2)),
+        k if k == game_pkg => Ok(read(3, root_game, 3)),
+        _ => anyhow::bail!("no such record"),
+    });
+    let s = state(dir.path(), 3, &[CURATOR], source);
+    refresh(&s);
+    let shown = serde_json::to_value(view(&s)).unwrap();
+    let games = shown["games"].as_array().unwrap();
+    let data_card = games
+        .iter()
+        .find(|g| g["gameKey"] == json!(data_pkg))
+        .unwrap();
+    let game_card = games
+        .iter()
+        .find(|g| g["gameKey"] == json!(game_pkg))
+        .unwrap();
+    assert_eq!(data_card["dataOnly"], json!(true));
+    assert!(game_card.get("dataOnly").is_none());
+}
+
+/// An unsubscribed Board curator card prefetches up to `BOARD_COVERS` (4)
+/// `pick.cover` thumbnails and exposes them in `BoardView.covers`; opening a
+/// game page exposes `cover`/`header`/`hero` in `PageView` and lets
+/// `shown_header` retry transiently failed `hero` and screenshots after
+/// `open_page` (while refusing them before `open_page`).
+#[test]
+fn board_curator_prefetches_up_to_four_pick_covers_and_opened_page_retries_hero() {
+    use super::commands::image;
+    let dir = tempfile::tempdir().unwrap();
+    let objects = dir.path().join("objects");
+    let delivery = Delivery::default();
+    delivery
+        .open_library(&dodged_core::Paths::for_test(dir.path()))
+        .unwrap();
+    delivery.with_sink_role();
+
+    let board_curator = GameKey([0x77; 32]);
+    let covers: Vec<Vec<u8>> = (1..=5).map(|i| format!("board cover {i}").into_bytes()).collect();
+    let picks: Vec<Value> = (0..5)
+        .map(|i| {
+            json!({
+                "game": GameKey([0x80 + i as u8; 32]).to_hex(),
+                "card": {"title": format!("Игра {i}"), "cover": reference(&covers[i])}
+            })
+        })
+        .collect();
+    let list_bytes = serde_json::to_vec(&json!({"picks": picks, "labels": []})).unwrap();
+    let list_objects: Vec<Value> = covers.iter().map(|c| reference(c)).collect();
+    let curator_manifest = json!({
+        "format": 3, "kind": "curator-list", "gameKey": board_curator.to_hex(),
+        "version": "1", "requires": [], "permissions": {}, "page": {"title": "Доска"},
+        "payload": {"list": reference(&list_bytes), "objects": list_objects}
+    });
+    let root_curator = seal(&objects, &serde_json::to_vec(&curator_manifest).unwrap());
+    seal(&objects, &list_bytes);
+
+    let game = crate::ton_reads::game_key_by_id(1).unwrap();
+    let [g_cover, g_header, g_hero, g_shot] = [
+        b"page cover".as_slice(),
+        b"page header",
+        b"page hero",
+        b"page shot 1",
+    ];
+    let game_manifest = json!({
+        "format": 3, "kind": "game", "gameKey": game.to_hex(),
+        "version": "1", "requires": ["native-windows-x64/1"], "permissions": {},
+        "page": {
+            "title": "С фоном",
+            "cover": reference(g_cover),
+            "header": reference(g_header),
+            "hero": reference(g_hero),
+            "screenshots": [reference(g_shot)]
+        },
+        "payload": {"entrypoint": "Game.exe", "content": reference(b"bin")}
+    });
+    let root_game = seal(&objects, &serde_json::to_vec(&game_manifest).unwrap());
+
+    let reads: Reads = Arc::new(move |key| match key {
+        k if k == board_curator => Ok(read(10, root_curator, 1)),
+        k if k == game => Ok(aged(1, root_game, DAY)),
+        _ => anyhow::bail!("no such record"),
+    });
+    let state = showcase_on(delivery.clone(), &objects, 2, &[], reads);
+    state.locked().board = Some((board_of(&[(board_curator, 9_000)]), 0));
+
+    let awaited = |state: &Showcase| {
+        let catalog = state.catalog.lock().unwrap();
+        let mut hashes: Vec<Hash> = catalog.fetches.values().map(|f| f.hash).collect();
+        hashes.sort();
+        hashes
+    };
+    let hash = |bytes: &[u8]| *blake3::hash(bytes).as_bytes();
+    let hex = |bytes: &[u8]| hex::encode(hash(bytes));
+
+    // 1. Board curator fetches strictly the first 4 pick covers (never the 5th).
+    read_board(&state, &[board_curator]);
+    let mut expected_four: Vec<Hash> = covers[..4].iter().map(|c| hash(c)).collect();
+    expected_four.sort();
+    assert_eq!(awaited(&state), expected_four);
+
+    let shown = serde_json::to_value(view(&state)).unwrap();
+    let b = &shown["board"][0];
+    assert_eq!(b["covers"].as_array().unwrap().len(), 4);
+    assert_eq!(b["covers"][0], reference(&covers[0]));
+    assert_eq!(b["covers"][3], reference(&covers[3]));
+
+    // 2. Refresh fresh card; before `open_page`, hero & screenshot are refused by `image()`.
+    state.locked().fetches.clear();
+    refresh(&state);
+    assert_eq!(image(&state, &hex(g_hero), g_hero.len() as u64), None);
+    assert_eq!(image(&state, &hex(g_shot), g_shot.len() as u64), None);
+    assert!(awaited(&state).is_empty(), "unopened page hero/shot must stay refused");
+
+    // 3. After `open_page`, `PageView` exposes cover/header/hero and transient
+    // failures of hero/screenshot retry via `image()` -> `shown_header`.
+    open_page(&state, game);
+    let pv = serde_json::to_value(super::view::page(&state, game)).unwrap();
+    assert_eq!(pv["cover"], reference(g_cover));
+    assert_eq!(pv["header"], reference(g_header));
+    assert_eq!(pv["hero"], reference(g_hero));
+
+    state.locked().fetches.clear();
+    assert_eq!(image(&state, &hex(g_hero), g_hero.len() as u64), None);
+    assert_eq!(image(&state, &hex(g_shot), g_shot.len() as u64), None);
+    let mut retried = vec![hash(g_hero), hash(g_shot)];
+    retried.sort();
+    assert_eq!(awaited(&state), retried);
+    let _ = delivery.stop_role();
 }

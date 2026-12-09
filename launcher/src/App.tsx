@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAction, usePolled } from "./actions";
 import * as api from "./api";
 import type { ViewState } from "./api";
-import Vip from "./Vip";
+import { VipButton, VipDialog } from "./Vip";
+import VipPromoBanner, { type PromoPlace } from "./VipPromoBanner";
 import Wallet from "./Wallet";
 import Income from "./Income";
 import Titlebar from "./Titlebar";
@@ -15,6 +16,7 @@ import GamesPage from "./GamesPage";
 import DownloadsPage from "./DownloadsPage";
 import SettingsPage from "./SettingsPage";
 import RemoveGameDialog from "./RemoveGameDialog";
+import ReferralDialog from "./ReferralDialog";
 import EarnPanel, { EarnButton } from "./EarnPanel";
 import { PlayerProfile, ServerBrowser } from "./PlayerProfileAndServers";
 import PublishWizard from "./PublishWizard";
@@ -34,6 +36,7 @@ import Dock, {
 import { t, useLang } from "./i18n";
 import {
   linkedGame,
+  paid,
   shownGames,
   store,
   updateLabel,
@@ -42,6 +45,7 @@ import {
 import { short, start } from "./format";
 import Wordmark from "./Wordmark";
 import { EARLY_BUILD } from "./channel";
+import { invalidate } from "./rpcCache";
 import { useCatalog, usePreferences, useSharing } from "./state";
 import { resetThankAccount } from "./Thanks";
 
@@ -51,6 +55,12 @@ const initial: ViewState = {
   savesPath: null,
   appVersion: "",
   vipSplit: api.DEFAULT_VIP_SPLIT,
+  promoReadyAt: null,
+  referralAsked: true,
+  referralCode: null,
+  referralInviter: null,
+  ownReferralCode: null,
+  referralPublishedPeers: 0,
 };
 
 export default function App() {
@@ -75,6 +85,12 @@ export default function App() {
   const openCard = (game: Game) =>
     game.builds && game.groupKey ? setGroup(game.groupKey) : setSelected(game);
   const [earnOpen, setEarnOpen] = useState(false);
+  const [vipOpen, setVipOpen] = useState(false);
+  const [referralOverride, setReferralOverride] =
+    useState<api.ReferralView | null>(null);
+  const [referralModal, setReferralModal] = useState<{
+    game: Game | null;
+  } | null>(null);
   // The one banner «Не удалось завершить действие»: the last refusal of main.
   const { error: actionError, run: action, setError } = useAction();
   const sharing = useSharing(action);
@@ -145,7 +161,10 @@ export default function App() {
 
   useEffect(() => {
     resetThankAccount();
-    if (!api.desktop || !account?.exists || !account.authenticated) return;
+    setReferralOverride(null);
+    if (!api.desktop) return;
+    viewPoll.again();
+    if (!account?.exists || !account.authenticated) return;
     let active = true;
     api
       .walletOpenProfile()
@@ -159,13 +178,18 @@ export default function App() {
   }, [account?.exists, account?.authenticated, account?.address]);
 
   useEffect(() => {
-    if (!selected || earnOpen || gameToRemove) return;
+    if (api.desktop && page === "wallet") viewPoll.again();
+  }, [page]);
+
+  useEffect(() => {
+    if (!selected || earnOpen || gameToRemove || vipOpen || referralModal)
+      return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected, earnOpen, gameToRemove]);
+  }, [selected, earnOpen, gameToRemove, vipOpen, referralModal]);
   // Page changes close a details view explicitly. Keeping this separate from
   // the page effect lets a completed network download open its game details
   // after switching from Downloads to Discover.
@@ -187,6 +211,43 @@ export default function App() {
       setUninstallEpoch((n) => n + 1);
       setGameToRemove(null);
     }
+  };
+  const referralAsked = referralOverride?.asked ?? view.referralAsked ?? true;
+  const referralCode =
+    referralOverride?.inviterCode ?? view.referralCode ?? null;
+  const referralInviter =
+    referralOverride?.referrer ?? view.referralInviter ?? null;
+  const ownReferralCode =
+    referralOverride?.ownCode ?? view.ownReferralCode ?? null;
+  const referralPublishedPeers =
+    referralOverride?.publishedPeers ?? view.referralPublishedPeers ?? 0;
+  const requestDownload = (game: Game, knownFree?: boolean) => {
+    const isFree = knownFree ?? !paid(game);
+    const activeDownload = status.downloads.some((d) => d.gameKey === game.id);
+    if (
+      api.desktop &&
+      isFree &&
+      !known.installed.has(game.id) &&
+      !activeDownload &&
+      !referralAsked &&
+      !referralCode &&
+      !referralInviter
+    ) {
+      setReferralModal({ game });
+      return;
+    }
+    void sharing.download(game.id);
+  };
+  const onReferralSaved = (saved: api.ReferralView) => {
+    setReferralOverride(saved);
+    invalidate("vip:", { refetch: true });
+    viewPoll.again();
+  };
+  const onReferralDone = (saved: api.ReferralView) => {
+    const game = referralModal?.game ?? null;
+    onReferralSaved(saved);
+    setReferralModal(null);
+    if (game) void sharing.download(game.id);
   };
   const error = actionError ?? sharing.error ?? viewPoll.error ?? view.error;
   const canManage = !removal.busy && api.desktop;
@@ -290,6 +351,8 @@ export default function App() {
   const opened =
     selected &&
     (known.games.find((game) => game.id === selected.id) ?? selected);
+  const promoPlace: PromoPlace | null =
+    opened || group ? "game" : page === "wallet" ? null : page;
 
   if (entry !== "ready") {
     return (
@@ -510,7 +573,7 @@ export default function App() {
                 onDownload={
                   known.installed.has(opened.id)
                     ? undefined
-                    : () => void sharing.download(opened.id)
+                    : (free?: boolean) => requestDownload(opened, free)
                 }
                 onPause={() => void sharing.pause(opened.id)}
                 downloadBusy={
@@ -569,11 +632,17 @@ export default function App() {
                       gameProcessAlive={status.gameProcessAlive}
                       onReady={() => setPage("discover")}
                       onAccountChange={setAccount}
+                      ownReferralCode={ownReferralCode}
+                      referralPublishedPeers={referralPublishedPeers}
+                      referralCode={referralCode}
+                      referralInviter={referralInviter}
+                      onReferralSaved={onReferralSaved}
+                      onOpenReferral={() => setReferralModal({ game: null })}
                       vip={
-                        <Vip
+                        <VipButton
                           key={accountAddress ?? ""}
-                          games={known.games}
                           account={accountAddress}
+                          onOpen={() => setVipOpen(true)}
                         />
                       }
                       profile={
@@ -610,7 +679,7 @@ export default function App() {
                     onRemove={requestRemoval}
                     onLibrary={() => goToPage("library")}
                     onOpenPublish={() => goToPage("publish")}
-                    onDownload={(game) => void sharing.download(game.id)}
+                    onDownload={(game) => requestDownload(game)}
                     onPause={(game) => void sharing.pause(game.id)}
                     onPlay={playGame}
                     onStop={stopGame}
@@ -684,6 +753,29 @@ export default function App() {
               );
             }}
             onClose={() => setEarnOpen(false)}
+          />
+        )}
+        {api.desktop && promoPlace && (
+          <VipPromoBanner
+            place={promoPlace}
+            dock={dock}
+            promoReadyAt={view.promoReadyAt ?? null}
+            onOpen={() => setVipOpen(true)}
+          />
+        )}
+        {vipOpen && (
+          <VipDialog
+            open
+            onClose={() => setVipOpen(false)}
+            games={known.games}
+            account={accountAddress}
+          />
+        )}
+        {referralModal && (
+          <ReferralDialog
+            gameTitle={referralModal.game?.title ?? null}
+            onDone={onReferralDone}
+            onCancel={() => setReferralModal(null)}
           />
         )}
         {gameToRemove && (

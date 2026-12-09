@@ -3,14 +3,14 @@
 //!
 //! 1. `BuyVip { queryId, amount, treasuryBps, vipKey }` from the player's
 //!    wallet to its standalone companion `VipPass` sends Treasury its upfront
-//!    share ([`VIP_SPLIT`], 50 %; on-chain floor `>= 15 %`) via `Fee` and locks
-//!    the remaining escrow (50 %) + gas reserve for `VIP_TERM` (30 days).
+//!    share ([`VIP_SPLIT`], 70 %; on-chain floor `>= 15 %`) via `Fee` and locks
+//!    the remaining escrow (30 %) + gas reserve for `VIP_TERM` (30 days).
 //! 2. During the 30-day period, the background keeper checks local playtime in
 //!    `[until - VIP_TERM, until)` (`dodged_core::played::between`) and signs
 //!    external `UpdatePlan` messages with `WalletStore::vip_signer()` (`vipKey`,
 //!    no wallet key and no window), updating the bps weights of free-game
-//!    authors (role 6, 40 % of VIP = 80 % of escrow) and BLAKE3-verified
-//!    seeders (role 7, 10 % of VIP = 20 % of escrow).
+//!    authors (role 6, 24 % of VIP = 80 % of escrow) and BLAKE3-verified
+//!    seeders (role 7, 6 % of VIP = 20 % of escrow).
 //! 3. Once `now >= until`, the player's launcher — or any network keeper after
 //!    the 24 h grace window — broadcasts permissionless `Distribute`, paying
 //!    each `Share`, sending any unallocated remainder to Treasury as plain
@@ -27,15 +27,15 @@ use super::payment::{
 use super::sdk_host::{forget_vip, note_vip};
 use super::sign::{send_after_window, Outgoing, Window};
 use super::wallet_commands::{
-    covers_with_fee, dollars, dollars_within, gram, gram_of_dollars, rate_line, wallet,
-    wallet_address, MAX_PAYMENT, USD, WALLET_FEE,
+    address_shown, covers_with_fee, dollars, dollars_within, gram, gram_of_dollars, rate_line,
+    wallet, wallet_address, MAX_PAYMENT, USD, WALLET_FEE,
 };
 use crate::ton_reads::{self, Freshness};
 use crate::work::text;
 use dodged_sdk_proto::ids::GameKey;
 use dodged_ton::lite::pool::ReadError;
 use dodged_ton::providers::VipPass;
-use dodged_ton::read::{GameMutable, VipPeriod, ROLE_VIP, ROLE_VIP_SEEDER};
+use dodged_ton::read::{GameMutable, VipPeriod, ROLE_VIP, ROLE_VIP_CURATOR, ROLE_VIP_SEEDER};
 use dodged_ton::vip::VipPlanLine;
 use dodged_ton::Family;
 use num_bigint::BigUint;
@@ -59,14 +59,32 @@ pub struct VipSplit {
     pub curator_bps: u32,
 }
 
-/// Default VIP split — edit this single constant and rebuild the launcher to
-/// change shares anytime without touching or redeploying contracts.
+/// Default VIP split without a bound referrer — edit this single constant and
+/// rebuild the launcher to change shares anytime without touching contracts.
 pub(crate) const VIP_SPLIT: VipSplit = VipSplit {
-    treasury_bps: 5_000, // 50 % казна сразу
-    author_bps: 4_000,   // 40 % авторам бесплатных игр (80 % эскроу)
-    seeder_bps: 1_000,   // 10 % раздающим этих игр (20 % эскроу)
-    curator_bps: 0,      //  0 % кураторам (роль 8 поддерживается контрактом)
+    treasury_bps: 7_000, // 70 % казна сразу
+    author_bps: 2_400,   // 24 % авторам бесплатных игр (80 % эскроу)
+    seeder_bps: 600,     //  6 % раздающим этих игр (20 % эскроу)
+    curator_bps: 0,      //  0 % (при наличии рефовода 10 % из казны идут по роли 8)
 };
+
+/// Share of VIP redirected from Treasury to the bound inviter (`ROLE_VIP_CURATOR`,
+/// role 8, `game_id = 0` in `VipPass` escrow): 10 % (`70 % -> 60 %` Treasury).
+pub(crate) const VIP_REFERRAL_BPS: u32 = 1_000;
+
+/// Effective VIP split given whether a valid inviter is active for the payment.
+pub(crate) fn vip_split_for(has_referrer: bool) -> VipSplit {
+    if has_referrer {
+        VipSplit {
+            treasury_bps: VIP_SPLIT.treasury_bps - VIP_REFERRAL_BPS,
+            author_bps: VIP_SPLIT.author_bps,
+            seeder_bps: VIP_SPLIT.seeder_bps,
+            curator_bps: VIP_SPLIT.curator_bps + VIP_REFERRAL_BPS,
+        }
+    } else {
+        VIP_SPLIT
+    }
+}
 
 /// The smallest sum of one payment, micro-USD₮: 10 $ (the largest is
 /// [`MAX_PAYMENT`]). The player chooses it in dollars; the window and the
@@ -336,8 +354,12 @@ pub struct Support {
     /// Local games played `>= MIN_PLAY` during the open period
     /// (`[end - VIP_TERM, end)`), longest first; empty when no period is open.
     played: Vec<Played>,
-    /// Active split policy (`VIP_SPLIT`), in basis points.
+    /// Active split policy (`vip_split_for`), in basis points.
     split: VipSplit,
+    /// Friendly TON address (`UQ…`) of the inviter active for this period / next buy.
+    referrer: Option<String>,
+    /// 5-digit referral code of the bound inviter, if any.
+    inviter_code: Option<String>,
     days: u64,
     max_games: usize,
     /// The smallest payment, micro-USD₮.
@@ -358,8 +380,11 @@ fn status(
     chain: Result<Option<(VipPass, u32)>, String>,
     now: u64,
     family: &Family,
+    referrer: Option<&TonAddress>,
 ) -> Support {
     let vip = &family.vip;
+    let inviter_code = referrer
+        .and_then(|_| super::referral::bound_inviter_code(state, wallet_address().as_ref(), family));
     let (chain, mut error) = match chain {
         Ok(chain) => (chain, None),
         Err(error) => (None, Some(error)),
@@ -404,7 +429,9 @@ fn status(
         end,
         pot,
         played,
-        split: VIP_SPLIT,
+        split: vip_split_for(referrer.is_some()),
+        referrer: referrer.map(|addr| address_shown(addr, false)),
+        inviter_code,
         days: u64::from(vip.term) / 86_400,
         max_games: MAX_GAMES,
         min: MIN_SUM.to_string(),
@@ -421,13 +448,20 @@ fn read_status() -> anyhow::Result<Support> {
     let chain = match &wallet {
         Some(wallet) => match ton_reads::vip_pass_at(wallet, Freshness::Action) {
             Ok((pass, at)) => {
-                observe_vip(wallet, &pass, at);
+                let changed = observe_vip(wallet, &pass, at);
                 let active_until = pass
                     .as_active()
                     .filter(|p| p.open_at(at))
                     .map_or(0, |p| p.until);
                 note_vip(wallet.clone(), active_until);
-                if pass.as_active().is_some_and(|p| p.distributable_at(at)) {
+                let needs_initial_plan = changed
+                    && pass
+                        .as_active()
+                        .and_then(|p| p.period.as_ref())
+                        .is_some_and(|per| {
+                            at < per.until && per.escrow > BigUint::ZERO && per.plan.is_empty()
+                        });
+                if pass.as_active().is_some_and(|p| p.distributable_at(at)) || needs_initial_plan {
                     super::keeper::wake_vip();
                 }
                 Ok(Some((pass, at)))
@@ -436,7 +470,20 @@ fn read_status() -> anyhow::Result<Support> {
         },
         None => Ok(None),
     };
-    Ok(status(&state, chain, now, family))
+    let open_period_start = chain
+        .as_ref()
+        .ok()
+        .and_then(|o| o.as_ref())
+        .and_then(|(pass, at)| {
+            let per = pass.as_active()?.period.as_ref()?;
+            (*at < per.until || per.escrow > BigUint::ZERO)
+                .then(|| u64::from(per.until.saturating_sub(family.vip.term)))
+        });
+    let referrer = match (&wallet, open_period_start) {
+        (Some(payer), Some(start)) => super::referral::period_referrer(&state, payer, start, family),
+        _ => super::referral::bound_referrer(&state, wallet.as_ref(), family),
+    };
+    Ok(status(&state, chain, now, family, referrer.as_ref()))
 }
 
 /// «VIP» of this account: the `VipPass` read with proofs at a fresh head and
@@ -448,8 +495,9 @@ pub async fn support_status() -> Result<Support, String> {
 }
 
 /// «VIP на 30 дней» for `amount` dollars (`MIN_SUM`..=`MAX_PAYMENT`), paid in
-/// GRAM at `lastRate` via `BuyVip` (50 % Treasury upfront + 50 % 30-day locked
-/// escrow). Nothing is sent before the native confirmation window.
+/// GRAM at `lastRate` via `BuyVip` (70 % Treasury upfront + 30 % 30-day locked
+/// escrow, or 60 % Treasury + 40 % escrow with a bound inviter). Nothing is
+/// sent before the native confirmation window.
 #[tauri::command]
 pub async fn support_pay(amount: String) -> Result<Support, String> {
     crate::work::blocking(move || pay(offered(&amount)?)).await
@@ -667,19 +715,15 @@ fn plan_vip_bps(
     split: VipSplit,
     max_payouts: usize,
     games: &[GameInput],
+    referrer: Option<&TonAddress>,
 ) -> Vec<VipPlanLine> {
     let bps_sum = split.treasury_bps + split.author_bps + split.seeder_bps + split.curator_bps;
     let non_treasury_bps = split.author_bps + split.seeder_bps + split.curator_bps;
-    let active_games: Vec<&GameInput> = games
-        .iter()
-        .filter(|g| g.weight > 0)
-        .take(MAX_GAMES.min(max_payouts))
-        .collect();
 
     if bps_sum != 10_000
         || non_treasury_bps == 0
-        || active_games.is_empty()
         || *escrow == BigUint::ZERO
+        || max_payouts == 0
     {
         return Vec::new();
     }
@@ -694,27 +738,51 @@ fn plan_vip_bps(
     );
     let base_author_bps = pools[0];
     let base_seeder_bps = pools[1];
+    let base_ref_bps = pools[2];
 
-    let author_slots = active_games
+    let ref_line = referrer.and_then(|dest| {
+        (base_ref_bps > 0 && (escrow * u32::from(base_ref_bps)) / 10_000u32 >= *min_payout).then(
+            || VipPlanLine {
+                dest: dest.clone(),
+                bps: base_ref_bps,
+                game_id: 0,
+                role: ROLE_VIP_CURATOR,
+            },
+        )
+    });
+    let game_slots = max_payouts.saturating_sub(usize::from(ref_line.is_some()));
+    let active_games: Vec<&GameInput> = games
         .iter()
-        .filter(|g| g.author.is_some() && base_author_bps > 0)
-        .count();
-    let seeder_slots = max_payouts.saturating_sub(author_slots);
+        .filter(|g| g.weight > 0)
+        .take(MAX_GAMES.min(game_slots))
+        .collect();
 
-    let seeder_lines = split_seeders_bps(
-        escrow,
-        base_seeder_bps,
-        min_payout,
-        &active_games,
-        seeder_slots,
-    );
-    let author_pool_bps = if seeder_lines.is_empty() && base_author_bps > 0 {
-        base_author_bps.saturating_add(base_seeder_bps)
-    } else {
-        base_author_bps
-    };
-    let mut lines = split_authors_bps(escrow, author_pool_bps, min_payout, &active_games);
-    lines.extend(seeder_lines);
+    let mut lines = Vec::new();
+    if !active_games.is_empty() && game_slots > 0 {
+        let author_slots = active_games
+            .iter()
+            .filter(|g| g.author.is_some() && base_author_bps > 0)
+            .count();
+        let seeder_slots = game_slots.saturating_sub(author_slots);
+
+        let seeder_lines = split_seeders_bps(
+            escrow,
+            base_seeder_bps,
+            min_payout,
+            &active_games,
+            seeder_slots,
+        );
+        let author_pool_bps = if seeder_lines.is_empty() && base_author_bps > 0 {
+            base_author_bps.saturating_add(base_seeder_bps)
+        } else {
+            base_author_bps
+        };
+        lines = split_authors_bps(escrow, author_pool_bps, min_payout, &active_games);
+        lines.extend(seeder_lines);
+    }
+    if let Some(line) = ref_line {
+        lines.push(line);
+    }
     debug_assert!(lines.len() <= max_payouts);
     lines
 }
@@ -843,13 +911,20 @@ fn plan_pacing(
     }
 }
 
-fn plan_input_hash(played: &[(String, u64)], seeders_digest: &[u8; 32]) -> [u8; 32] {
+fn plan_input_hash(
+    played: &[(String, u64)],
+    seeders_digest: &[u8; 32],
+    referrer: Option<&TonAddress>,
+) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
     for (k, secs) in played {
         h.update(k.as_bytes());
         h.update(&secs.to_le_bytes());
     }
     h.update(seeders_digest);
+    if let Some(addr) = referrer {
+        h.update(addr.hash_part.as_slice());
+    }
     *h.finalize().as_bytes()
 }
 
@@ -956,12 +1031,14 @@ pub(super) fn sync_plan(
     // Local playtime + unsettled seeder bytes pre-filter BEFORE DPAPI vault
     // decrypt and BEFORE any extra TON RPC!
     let start = u64::from(period.until.saturating_sub(family.vip.term));
+    let referrer = super::referral::period_referrer(state, payer, start, family);
+    let split = vip_split_for(referrer.is_some());
     let played: Vec<(String, u64)> =
         dodged_core::played::between(state, start, u64::from(period.until))
             .into_iter()
             .filter(|(_, seconds)| *seconds >= MIN_PLAY)
             .collect();
-    if played.is_empty() {
+    if played.is_empty() && referrer.is_none() {
         return Ok(None);
     }
     let candidates: Vec<(GameKey, u64)> = played
@@ -971,7 +1048,7 @@ pub(super) fn sync_plan(
         .collect();
     let candidate_keys: Vec<GameKey> = candidates.iter().map(|(g, _)| *g).collect();
     let seeders_digest = vip_fresh_digest(state, &candidate_keys);
-    let cur_hash = plan_input_hash(&played, &seeders_digest);
+    let cur_hash = plan_input_hash(&played, &seeders_digest, referrer.as_ref());
     if let Some(KnownVip::Open {
         until,
         seq,
@@ -994,8 +1071,11 @@ pub(super) fn sync_plan(
         return Ok(None);
     }
 
-    let (games, seeders_incomplete) =
-        verify_candidates(state, payer, &candidates).map_err(anyhow::Error::msg)?;
+    let (games, seeders_incomplete) = if candidates.is_empty() {
+        (Vec::new(), false)
+    } else {
+        verify_candidates(state, payer, &candidates).map_err(anyhow::Error::msg)?
+    };
     if seeders_incomplete {
         // Some candidate seeders still lack fresh TON `payout_allowed` verdicts:
         // defer rather than broadcasting a seederless plan or freezing `next_check_at = 0`.
@@ -1008,9 +1088,10 @@ pub(super) fn sync_plan(
     let new_plan = plan_vip_bps(
         &period.escrow,
         &min_payout,
-        VIP_SPLIT,
+        split,
         family.vip.max_payouts,
         &games,
+        referrer.as_ref(),
     );
 
     match plan_pacing(period, &new_plan, at, family.vip.max_updates) {
@@ -1113,7 +1194,9 @@ fn pay(usd: u128) -> Result<Support, String> {
         ));
     }
 
-    let treasury_bps = VIP_SPLIT.treasury_bps as u16;
+    let referrer = super::referral::bound_referrer(&state, Some(&payer), family);
+    let split = vip_split_for(referrer.is_some());
+    let treasury_bps = split.treasury_bps as u16;
     let nano_big = BigUint::from(nano);
     let treasury_part_big = &nano_big * u32::from(treasury_bps) / 10_000u32;
     let escrow_big = &nano_big - &treasury_part_big;
@@ -1174,11 +1257,13 @@ fn pay(usd: u128) -> Result<Support, String> {
         treasury_part,
         escrow,
         total_reserve,
-        VIP_SPLIT,
+        split,
+        referrer.as_ref(),
         family.vip.term,
     );
     let mark_sent = || -> u64 {
         let sent_now = crate::freshness::unix_now();
+        super::referral::note_vip_buy(&state, &payer, sent_now, referrer.as_ref());
         mark_pending_vip_tx(&payer);
         forget_vip();
         // Schedule a background check ~30 s later (after block inclusion) instead of
@@ -1189,7 +1274,13 @@ fn pay(usd: u128) -> Result<Support, String> {
     match send_after_window(Window::Question(&asked), || Ok(vec![message])) {
         Ok(Some(_)) => {
             let sent_now = mark_sent();
-            Ok(status(&state, Ok(Some((pass, at))), sent_now, family))
+            Ok(status(
+                &state,
+                Ok(Some((pass, at))),
+                sent_now,
+                family,
+                referrer.as_ref(),
+            ))
         }
         Ok(None) => Err("VIP не оформлен: оплата не подтверждена в окне DODGED.".to_owned()),
         Err(err) => {
@@ -1234,6 +1325,15 @@ fn buy_message(
 /// Treasury share, 30-day locked escrow, silent background plan updates funded
 /// by the gas reserve, permissionless end-of-month `Distribute`, IP-to-wallet
 /// privacy notice for seeders, and non-refund / non-auto-renew disclosure.
+fn short_addr(addr: &TonAddress) -> String {
+    let s = address_shown(addr, false);
+    if s.len() > 14 {
+        format!("{}…{}", &s[..6], &s[s.len() - 5..])
+    } else {
+        s
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn question(
     usd: u128,
@@ -1243,6 +1343,7 @@ fn question(
     escrow: u128,
     reserve: u128,
     split: VipSplit,
+    referrer: Option<&TonAddress>,
     term: u32,
 ) -> String {
     let days = term / 86_400;
@@ -1263,15 +1364,31 @@ fn question(
         let e_pct = 100 - t_pct;
         let a_pct = split.author_bps / 100;
         let s_pct = split.seeder_bps / 100;
+        let r_pct = split.curator_bps / 100;
         lines.push(format!(
             "{t_pct} % ({} GRAM) уйдёт в казну сети сразу; {e_pct} % ({} GRAM) заблокируется на вашем контракте VIP на {days} дней.",
             gram(treasury_part),
             gram(escrow),
         ));
-        lines.push(format!(
-            "В течение {days} дней лаунчер будет в фоне обновлять план выплат по реально сыгранным бесплатным играм ({a_pct} % авторам, {s_pct} % раздающим, без окна кошелька — за счёт запаса на газ {} GRAM). В конце срока любой участник сети вызовет распределение, а неиспользованный запас на газ вернётся сдачей. Если бесплатных игр не будет, вся заблокированная сумма уйдёт в казну.",
-            gram(reserve),
-        ));
+        if r_pct > 0 {
+            if let Some(ref_addr) = referrer {
+                lines.push(format!(
+                    "Из заблокированной суммы {r_pct} % от VIP пойдёт пригласившему ({}), а по реально сыгранным бесплатным играм — {a_pct} % авторам и {s_pct} % раздающим (лаунчер в фоне обновляет план выплат без окна кошелька за счёт запаса на газ {} GRAM). В конце срока любой участник сети вызовет распределение, а неиспользованный запас на газ вернётся сдачей. Если бесплатных игр не будет, нераспределённый остаток уйдёт в казну.",
+                    short_addr(ref_addr),
+                    gram(reserve),
+                ));
+            } else {
+                lines.push(format!(
+                    "В течение {days} дней лаунчер будет в фоне обновлять план выплат по реально сыгранным бесплатным играм ({a_pct} % авторам, {s_pct} % раздающим, без окна кошелька — за счёт запаса на газ {} GRAM). В конце срока любой участник сети вызовет распределение, а неиспользованный запас на газ вернётся сдачей. Если бесплатных игр не будет, вся заблокированная сумма уйдёт в казну.",
+                    gram(reserve),
+                ));
+            }
+        } else {
+            lines.push(format!(
+                "В течение {days} дней лаунчер будет в фоне обновлять план выплат по реально сыгранным бесплатным играм ({a_pct} % авторам, {s_pct} % раздающим, без окна кошелька — за счёт запаса на газ {} GRAM). В конце срока любой участник сети вызовет распределение, а неиспользованный запас на газ вернётся сдачей. Если бесплатных игр не будет, вся заблокированная сумма уйдёт в казну.",
+                gram(reserve),
+            ));
+        }
         if split.seeder_bps > 0 {
             lines.push(
                 "Раздающие увидят выплату от вашего контракта VIP и узнают, что ваш кошелёк качал эти игры с их узлов."
@@ -1326,7 +1443,7 @@ mod tests {
                 VIP_SPLIT.seeder_bps,
                 VIP_SPLIT.curator_bps
             ),
-            (5_000, 4_000, 1_000, 0)
+            (7_000, 2_400, 600, 0)
         );
     }
 
@@ -1387,7 +1504,7 @@ mod tests {
             author: Some(account(0xa1)),
             seeders: vec![vip_seeder(0xb1, 300), vip_seeder(0xb2, 100)],
         }];
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &games);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &games, None);
         assert_eq!(lines.len(), 3);
         assert_eq!(lines[0], VipPlanLine { dest: account(0xa1), bps: 8_000, game_id: 7, role: ROLE_VIP });
         assert_eq!(lines[1], VipPlanLine { dest: account(0xb1), bps: 1_500, game_id: 7, role: ROLE_VIP_SEEDER });
@@ -1420,7 +1537,7 @@ mod tests {
                 seeders: vec![vip_seeder(0xb2, 50 * gib)],
             },
         ];
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &games);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &games, None);
         // Authors split 80 % of escrow strictly by playtime (90/10 -> 7200 / 800).
         let a1 = lines.iter().find(|l| l.dest == account(0xa1)).unwrap();
         let a2 = lines.iter().find(|l| l.dest == account(0xa2)).unwrap();
@@ -1453,7 +1570,7 @@ mod tests {
                 seeders: vec![vip_seeder(0xb2, 40 * gib)],
             },
         ];
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &balanced);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &balanced, None);
         assert_eq!(lines.iter().find(|l| l.dest == account(0xa1)).unwrap().bps, 4_000);
         assert_eq!(lines.iter().find(|l| l.dest == account(0xa2)).unwrap().bps, 4_000);
         assert_eq!(lines.iter().find(|l| l.dest == account(0xb1)).unwrap().bps, 400);
@@ -1477,7 +1594,7 @@ mod tests {
                     .collect(),
             })
             .collect();
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &games);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &games, None);
         assert_eq!(lines.len(), 24, "3 authors + 21 seeders");
         let author_sum: u32 = lines
             .iter()
@@ -1512,7 +1629,7 @@ mod tests {
                 seeders: vec![],
             },
         ];
-        let lines = plan_vip_bps(&small_escrow, &min, VIP_SPLIT, 24, &skewed);
+        let lines = plan_vip_bps(&small_escrow, &min, VIP_SPLIT, 24, &skewed, None);
         assert_eq!(lines.len(), 1);
         assert_eq!(lines[0].dest, account(0xa1));
         assert_eq!(lines[0].bps, 10_000);
@@ -1535,7 +1652,7 @@ mod tests {
                 seeders: vec![],
             },
         ];
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &mixed);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &mixed, None);
         assert_eq!(lines.len(), 1);
         assert_eq!((lines[0].dest.clone(), lines[0].bps), (account(0xa2), 5_000));
     }
@@ -1553,7 +1670,7 @@ mod tests {
             author: Some(account(0xa1)),
             seeders: vec![],
         }];
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &no_seeders);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &no_seeders, None);
         assert_eq!(lines.len(), 1);
         assert_eq!((lines[0].role, lines[0].bps), (ROLE_VIP, 10_000));
 
@@ -1565,7 +1682,7 @@ mod tests {
             author: None,
             seeders: vec![vip_seeder(0xb1, 100)],
         }];
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &self_author);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &self_author, None);
         assert_eq!(lines.len(), 1);
         assert_eq!((lines[0].role, lines[0].bps), (ROLE_VIP_SEEDER, 2_000));
 
@@ -1577,7 +1694,7 @@ mod tests {
             author: Some(account(0xa1)),
             seeders: vec![vip_seeder(0xb1, 1_000), vip_seeder(0xb2, 1)],
         }];
-        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &dust_game);
+        let lines = plan_vip_bps(&escrow, &min, VIP_SPLIT, 24, &dust_game, None);
         assert_eq!(lines.len(), 2);
         assert_eq!(lines[1].dest, account(0xb1));
         assert_eq!(lines[1].bps, 2_000);
@@ -1595,19 +1712,87 @@ mod tests {
                     .collect(),
             })
             .collect();
-        let lines = plan_vip_bps(&big_escrow, &min, VIP_SPLIT, 24, &many);
+        let lines = plan_vip_bps(&big_escrow, &min, VIP_SPLIT, 24, &many, None);
         assert_eq!(lines.len(), 24);
         assert_eq!(lines.iter().map(|l| u32::from(l.bps)).sum::<u32>(), 10_000);
         assert!(lines.iter().all(|l| (&big_escrow * u32::from(l.bps)) / 10_000u32 >= min));
     }
 
     #[test]
+    fn referral_takes_10_pct_from_treasury_and_pays_even_without_free_games() {
+        let min = BigUint::from(10_000_050u32);
+        let escrow = BigUint::from(4 * GRAM); // 40 % of 10 GRAM VIP (60 % Treasury)
+        let split = vip_split_for(true);
+        assert_eq!(
+            (split.treasury_bps, split.author_bps, split.seeder_bps, split.curator_bps),
+            (6_000, 2_400, 600, 1_000)
+        );
+        let inviter = account(0xee);
+
+        // No free games played -> inviter still gets 2 500 bps of 40 % escrow (= 10 % of VIP);
+        // remaining 7 500 bps of escrow (= 30 % of VIP) flows back to Treasury on Distribute.
+        let solo = plan_vip_bps(&escrow, &min, split, 24, &[], Some(&inviter));
+        assert_eq!(solo.len(), 1);
+        assert_eq!(
+            solo[0],
+            VipPlanLine {
+                dest: inviter.clone(),
+                bps: 2_500,
+                game_id: 0,
+                role: ROLE_VIP_CURATOR,
+            }
+        );
+
+        // Free game with author + seeder -> 60 % author (24 % VIP), 15 % seeder (6 % VIP),
+        // 25 % inviter (10 % VIP), exact sum 10 000 bps.
+        let games = vec![GameInput {
+            game_key: game_key(7),
+            game_id: 7,
+            weight: 3_600,
+            author: Some(account(0xa1)),
+            seeders: vec![vip_seeder(0xb1, 400)],
+        }];
+        let lines = plan_vip_bps(&escrow, &min, split, 24, &games, Some(&inviter));
+        assert_eq!(lines.len(), 3);
+        assert_eq!(lines[0], VipPlanLine { dest: account(0xa1), bps: 6_000, game_id: 7, role: ROLE_VIP });
+        assert_eq!(lines[1], VipPlanLine { dest: account(0xb1), bps: 1_500, game_id: 7, role: ROLE_VIP_SEEDER });
+        assert_eq!(lines[2], VipPlanLine { dest: inviter.clone(), bps: 2_500, game_id: 0, role: ROLE_VIP_CURATOR });
+        assert_eq!(lines.iter().map(|l| u32::from(l.bps)).sum::<u32>(), 10_000);
+
+        // Verify the encoded UpdatePlan satisfies every on-chain check of `vip-pass.tolk::validatePlan`
+        // and `doDistribute` payout math (`mulDivFloor(4 GRAM, 2500, 10000) == 1 GRAM == 10 % of 10 GRAM`).
+        let family = ton_reads::family();
+        let payer = account(0x11);
+        let pass = family.vip_pass(&payer).unwrap();
+        for plan in [&solo, &lines] {
+            assert!(!plan.is_empty() && plan.len() <= family.vip.max_payouts);
+            let total_bps: u32 = plan.iter().map(|l| u32::from(l.bps)).sum();
+            assert!(total_bps <= 10_000);
+            for line in plan {
+                assert!(line.bps > 0);
+                assert!(matches!(line.role, ROLE_VIP | ROLE_VIP_SEEDER | ROLE_VIP_CURATOR));
+                assert!(line.dest != payer && line.dest != pass && line.dest != family.treasury);
+                let payout = (&escrow * u32::from(line.bps)) / 10_000u32;
+                assert!(payout >= min);
+            }
+            let entry = dodged_ton::vip::plan_entry(&pass, 1_900_000_000, 1, 1_900_003_600, plan).unwrap();
+            let body = dodged_ton::vip::update_plan(&[7u8; 64], &entry).unwrap();
+            assert!(body.bit_len() > 0);
+        }
+        // Exact referral share: 2500 / 10000 of 4 GRAM escrow = 1 GRAM = 10 % of 10 GRAM VIP.
+        let ref_payout = (&escrow * u32::from(solo[0].bps)) / 10_000u32;
+        assert_eq!(ref_payout, BigUint::from(GRAM));
+    }
+
+    #[test]
     fn plan_input_hash_changes_when_seeder_bytes_arrive_without_playtime_change() {
         let played = vec![(game_key(1).to_hex(), 1_200)];
-        let h1 = plan_input_hash(&played, &[1u8; 32]);
-        let h2 = plan_input_hash(&played, &[2u8; 32]);
+        let h1 = plan_input_hash(&played, &[1u8; 32], None);
+        let h2 = plan_input_hash(&played, &[2u8; 32], None);
+        let h3 = plan_input_hash(&played, &[1u8; 32], Some(&account(0xee)));
         assert_ne!(h1, h2);
-        assert_eq!(h1, plan_input_hash(&played, &[1u8; 32]));
+        assert_ne!(h1, h3);
+        assert_eq!(h1, plan_input_hash(&played, &[1u8; 32], None));
     }
 
     #[test]
@@ -1746,22 +1931,39 @@ mod tests {
             10 * USD,
             10 * GRAM,
             None,
-            5 * GRAM,
-            5 * GRAM,
+            7 * GRAM,
+            3 * GRAM,
             92_419_217,
             VIP_SPLIT,
+            None,
             term,
         );
-        assert!(asked.contains("50 % (5 GRAM) уйдёт в казну сети сразу"), "{asked}");
-        assert!(asked.contains("50 % (5 GRAM) заблокируется на вашем контракте VIP на 30 дней"), "{asked}");
+        assert!(asked.contains("70 % (7 GRAM) уйдёт в казну сети сразу"), "{asked}");
+        assert!(asked.contains("30 % (3 GRAM) заблокируется на вашем контракте VIP на 30 дней"), "{asked}");
         assert!(asked.contains("в фоне обновлять план выплат"), "{asked}");
         assert!(asked.contains("любой участник сети вызовет распределение"), "{asked}");
         assert!(asked.contains("качал эти игры с их узлов"), "{asked}");
         assert!(asked.ends_with("\n\nОтправить?"));
 
+        let inviter = account(0xee);
+        let asked_ref = question(
+            10 * USD,
+            10 * GRAM,
+            None,
+            6 * GRAM,
+            4 * GRAM,
+            92_419_217,
+            vip_split_for(true),
+            Some(&inviter),
+            term,
+        );
+        assert!(asked_ref.contains("60 % (6 GRAM) уйдёт в казну сети сразу"), "{asked_ref}");
+        assert!(asked_ref.contains("40 % (4 GRAM) заблокируется на вашем контракте VIP на 30 дней"), "{asked_ref}");
+        assert!(asked_ref.contains("10 % от VIP пойдёт пригласившему"), "{asked_ref}");
+
         let last_at = 1_794_787_200u32;
         let old = crate::freshness::old_rate(last_at, last_at + 3 * 86_400);
-        let asked_old = question(10 * USD, 10 * GRAM, old, 10 * GRAM, 0, 0, VIP_SPLIT, term);
+        let asked_old = question(10 * USD, 10 * GRAM, old, 10 * GRAM, 0, 0, VIP_SPLIT, None, term);
         assert!(asked_old.contains("Курс сети от 16.11.2026."), "{asked_old}");
         assert!(asked_old.contains("Вся сумма (10 GRAM) уйдёт в казну"), "{asked_old}");
     }
@@ -1784,6 +1986,7 @@ mod tests {
             Ok(Some((VipPass::Absent, day(26) as u32))),
             day(26),
             family,
+            None,
         );
         assert_eq!((inactive.until, inactive.end, inactive.pot.as_str(), inactive.error), (None, None, "0", None));
         assert!(inactive.played.is_empty());
@@ -1810,6 +2013,7 @@ mod tests {
             Ok(Some((VipPass::Active(active_state.clone()), day(26) as u32))),
             day(26),
             family,
+            None,
         );
         assert_eq!(active.until, Some(u64::from(until)));
         assert_eq!(active.end, Some(u64::from(until)));
@@ -1823,6 +2027,7 @@ mod tests {
             Ok(Some((VipPass::Active(active_state), until + 10))),
             u64::from(until + 10),
             family,
+            None,
         );
         assert_eq!(closing.until, None);
         assert_eq!(closing.end, Some(u64::from(until)));
@@ -1834,6 +2039,7 @@ mod tests {
             Ok(Some((VipPass::Frozen, day(26) as u32))),
             day(26),
             family,
+            None,
         );
         assert_eq!(frozen.error.as_deref(), Some(FROZEN_PASS));
 

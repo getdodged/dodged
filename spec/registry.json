@@ -838,7 +838,8 @@
     "dodged/blobs/1": "a subset of the iroh-blobs 0.104 wire: Get with ranges and Observe; other requests are refused (§5.1)",
     "dodged/outboard/1": "SHOULD: request = 32-byte hash; reply = len u64 LE ‖ bao tree pre-order (16 KiB groups), or a stream reset with a code below (§5.1)",
     "dodged/peers/1": "the directory of seeders on open nodes: one request and one response per stream, each len u16 LE ‖ canonical CBOR; Register, Find, Probe (§5.4)",
-    "dodged/changes/1": "change offers of a game: request = GameKey 32 bytes; response = len u16 LE ‖ canonical CBOR [offer] 0 to 32, at most 32 911 bytes; reset codes as peers/1 (§5.5)"
+    "dodged/changes/1": "change offers of a game: request = GameKey 32 bytes; response = len u16 LE ‖ canonical CBOR [offer] 0 to 32, at most 32 911 bytes; reset codes as peers/1 (§5.5)",
+    "dodged/referrals/1": "5-digit VIP referral code directory on public/open nodes: one request and one response per stream, each len u16 LE ‖ canonical CBOR; Put { signed }, Get { code }; reset codes as peers/1"
   },
   "outboardResetCodes": {
     "1": "no object",
@@ -868,6 +869,8 @@
     "dodged/ticket/3\u0000": "ticket/3: the signed part starts with it (§8)",
     "dodged/change/1\u0000": "change offer: sig = Ed25519(device key of the delegation, label ‖ record) (§5.5)",
     "dodged/changes/1\u0000": "changesRoot(G) = BLAKE3(label ‖ G), G = GameKey: announced and looked up as a release root (§5.5)",
+    "dodged/referral/1\u0000": "VIP referral code binding: sig = Ed25519(device key of the delegation, label ‖ record)",
+    "dodged/referrals/1\u0000": "referralRoot(code) = BLAKE3(label ‖ code), code = 5 ASCII digits: DHT topic and open-node order key for 5-digit VIP referral codes",
     "dodged/v1/account-id\u0000": "playerId = dg_ ‖ first 29 hex of SHA-256(label ‖ wallet key) (§2); a formula of an earlier version, unchanged",
     "dodged/v1/deleg": "Delegation record cell: BLAKE3(label ‖ wallet key ‖ seq BE), no zero byte (docs/identity-and-signatures.md); unchanged"
   },

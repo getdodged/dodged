@@ -79,6 +79,86 @@ struct ViewState {
     saves_path: Option<String>,
     app_version: &'static str,
     vip_split: crate::core::VipSplit,
+    promo_ready_at: Option<u64>,
+    referral_asked: bool,
+    referral_code: Option<String>,
+    referral_inviter: Option<String>,
+    own_referral_code: Option<String>,
+    referral_published_peers: u32,
+}
+
+const VIP_PROMO_FIRST_DELAY_SECS: u64 = 12 * 3600;
+const VIP_PROMO_COOLDOWN_SECS: u64 = 24 * 3600;
+const VIP_PROMO_MAX_SHOWS: u32 = 3;
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PromoState {
+    first_seen_at: u64,
+    shown_count: u32,
+    last_shown_at: Option<u64>,
+}
+
+fn load_promo_state(state_dir: &std::path::Path, now: u64) -> Option<PromoState> {
+    let path = state_dir.join("promo.json");
+    if let Ok(raw) = std::fs::read_to_string(&path) {
+        if let Ok(state) = serde_json::from_str::<PromoState>(&raw) {
+            if state.first_seen_at <= now {
+                return Some(state);
+            }
+        }
+    }
+    // Migrate legacy `state/first-seen` if present.
+    let legacy = state_dir
+        .join("first-seen")
+        .pipe_or_read(now);
+    let state = PromoState {
+        first_seen_at: legacy.unwrap_or(now),
+        shown_count: 0,
+        last_shown_at: None,
+    };
+    if let Ok(json) = serde_json::to_string(&state) {
+        let _ = std::fs::write(&path, json);
+    }
+    Some(state)
+}
+
+trait ReadFirstSeen {
+    fn pipe_or_read(&self, now: u64) -> Option<u64>;
+}
+
+impl ReadFirstSeen for std::path::PathBuf {
+    fn pipe_or_read(&self, now: u64) -> Option<u64> {
+        let raw = std::fs::read_to_string(self).ok()?;
+        let ts = raw.trim().parse::<u64>().ok()?;
+        (ts <= now).then_some(ts)
+    }
+}
+
+/// Returns the Unix timestamp (seconds) when the VIP promo banner may next be
+/// shown: at least 12 hours after install, at most once every 24 hours, and
+/// `None` permanently once it has been shown 3 times.
+fn promo_ready_at(state: &PromoState) -> Option<u64> {
+    if state.shown_count >= VIP_PROMO_MAX_SHOWS {
+        return None;
+    }
+    let first = state.first_seen_at.saturating_add(VIP_PROMO_FIRST_DELAY_SECS);
+    let cooldown = state
+        .last_shown_at
+        .map_or(0, |at| at.saturating_add(VIP_PROMO_COOLDOWN_SECS));
+    Some(first.max(cooldown))
+}
+
+fn mark_promo_seen(state_dir: &std::path::Path, now: u64) -> Option<u64> {
+    let mut state = load_promo_state(state_dir, now)?;
+    if state.shown_count < VIP_PROMO_MAX_SHOWS {
+        state.shown_count = state.shown_count.saturating_add(1);
+        state.last_shown_at = Some(now);
+        if let Ok(json) = serde_json::to_string(&state) {
+            let _ = std::fs::write(state_dir.join("promo.json"), json);
+        }
+    }
+    promo_ready_at(&state)
 }
 
 #[derive(Clone)]
@@ -97,6 +177,20 @@ impl LauncherState {
 
 #[tauri::command]
 fn app_status(state: State<'_, LauncherState>) -> Result<ViewState, String> {
+    if let Some(paths) = &state.paths {
+        if let Ok(dir) = paths.ensure_state() {
+            let payer = crate::core::wallet_address();
+            let ref_view = crate::core::referral_view(&dir, payer.as_ref(), crate::ton_reads::family());
+            if let Ok(mut view) = state.view.lock() {
+                view.referral_asked = ref_view.asked;
+                view.referral_code = ref_view.inviter_code;
+                view.referral_inviter = ref_view.referrer.clone();
+                view.own_referral_code = ref_view.own_code;
+                view.referral_published_peers = ref_view.published_peers;
+                view.vip_split = crate::core::vip_split_for(ref_view.referrer.is_some());
+            }
+        }
+    }
     state
         .view
         .lock()
@@ -192,6 +286,122 @@ fn explorer_page(testnet: bool, kind: &str, value: &str) -> Result<String, Strin
 async fn app_open_explorer(kind: String, value: String) -> Result<(), String> {
     let page = explorer_page(crate::ton_reads::TESTNET, &kind, &value)?;
     crate::work::blocking(move || open_in_shell(page.as_ref())).await
+}
+
+/// Builds the external TON purchase URL for `provider` and a validated TON
+/// address (mainnet `UQ...` or testnet `0Q...` non-bounceable friendly form).
+/// No developer API key is required; the URL is built strictly here from
+/// known providers and a parsed TON address.
+fn buy_ton_page(testnet: bool, provider: &str, address: &str) -> Result<String, String> {
+    let parsed = dodged_ton::parse_address(address)
+        .map_err(|_| "Для пополнения нужен адрес TON")?;
+    let friendly = parsed.to_base64_url_flags(false, testnet);
+    match provider {
+        "changenow" => Ok(format!(
+            "https://changenow.io/exchange?from=usd&to=ton&fiatMode=true&address={friendly}"
+        )),
+        "simpleswap" => Ok("https://simpleswap.io/buy-crypto/buy-ton".to_owned()),
+        // Telegram Wallet: P2P market (rubles and other local cards); the
+        // bought TON is withdrawn by the player to the shown address.
+        "wallet" => Ok("https://t.me/wallet".to_owned()),
+        // «Другие способы покупки»: the Russian TON community channel that lists
+        // every way to buy (owner 09.12).
+        "more" => Ok("https://t.me/toncoin_rus".to_owned()),
+        _ => Err("Неизвестный сервис покупки TON".into()),
+    }
+}
+
+/// Opens an external TON purchase / onramp page in the user's browser.
+#[tauri::command]
+async fn app_open_buy_ton(provider: String, address: String) -> Result<(), String> {
+    let page = buy_ton_page(crate::ton_reads::TESTNET, &provider, &address)?;
+    crate::work::blocking(move || open_in_shell(page.as_ref())).await
+}
+
+/// Records that the VIP promo banner was displayed in this session so its
+/// 24-hour cooldown and 3-display cap persist across restarts.
+#[tauri::command]
+fn app_promo_seen(state: State<'_, LauncherState>) -> Result<(), String> {
+    let Some(paths) = &state.paths else {
+        return Ok(());
+    };
+    let dir = paths.ensure_state().map_err(|e| format!("{e:#}"))?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|e| e.to_string())?
+        .as_secs();
+    let next_ready = mark_promo_seen(&dir, now);
+    if let Ok(mut view) = state.view.lock() {
+        view.promo_ready_at = next_ready;
+    }
+    Ok(())
+}
+
+/// Saves a 5-digit inviter referral code (resolving its wallet mapping from
+/// DODGED's iroh network) or marks the free-game download prompt skipped when
+/// `code` is empty or omitted.
+#[tauri::command]
+async fn set_referral(
+    code: Option<String>,
+    state: State<'_, LauncherState>,
+    delivery: State<'_, Delivery>,
+) -> Result<crate::core::ReferralView, String> {
+    let paths = state
+        .paths
+        .clone()
+        .ok_or_else(|| "Папка данных лаунчера недоступна.".to_owned())?;
+    let view_lock = state.view.clone();
+    let delivery = delivery.inner().clone();
+    crate::work::blocking(move || {
+        let dir = paths.ensure_state().map_err(|e| format!("{e:#}"))?;
+        let now = crate::freshness::unix_now();
+        let payer = crate::core::wallet_address();
+        let family = crate::ton_reads::family();
+        let saved = crate::core::save_referral(
+            &dir,
+            code.as_deref(),
+            payer.as_ref(),
+            family,
+            &delivery,
+            now,
+        )?;
+        if let Ok(mut view) = view_lock.lock() {
+            view.referral_asked = saved.asked;
+            view.referral_code = saved.inviter_code.clone();
+            view.referral_inviter = saved.referrer.clone();
+            view.own_referral_code = saved.own_code.clone();
+            view.referral_published_peers = saved.published_peers;
+            view.vip_split = crate::core::vip_split_for(saved.referrer.is_some());
+        }
+        Ok::<_, String>(saved)
+    })
+    .await
+}
+
+/// Changes this account's own 5-digit referral code and publishes the signed
+/// `code -> wallet` mapping to DODGED's iroh network (revoking the old code).
+#[tauri::command]
+async fn set_own_referral_code(
+    code: String,
+    state: State<'_, LauncherState>,
+    delivery: State<'_, Delivery>,
+) -> Result<crate::core::ReferralView, String> {
+    let paths = state
+        .paths
+        .clone()
+        .ok_or_else(|| "Папка данных лаунчера недоступна.".to_owned())?;
+    let view_lock = state.view.clone();
+    let delivery = delivery.inner().clone();
+    crate::work::blocking(move || {
+        let dir = paths.ensure_state().map_err(|e| format!("{e:#}"))?;
+        let saved = crate::core::change_own_code(&dir, &code, &delivery)?;
+        if let Ok(mut view) = view_lock.lock() {
+            view.own_referral_code = saved.own_code.clone();
+            view.referral_published_peers = saved.published_peers;
+        }
+        Ok::<_, String>(saved)
+    })
+    .await
 }
 
 /// Why a start with administrator rights is refused; `None` for an ordinary
@@ -379,6 +589,25 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
     );
     autostart.apply(account_exists());
     app.manage(autostart);
+    let state_dir = paths.as_ref().and_then(|paths| paths.ensure_state().ok());
+    let promo_ready = state_dir.as_deref().and_then(|dir| {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_secs();
+        let promo = load_promo_state(dir, now)?;
+        promo_ready_at(&promo)
+    });
+    let ref_view = state_dir
+        .as_deref()
+        .map(|dir| {
+            crate::core::referral_view(
+                dir,
+                crate::core::wallet_address().as_ref(),
+                crate::ton_reads::family(),
+            )
+        })
+        .unwrap_or_default();
     let initial_paths = paths.clone();
     let folder = |path: &std::path::Path| Some(path.display().to_string());
     let state = LauncherState {
@@ -387,7 +616,13 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
             library_path: paths.as_ref().and_then(|paths| folder(&paths.library)),
             saves_path: paths.as_ref().and_then(|paths| folder(&paths.saves)),
             app_version: env!("CARGO_PKG_VERSION"),
-            vip_split: crate::core::VIP_SPLIT,
+            vip_split: crate::core::vip_split_for(ref_view.referrer.is_some()),
+            promo_ready_at: promo_ready,
+            referral_asked: ref_view.asked,
+            referral_code: ref_view.inviter_code,
+            referral_inviter: ref_view.referrer,
+            own_referral_code: ref_view.own_code,
+            referral_published_peers: ref_view.published_peers,
         })),
         paths,
     };
@@ -517,6 +752,10 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
     // Own change offers: renewed every 7 days and given to the role.
     let offers = delivery.clone();
     std::thread::spawn(move || crate::core::run_propose(offers));
+    // Own 5-digit VIP referral code: signed & replicated on DODGED iroh nodes.
+    let referrals = delivery.clone();
+    let referral_paths = initial_paths.clone();
+    std::thread::spawn(move || crate::core::run_referral_publisher(referral_paths, referrals));
     app.manage(library);
     if let Some(paths) = initial_paths {
         // Unfinished release downloads continue after a launcher restart.
@@ -842,6 +1081,8 @@ fn main() {
             app_status,
             app_open_folder,
             app_open_explorer,
+            app_open_buy_ton,
+            app_promo_seen,
             autostart_status,
             set_autostart,
             link_take,
@@ -916,6 +1157,8 @@ fn main() {
             support_status,
             rate_status,
             support_pay,
+            set_referral,
+            set_own_referral_code,
             servers_query,
             payment_status,
             payment_income,
@@ -1181,6 +1424,95 @@ mod tests {
             format!("https://testnet.tonviewer.com/transaction/{tx}")
         );
         assert!(super::explorer_page(true, "url", "https://example.com").is_err());
+        Ok(())
+    }
+
+    /// `buy_ton_page` builds fixed HTTPS URLs (with prefilled friendly address
+    /// for ChangeNOW) and rejects unknown providers or invalid addresses.
+    #[test]
+    fn buy_ton_page_builds_known_providers_and_rejects_bad_input() -> anyhow::Result<()> {
+        let raw = format!("0:{}", "11".repeat(32));
+        let parsed = dodged_ton::parse_address(&raw)?;
+        let main_friendly = parsed.to_base64_url_flags(false, false);
+        let test_friendly = parsed.to_base64_url_flags(false, true);
+
+        assert_eq!(
+            super::buy_ton_page(false, "changenow", &raw).unwrap(),
+            format!(
+                "https://changenow.io/exchange?from=usd&to=ton&fiatMode=true&address={main_friendly}"
+            )
+        );
+        assert_eq!(
+            super::buy_ton_page(true, "changenow", &raw).unwrap(),
+            format!(
+                "https://changenow.io/exchange?from=usd&to=ton&fiatMode=true&address={test_friendly}"
+            )
+        );
+        assert_eq!(
+            super::buy_ton_page(false, "simpleswap", &raw).unwrap(),
+            "https://simpleswap.io/buy-crypto/buy-ton"
+        );
+        assert_eq!(
+            super::buy_ton_page(true, "more", &raw).unwrap(),
+            "https://t.me/toncoin_rus"
+        );
+        assert_eq!(
+            super::buy_ton_page(false, "wallet", &raw).unwrap(),
+            "https://t.me/wallet"
+        );
+
+        for provider in ["", "moonpay", "url", "ChangeNOW", "ton"] {
+            assert!(super::buy_ton_page(false, provider, &raw).is_err(), "{provider:?}");
+        }
+        for bad_addr in ["", "https://evil.test", "not-an-address"] {
+            assert!(
+                super::buy_ton_page(false, "changenow", bad_addr).is_err(),
+                "{bad_addr:?}"
+            );
+            assert!(
+                super::buy_ton_page(false, "simpleswap", bad_addr).is_err(),
+                "{bad_addr:?}"
+            );
+            assert!(
+                super::buy_ton_page(false, "wallet", bad_addr).is_err(),
+                "{bad_addr:?}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn promo_cooldown_enforces_12h_start_24h_step_and_max_3_shows() -> anyhow::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let t0 = 1_700_000_000u64;
+        let initial = super::load_promo_state(dir.path(), t0).unwrap();
+        assert_eq!(
+            super::promo_ready_at(&initial),
+            Some(t0 + super::VIP_PROMO_FIRST_DELAY_SECS)
+        );
+        // Re-reading at a later time preserves `first_seen_at`.
+        let again = super::load_promo_state(dir.path(), t0 + 1_000).unwrap();
+        assert_eq!(again.first_seen_at, t0);
+
+        // Show 1 at t0 + 12h -> next allowed after 24h.
+        let t1 = t0 + super::VIP_PROMO_FIRST_DELAY_SECS;
+        assert_eq!(
+            super::mark_promo_seen(dir.path(), t1),
+            Some(t1 + super::VIP_PROMO_COOLDOWN_SECS)
+        );
+
+        // Show 2 at t1 + 24h -> next allowed after another 24h.
+        let t2 = t1 + super::VIP_PROMO_COOLDOWN_SECS;
+        assert_eq!(
+            super::mark_promo_seen(dir.path(), t2),
+            Some(t2 + super::VIP_PROMO_COOLDOWN_SECS)
+        );
+
+        // Show 3 at t2 + 24h -> permanently stops showing (`None`).
+        let t3 = t2 + super::VIP_PROMO_COOLDOWN_SECS;
+        assert_eq!(super::mark_promo_seen(dir.path(), t3), None);
+        let final_state = super::load_promo_state(dir.path(), t3 + 100_000).unwrap();
+        assert_eq!(super::promo_ready_at(&final_state), None);
         Ok(())
     }
 

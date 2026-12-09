@@ -20,6 +20,8 @@ pub mod dht;
 pub mod ids;
 pub mod peers;
 pub mod permissions;
+#[cfg(feature = "ticket")]
+pub mod referral;
 pub mod sdk;
 pub mod text;
 #[cfg(feature = "ticket")]

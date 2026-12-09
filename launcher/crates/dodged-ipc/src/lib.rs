@@ -410,7 +410,25 @@ pub enum Request {
         request_id: u64,
         written: Vec<std::net::SocketAddr>,
     },
+    /// Publishes a signed 5-digit VIP referral code binding (or revocation) to
+    /// DODGED's iroh network (local public store + closest open nodes).
+    PublishReferral {
+        request_id: u64,
+        code: String,
+        signed: Vec<u8>,
+    },
+    /// Looks up signed 5-digit VIP referral code records in DODGED's iroh
+    /// network (local store + DHT topic + closest open nodes).
+    FindReferral {
+        request_id: u64,
+        code: String,
+    },
 }
+
+/// Timeout of one [`Request::FindReferral`] / [`Request::PublishReferral`] round.
+pub const FIND_REFERRAL_TIME: std::time::Duration = std::time::Duration::from_secs(6);
+/// Maximum signed records returned in [`Event::ReferralFound`].
+pub const MAX_REFERRAL_RECORDS: usize = 16;
 
 /// Seeders one [`Request::CountSeeders`] counts at most: more stand as many.
 pub const MAX_SEEDERS_COUNTED: usize = 64;
@@ -580,6 +598,16 @@ pub enum Event {
         request_id: u64,
         candidates: Vec<std::net::SocketAddr>,
         silent: u16,
+    },
+    /// Result of [`Request::PublishReferral`]: how many remote/local nodes accepted the record.
+    ReferralPublished {
+        request_id: u64,
+        stored: u32,
+    },
+    /// Result of [`Request::FindReferral`]: unchecked signed records returned by iroh nodes.
+    ReferralFound {
+        request_id: u64,
+        records: Vec<Vec<u8>>,
     },
 }
 

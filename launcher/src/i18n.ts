@@ -32,6 +32,23 @@ const dicts: Record<Exclude<Lang, "ru">, Dict> = {
 };
 
 const KEY = "dodged-lang";
+const detectSystemLang = (): Lang => {
+  if (typeof navigator === "undefined") return "ru"; // Node tests without DOM
+  const list =
+    Array.isArray(navigator.languages) && navigator.languages.length > 0
+      ? navigator.languages
+      : navigator.language
+        ? [navigator.language]
+        : [];
+  for (const raw of list) {
+    const code = raw.toLowerCase();
+    if (code === "ru" || code.startsWith("ru-")) return "ru";
+    if (code === "zh" || code.startsWith("zh-")) return "zh";
+    if (code === "en" || code.startsWith("en-")) return "en";
+  }
+  return list.length > 0 ? "en" : "ru";
+};
+
 const read = (): Lang => {
   try {
     const saved = localStorage.getItem(KEY);
@@ -39,7 +56,7 @@ const read = (): Lang => {
   } catch {
     /* storage may be unavailable */
   }
-  return "ru"; // русский — исходный язык сборки; другой выбирает игрок
+  return detectSystemLang();
 };
 
 let current: Lang = read();

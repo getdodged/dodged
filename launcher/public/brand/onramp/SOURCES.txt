@@ -1,0 +1,12 @@
+Logos of the services in «Купить GRAM» (BuyTonLinks.tsx)
+Retrieved: 2026-12-09
+
+changenow.png: https://changenow.io/images/icons/apple/apple-touch-icon-144x144-1.png, unchanged.
+simpleswap.png: https://simpleswap.io/apple-touch-icon.png, unchanged.
+wallet.svg: mark of https://wallet.tg/images/favicon/favicon.svg, white on a blue
+  square (the launcher frames every logo in the same tile).
+
+The logos identify the services a button opens. Brand marks remain the property
+of their respective owners. This use does not imply endorsement of DODGED.
+Assets are packaged locally; the launcher does not contact these sites to render
+them, only opens a site in the browser after the player presses its row.

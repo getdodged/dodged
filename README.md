@@ -6,7 +6,7 @@
   <p><b>Open-source P2P desktop client for independent and open-source games on TON.</b></p>
   <p>
     <a href="https://getdodged.com/"><img src="https://img.shields.io/badge/Website-getdodged.com-0a84ff?style=flat-square" alt="Website"></a>
-    <a href="https://github.com/getdodged/dodged/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.27-10b981?style=flat-square" alt="Release v0.1.27"></a>
+    <a href="https://github.com/getdodged/dodged/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.30-10b981?style=flat-square" alt="Release v0.1.30"></a>
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=flat-square" alt="Windows 10/11 x64">
     <a href="#ton-mainnet-smart-contracts"><img src="https://img.shields.io/badge/Network-TON%20Mainnet-0098ea?style=flat-square" alt="TON Mainnet"></a>
     <a href="LICENSE-APACHE"><img src="https://img.shields.io/badge/License-Apache--2.0%20%2F%20MIT-6366f1?style=flat-square" alt="License"></a>
@@ -24,22 +24,22 @@ Download **`dodged.exe`** (~34 MB, Windows 10 / 11 x64) from [**GitHub Releases*
 > [!NOTE]
 > Open-source build without a paid Microsoft signing certificate yet. If Windows SmartScreen prompts on first launch, click **More info → Run anyway**, or verify the file with the independent scan reports below.
 
-### Independent File Scans (`v0.1.27`)
+### Independent File Scans (`v0.1.30`)
 
-[![VirusTotal](https://img.shields.io/badge/Scan-VirusTotal-3b61ff?style=for-the-badge)](https://www.virustotal.com/gui/file/71aebe57fa2119c100d790f0bcdd94c7af15cc7a7c16d51978360636060f39cd)
-[![Hybrid Analysis](https://img.shields.io/badge/Scan-Hybrid_Analysis-00b0d7?style=for-the-badge)](https://hybrid-analysis.com/sample/71aebe57fa2119c100d790f0bcdd94c7af15cc7a7c16d51978360636060f39cd)
-[![OPSWAT MetaDefender](https://img.shields.io/badge/Scan-OPSWAT_MetaDefender-1d5bbf?style=for-the-badge)](https://metadefender.com/results/hash/71AEBE57FA2119C100D790F0BCDD94C7AF15CC7A7C16D51978360636060F39CD/overview)
-[![Kaspersky OpenTIP](https://img.shields.io/badge/Scan-Kaspersky_OpenTIP-009982?style=for-the-badge)](https://opentip.kaspersky.com/71AEBE57FA2119C100D790F0BCDD94C7AF15CC7A7C16D51978360636060F39CD/)
+[![VirusTotal](https://img.shields.io/badge/Scan-VirusTotal-3b61ff?style=for-the-badge)](https://www.virustotal.com/gui/file/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60)
+[![Hybrid Analysis](https://img.shields.io/badge/Scan-Hybrid_Analysis-00b0d7?style=for-the-badge)](https://hybrid-analysis.com/sample/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60)
+[![OPSWAT MetaDefender](https://img.shields.io/badge/Scan-OPSWAT_MetaDefender-1d5bbf?style=for-the-badge)](https://metadefender.com/results/hash/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/overview)
+[![Kaspersky OpenTIP](https://img.shields.io/badge/Scan-Kaspersky_OpenTIP-009982?style=for-the-badge)](https://opentip.kaspersky.com/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/)
 
-Direct links: [VirusTotal](https://www.virustotal.com/gui/file/71aebe57fa2119c100d790f0bcdd94c7af15cc7a7c16d51978360636060f39cd) · [Hybrid Analysis](https://hybrid-analysis.com/sample/71aebe57fa2119c100d790f0bcdd94c7af15cc7a7c16d51978360636060f39cd) · [OPSWAT MetaDefender](https://metadefender.com/results/hash/71AEBE57FA2119C100D790F0BCDD94C7AF15CC7A7C16D51978360636060F39CD/overview) · [Kaspersky OpenTIP](https://opentip.kaspersky.com/71AEBE57FA2119C100D790F0BCDD94C7AF15CC7A7C16D51978360636060F39CD/)
+Direct links: [VirusTotal](https://www.virustotal.com/gui/file/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60) · [Hybrid Analysis](https://hybrid-analysis.com/sample/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60) · [OPSWAT MetaDefender](https://metadefender.com/results/hash/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/overview) · [Kaspersky OpenTIP](https://opentip.kaspersky.com/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/)
 
 <details>
-<summary>Checksums for <code>dodged.exe</code> (v0.1.27, 35,538,432 bytes)</summary>
+<summary>Checksums for <code>dodged.exe</code> (v0.1.30, 35,847,168 bytes)</summary>
 
-- **SHA-256:** `71aebe57fa2119c100d790f0bcdd94c7af15cc7a7c16d51978360636060f39cd`
-- **BLAKE3:** `627512440045468154252cf8c3923659e6d0fc4d3d9b0ae9cfe5635a18bd6f02`
-- **Authenticode PE SHA-256:** `acc39a617de80a35f23eec6f355f70e0523ae19b08ea2e0dd4f61a1976097ae2`
-- **Source Tree SHA-256:** `4a9d6b4518188c026843536ab0609e90b4af948741a50f3fd83b817a8dea5b79`
+- **SHA-256:** `68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60`
+- **BLAKE3:** `a1da68fa65888b2f6e6bdb08e14a4651b3c9edfd093a0d6021de03edc4cb91a5`
+- **Authenticode PE SHA-256:** `3738270318819826cc6fa01bd11d81f31ca7cf34c4b8cbfacdbdd5e47d81d08b`
+- **Source Tree SHA-256:** `ca4c0a1b846a1926812edffa13c2732d12f25d3e4cc568599794a954b6a888b2`
 
 Verify in PowerShell:
 ```powershell

@@ -385,6 +385,9 @@ fn own_vip(force_refresh: bool) -> anyhow::Result<()> {
     }
 
     let Some(per) = pass.as_active().and_then(|p| p.period.as_ref()) else {
+        if matches!(known_vip(&payer), Some(KnownVip::PendingTx { .. })) {
+            wake_vip_after(30);
+        }
         return Ok(());
     };
     let pass_addr = family.vip_pass(&payer)?;
@@ -401,6 +404,10 @@ fn own_vip(force_refresh: bool) -> anyhow::Result<()> {
                 return Err(err);
             }
         }
+    }
+    if at >= per.until && matches!(known_vip(&payer), Some(KnownVip::PendingTx { .. })) {
+        wake_vip_after(30);
+        return Ok(());
     }
     if at < per.until {
         let left = per.until.saturating_sub(at);

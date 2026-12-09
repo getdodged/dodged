@@ -101,3 +101,44 @@ test("multi-build games sharing one groupKey count once for custom tag emergence
     "Головоломка",
   );
 });
+
+test("home genre spheres stay strictly in one single row on desktop and narrow viewports", async ({
+  page,
+}) => {
+  await installMock(page, {
+    catalog: {
+      state: "ready",
+      error: null,
+      curators,
+      games: [
+        card(key(21), 21, "Игра 1", {
+          genres: ["Выживание", "Приключения", "Симулятор", "Стратегия"],
+          curators: ["Куратор Север"],
+        }),
+        card(key(22), 22, "Игра 2", {
+          genres: ["Хоррор", "Шутер", "Экшен", "RPG"],
+          curators: ["Куратор Север"],
+        }),
+      ],
+    },
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  const orbs = page.locator(".categories .category");
+  await expect(orbs).toHaveCount(8);
+
+  const checkSingleRow = async () => {
+    const boxes = await orbs.evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { y: Math.round(r.y), h: Math.round(r.height) };
+      }),
+    );
+    expect(new Set(boxes.map((b) => b.y)).size).toBe(1);
+  };
+
+  await checkSingleRow();
+  await page.setViewportSize({ width: 720, height: 800 });
+  await checkSingleRow();
+});

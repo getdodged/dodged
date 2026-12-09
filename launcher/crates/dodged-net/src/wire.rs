@@ -420,6 +420,7 @@ pub(crate) mod tests {
             OUTBOARD_ALPN,
             crate::PEERS_ALPN,
             crate::CHANGES_ALPN,
+            crate::REFERRALS_ALPN,
         ] {
             let alpn = std::str::from_utf8(alpn).unwrap();
             assert!(registry["alpn"].get(alpn).is_some(), "{alpn}");

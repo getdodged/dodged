@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-promo-seen"
+description = "Enables the app_promo_seen command without any pre-configured scope."
+commands.allow = ["app_promo_seen"]
+
+[[permission]]
+identifier = "deny-app-promo-seen"
+description = "Denies the app_promo_seen command without any pre-configured scope."
+commands.deny = ["app_promo_seen"]

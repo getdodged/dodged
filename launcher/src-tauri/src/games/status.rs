@@ -88,6 +88,10 @@ pub struct GameStatus {
     /// Required `payload.uses` records not yet installed locally.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) missing_deps: Vec<GameKey>,
+    /// Installed `payload.uses` records that have a newer release available
+    /// (advisory only: does not block launch per policy §2).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) outdated_deps: Vec<GameKey>,
 }
 
 #[derive(Serialize)]
@@ -142,6 +146,7 @@ impl Games {
             require_seeding: false,
             data_only: false,
             missing_deps: Vec::new(),
+            outdated_deps: Vec::new(),
         };
         self.downloaded(game, &mut status)?;
         if status.download.is_none() && !complete {
@@ -218,7 +223,7 @@ impl Games {
             }
         }
         if !uses.is_empty() {
-            let dep_releases: Vec<(GameKey, Option<dodged_package::Hash>)> =
+            let dep_releases: Vec<(GameKey, Option<dodged_package::Hash>, bool)> =
                 self.delivery.library(|library| {
                     Ok(uses
                         .iter()
@@ -229,16 +234,20 @@ impl Games {
                                 .get(&key)
                                 .filter(|release| release.installed)
                                 .map(|release| release.manifest);
-                            (key, installed_manifest)
+                            let update_started = library.updates().contains_key(&key);
+                            (key, installed_manifest, update_started)
                         })
                         .collect())
                 })?;
-            for (dep_key, dep_manifest) in dep_releases {
+            for (dep_key, dep_manifest, dep_update_started) in dep_releases {
                 match dep_manifest {
                     None => status.missing_deps.push(dep_key),
                     Some(manifest_hash) => {
                         if let Ok(dep_desc) = self.cached_descriptor(&shelf.paths, &manifest_hash) {
                             status.require_seeding |= dep_desc.manifest.require_seeding();
+                        }
+                        if dep_update_started || self.delivery.update_offer(dep_key).is_some() {
+                            status.outdated_deps.push(dep_key);
                         }
                     }
                 }

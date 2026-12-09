@@ -1,0 +1,220 @@
+/*
+ * Рефералка VIP (ReferralDialog.tsx):
+ *   .referral-dialog   5-значный PIN-ввод при скачке бесплатной игры — без
+ *                      кнопки [×] (пропуск по клику вне окна или Esc)
+ *   .referral-cabinet  кабинет рефералки во вкладке «Аккаунт → Кошелёк»:
+ *                      свой 5-значный код (можно сменить, хранится в сети
+ *                      dodged iroh), сводка и выплаты из TON
+ */
+.referral-dialog {
+  width: min(400px, calc(100vw - 2 * var(--s-16)));
+  text-align: center;
+}
+.referral-pin-head {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-8);
+}
+.referral-rate-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--s-12);
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font: var(--type-small);
+  font-weight: 700;
+}
+.referral-pin-sub {
+  margin: 0;
+  max-width: 32ch;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.referral-pin-form {
+  display: grid;
+  gap: var(--s-16);
+  margin-top: var(--s-16);
+  text-align: left;
+}
+.pin-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-8);
+  width: 100%;
+  max-width: 296px;
+  margin-inline: auto;
+}
+.pin-grid > input.pin-cell {
+  min-width: 0;
+  width: 100%;
+  min-height: 54px;
+  padding: var(--s-8) 0;
+  border: 1px solid var(--strip-edge);
+  border-radius: var(--r-small);
+  background: var(--row);
+  box-shadow: var(--groove);
+  color: var(--ink-deep);
+  font: 700 22px/1 var(--mono);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--accent);
+  transition:
+    border-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+.pin-grid > input.pin-cell[data-filled="true"] {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.pin-grid > input.pin-cell:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 3px var(--accent-soft);
+}
+.pin-grid > input.pin-cell[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.referral-pin-submit {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
+.referral-pin-foot {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-4);
+}
+.referral-pin-hint {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* ---------- Кабинет рефералки («Аккаунт → Кошелёк») ---------- */
+.referral-cabinet {
+  width: min(520px, calc(100vw - 2 * var(--s-16)));
+}
+.referral-cabinet-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-8);
+  margin-top: var(--s-16);
+}
+.referral-code-card {
+  display: grid;
+  gap: var(--s-12);
+  margin-top: var(--s-16);
+  padding: var(--s-16);
+  border: 1px solid var(--strip-edge);
+  border-radius: var(--r-item);
+  background: var(--row);
+}
+.referral-code-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-12);
+}
+.referral-code-label {
+  font: var(--type-label);
+  color: var(--ink-2);
+}
+.referral-code-digits {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-8);
+  max-width: 280px;
+  width: 100%;
+  margin-inline: auto;
+}
+.referral-digit {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 1px solid var(--strip-edge);
+  border-radius: var(--r-small);
+  background: var(--surface);
+  font: 700 22px/1 var(--mono);
+  color: var(--ink-deep);
+  font-variant-numeric: tabular-nums;
+}
+.referral-edit-form {
+  display: grid;
+  gap: var(--s-12);
+}
+.referral-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-8);
+}
+.referral-inviter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-8);
+}
+.referral-inviter-tag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-8);
+}
+.referral-inviter-tag > span {
+  white-space: nowrap;
+}
+.referral-payouts-head {
+  margin: var(--s-16) 0 var(--s-8);
+  font: 700 15px/20px var(--font-display);
+  color: var(--ink);
+}
+.referral-payouts {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.referral-payouts > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+  padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-small);
+  background: var(--row);
+  font: var(--type-small);
+}
+@media (max-width: 440px) {
+  .pin-grid,
+  .referral-code-digits {
+    gap: var(--s-4);
+  }
+  .pin-grid > input.pin-cell {
+    min-height: 46px;
+    font-size: 19px;
+  }
+  .referral-digit {
+    min-height: 42px;
+    font-size: 19px;
+  }
+  .referral-cabinet-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .referral-code-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+@media (max-width: 360px) {
+  .referral-cabinet-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

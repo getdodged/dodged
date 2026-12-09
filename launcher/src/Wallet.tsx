@@ -6,9 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import { useAction } from "./actions";
 import * as api from "./api";
 import Address from "./Address";
+import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 import AddressQr from "./AddressQr";
-import { date, gramShort } from "./format";
+import { BuyGramDialog } from "./BuyTonLinks";
+import { ReferralCabinetDialog } from "./ReferralDialog";
+import { date, gramShort, short } from "./format";
 import type {
   BackupChallenge,
   WalletBalance,
@@ -23,6 +26,12 @@ export default function Wallet({
   vip,
   profile,
   entry = false,
+  ownReferralCode = null,
+  referralPublishedPeers = 0,
+  referralCode = null,
+  referralInviter = null,
+  onReferralSaved,
+  onOpenReferral,
 }: {
   /** The button «VIP» of the wallet card. */
   vip?: ReactNode;
@@ -34,6 +43,18 @@ export default function Wallet({
   gameProcessAlive?: boolean;
   /** The first entry: after the backup its last step leads to the games. */
   entry?: boolean;
+  /** This account's own 5-digit referral code. */
+  ownReferralCode?: string | null;
+  /** DODGED iroh nodes storing the latest publish of `ownReferralCode`. */
+  referralPublishedPeers?: number;
+  /** Bound inviter's 5-digit code, if any. */
+  referralCode?: string | null;
+  /** Bound inviter's resolved friendly TON address, if any. */
+  referralInviter?: string | null;
+  /** Called when own referral code is changed inside the cabinet. */
+  onReferralSaved?: (saved: api.ReferralView) => void;
+  /** Opens the referral dialog to bind a code manually while unset. */
+  onOpenReferral?: () => void;
 }) {
   const [wallet, setWallet] = useState<WalletStatus | null>(null);
   const [mode, setMode] = useState<"create" | "import" | null>(null);
@@ -46,6 +67,8 @@ export default function Wallet({
   // The words were checked and did not match: the fields stay as typed.
   const [wrongAnswers, setWrongAnswers] = useState(false);
   const [step, setStep] = useState<"unlock" | "seed" | "quiz">("unlock");
+  const [buyOpen, setBuyOpen] = useState(false);
+  const [referralCabinetOpen, setReferralCabinetOpen] = useState(false);
   const { busy, error, run, setError } = useAction();
   const [loading, setLoading] = useState(true);
   const [statusFailed, setStatusFailed] = useState(false);
@@ -595,7 +618,20 @@ export default function Wallet({
                   <img className="ton-logo" src="/brand/ton.svg" alt="" />
                   {t("Кошелёк")}
                 </h2>
-                {vip}
+                <div className="wallet-head-actions">
+                  {wallet.address && (
+                    <button
+                      type="button"
+                      className="secondary-button small vip-button"
+                      aria-haspopup="dialog"
+                      onClick={() => setReferralCabinetOpen(true)}
+                    >
+                      {t("Рефералка")}
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  )}
+                  {vip}
+                </div>
               </div>
               {/* Body: the balance, the address and the actions on the left,
                   the QR to top up on the right — always on view (owner
@@ -643,6 +679,15 @@ export default function Wallet({
                     </div>
                   )}
                   <div className="wallet-actions">
+                    {wallet.address && (
+                      <button
+                        className="primary-button small"
+                        aria-haspopup="dialog"
+                        onClick={() => setBuyOpen(true)}
+                      >
+                        {t("Купить GRAM")}
+                      </button>
+                    )}
                     <button
                       className="secondary-button small"
                       aria-haspopup="dialog"
@@ -655,6 +700,26 @@ export default function Wallet({
                       {busy ? t("Открываем…") : t("Экспорт seed-фразы")}
                     </button>
                   </div>
+                  {wallet.address && (
+                    <div className="wallet-referral">
+                      {ownReferralCode && (
+                        <CopyButton
+                          value={ownReferralCode}
+                          label={t("Код {code}", { code: ownReferralCode })}
+                          className="secondary-button small mono"
+                        />
+                      )}
+                      <span className="field-note">
+                        {referralCode || referralInviter
+                          ? t("Пригласивший: {who} · 10 % от VIP", {
+                              who: referralCode
+                                ? referralCode
+                                : short(referralInviter!, 6, 5),
+                            })
+                          : t("10 % от VIP друзей")}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {wallet.address && (
                   <AddressQr
@@ -667,6 +732,24 @@ export default function Wallet({
               {seedClosed}
               {!seedOpen && failure}
             </section>
+            {buyOpen && wallet.address && (
+              <BuyGramDialog
+                address={wallet.address}
+                onClose={() => setBuyOpen(false)}
+              />
+            )}
+            {referralCabinetOpen && wallet.address && (
+              <ReferralCabinetDialog
+                address={wallet.address}
+                ownCode={ownReferralCode}
+                publishedPeers={referralPublishedPeers}
+                referralCode={referralCode}
+                referralInviter={referralInviter}
+                onSaved={(saved) => onReferralSaved?.(saved)}
+                onEnterCode={onOpenReferral}
+                onClose={() => setReferralCabinetOpen(false)}
+              />
+            )}
             {seedOpen && revealed && (
               <dialog
                 ref={seedDialog}

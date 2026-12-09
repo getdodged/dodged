@@ -354,9 +354,9 @@ test("cold start with empty board leads with fresh games, hides empty library, a
   await expect(fresh.locator(".fresh-tile")).toHaveCount(2);
 });
 
-// «VIP» (protocol §3.13, policy §4): 30-day locked escrow (`BuyVip`: 50 %
-// Treasury upfront + 50 % locked for 30 days, distributed at month end by free
-// games played — default 40 % authors, 10 % seeders).
+// «VIP» (protocol §3.13, policy §4): 30-day locked escrow (`BuyVip`: 70 %
+// Treasury upfront + 30 % locked for 30 days, distributed at month end by free
+// games played — default 24 % authors, 6 % seeders).
 test("VIP shows 30-day escrow split, confirms BuyVip and transitions to active locked pot", async ({
   page,
 }) => {
@@ -381,7 +381,7 @@ test("VIP shows 30-day escrow split, confirms BuyVip and transitions to active l
   const vip = page.getByRole("dialog");
   await expect(vip).toContainText("не оформлен");
   await expect(vip).toContainText(
-    "50 % — казне сети сразу; 50 % блокируется на 30 дней и в конце срока распределяется по сыгранным бесплатным играм: 40 % — авторам бесплатных игр, 10 % — раздающим их файлы.",
+    "70 % — казне сети сразу; 30 % блокируется на 30 дней и в конце срока распределяется по сыгранным бесплатным играм: 24 % — авторам бесплатных игр, 6 % — раздающим их файлы.",
   );
   // What happens without a window is said before the payment.
   await expect(vip).toContainText("Возврата нет, само не продлевается");
@@ -411,7 +411,7 @@ test("VIP shows 30-day escrow split, confirms BuyVip and transitions to active l
   // hides the payment form while open, and notes what happens if no free games are played.
   await expect(vip).toContainText("активен до", { timeout: 20_000 });
   await expect(vip).toContainText("К распределению");
-  await expect(vip).toContainText("7,5");
+  await expect(vip).toContainText("4,5");
   await expect(vip).toContainText("Пока нет сыгранных бесплатных игр");
   await expect(vip.getByRole("button", { name: "VIP за 10 $" })).toHaveCount(0);
 });

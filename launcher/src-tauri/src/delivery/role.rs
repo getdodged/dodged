@@ -306,6 +306,17 @@ impl Delivery {
                 drop(network);
                 answered(&self.board_lookups, request_id, (candidates, silent));
             }
+            Event::ReferralPublished { request_id, stored } => {
+                drop(network);
+                answered(&self.referral_publishes, request_id, stored);
+            }
+            Event::ReferralFound {
+                request_id,
+                records,
+            } => {
+                drop(network);
+                answered(&self.referral_lookups, request_id, records);
+            }
         }
         }
         #[cfg(not(test))]
@@ -406,6 +417,31 @@ impl Delivery {
             silent,
         )?;
         Ok((candidates, usize::from(quiet)))
+    }
+
+    /// Publishes a signed 5-digit VIP referral record to DODGED's iroh network
+    /// (local public store + closest open nodes). Works even while sharing is off.
+    pub fn publish_referral(&self, code: String, signed: Vec<u8>) -> Result<u32, String> {
+        let request = |request_id| Request::PublishReferral {
+            request_id,
+            code: code.clone(),
+            signed: signed.clone(),
+        };
+        let timeout = dodged_ipc::FIND_REFERRAL_TIME + Duration::from_secs(4);
+        let silent = "Сетевая роль не ответила на публикацию реферального кода.";
+        self.lookup(&self.referral_publishes, request, timeout, silent)
+    }
+
+    /// Resolves signed records for 5-digit `code` across DODGED's iroh network
+    /// (local store, direct DHT announcers, and closest open nodes).
+    pub fn find_referral(&self, code: String) -> Result<Vec<Vec<u8>>, String> {
+        let request = |request_id| Request::FindReferral {
+            request_id,
+            code: code.clone(),
+        };
+        let timeout = dodged_ipc::FIND_REFERRAL_TIME + Duration::from_secs(4);
+        let silent = "Сеть DODGED не ответила на поиск реферального кода.";
+        self.lookup(&self.referral_lookups, request, timeout, silent)
     }
 
     /// A lookup of the role: `request` under a new id of `replies`, its

@@ -111,6 +111,9 @@ export function useCatalogImage(
     };
     const wake = () => {
       if (!live) return;
+      // New catalog/network progress arrived: reset retry budget so an image
+      // that timed out during cold-start DHT warmup recovers automatically.
+      reads = 0;
       if (inFlight) {
         wakeQueued = true;
         return;
@@ -119,7 +122,11 @@ export function useCatalogImage(
       else due = true;
     };
     const unsight = onSight(() => {
-      if (due && !inFlight) void attempt();
+      if (inFlight) return;
+      if (due || reads >= asks) {
+        reads = 0;
+        void attempt();
+      }
     });
     window.addEventListener("dodged-catalog", wake);
     void attempt();

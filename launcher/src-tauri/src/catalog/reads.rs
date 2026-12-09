@@ -337,6 +337,7 @@ fn read_card(state: &Showcase, key: GameKey) -> Vec<Need> {
         return Vec::new();
     };
     let picked = !catalog.verdict_of(key, None).picked_by.is_empty();
+    let in_library = state.delivery.library_games().contains(&key);
     // A page shown already is asked again when the seeders are due to be asked.
     let current_root = read.as_ref().ok().and_then(|read| read.current()).map(|(root, _)| root);
     let due = picked && current_root.is_some() && catalog.recheck_due(key, unix_now());
@@ -384,6 +385,33 @@ fn read_card(state: &Showcase, key: GameKey) -> Vec<Need> {
             bounded: true,
             root,
         }],
+        Some(root) if picked || in_library => {
+            // A card first read while unpicked («Отборочные» or direct link) skipped its
+            // cover and originals; once picked by a subscribed curator or installed in the
+            // library, fetch them now without requiring a restart or a new release.
+            let mut needs = Vec::new();
+            if let Some(manifest) = card.manifest.as_ref() {
+                if let Some(cover) = manifest.page.cover {
+                    needs.push(Need {
+                        purpose: Purpose::Image,
+                        object: cover,
+                        bounded: false,
+                        root,
+                    });
+                }
+                if picked && card.originals.is_none() {
+                    if let Some(object) = manifest.game().and_then(|game| game.original_assets) {
+                        needs.push(Need {
+                            purpose: Purpose::Originals(key),
+                            object,
+                            bounded: false,
+                            root,
+                        });
+                    }
+                }
+            }
+            needs
+        }
         None if curator_ok && !picked => {
             let Some(root) = current_any else {
                 return Vec::new();
@@ -614,40 +642,119 @@ pub(super) fn open_page(state: &Showcase, key: GameKey) {
         }
     }
     let needs = match state.catalog.lock() {
-        Ok(catalog) => (|| {
-            let card = catalog.cards.get(&key)?;
-            let (root, manifest) = (card.root?, card.manifest.as_ref()?);
-            let page = &manifest.page;
-            let shots = page.screenshots.iter().take(PAGE_SCREENSHOTS);
-            let shots = page.header.iter().chain(&page.hero).chain(shots);
-            let need = |object: &ObjectRef| Need {
-                purpose: Purpose::Image,
-                object: *object,
-                bounded: false,
-                root,
-            };
-            Some(shots.map(need).collect())
-        })()
-        .unwrap_or_default(),
+        Ok(mut catalog) => {
+            catalog.opened_pages.insert(key);
+            (|| {
+                let card = catalog.cards.get(&key)?;
+                let (root, manifest) = (card.root?, card.manifest.as_ref()?);
+                let page = &manifest.page;
+                let shots = page.screenshots.iter().take(PAGE_SCREENSHOTS);
+                let shots = page.header.iter().chain(&page.hero).chain(shots);
+                let need = |object: &ObjectRef| Need {
+                    purpose: Purpose::Image,
+                    object: *object,
+                    bounded: false,
+                    root,
+                };
+                Some(shots.map(need).collect())
+            })()
+            .unwrap_or_default()
+        }
         Err(_) => return,
     };
     get(state, needs);
 }
 
-/// The window shows picture `hash` that is not here yet: if it is the
-/// header of a verified page (the banner of the showcase), it is asked from
-/// the seeders of that release. Nothing else is asked for this way.
+/// The window shows picture `hash` that is not here yet:
+/// - `page.header` of any verified page (the showcase banner);
+/// - `page.cover` of a card picked by a subscribed curator, installed in the
+///   library, or whose page was opened in this session;
+/// - `page.hero` and the first `PAGE_SCREENSHOTS` screenshots once that game's
+///   page was opened in this session (retries transient cold-start failures);
+/// - `pick.cover` of a subscribed curator, or the first `BOARD_COVERS` (4)
+///   picks of a Board/discovered curator card.
+/// Unpicked unopened «Отборочные» covers and heroes are never requested here
+/// (policy §6, §9).
 pub(super) fn shown_header(state: &Showcase, hash: &Hash) {
+    let library = state.delivery.library_games();
     let need = state.catalog.lock().ok().and_then(|catalog| {
-        catalog.cards.values().find_map(|card| {
-            let header = card.manifest.as_ref()?.page.header?;
-            (header.blake3 == *hash).then_some(Need {
-                purpose: Purpose::Image,
-                object: header,
-                bounded: false,
-                root: card.root?,
+        catalog
+            .cards
+            .iter()
+            .find_map(|(&key, card)| {
+                let root = card.root?;
+                let page = &card.manifest.as_ref()?.page;
+                if let Some(header) = page.header.filter(|h| h.blake3 == *hash) {
+                    return Some(Need {
+                        purpose: Purpose::Image,
+                        object: header,
+                        bounded: false,
+                        root,
+                    });
+                }
+                let opened = catalog.opened_pages.contains(&key);
+                if let Some(cover) = page.cover.filter(|c| c.blake3 == *hash) {
+                    let allowed = opened
+                        || library.contains(&key)
+                        || !catalog.verdict_of(key, None).picked_by.is_empty();
+                    if allowed {
+                        return Some(Need {
+                            purpose: Purpose::Image,
+                            object: cover,
+                            bounded: false,
+                            root,
+                        });
+                    }
+                }
+                if opened {
+                    if let Some(hero) = page.hero.filter(|h| h.blake3 == *hash) {
+                        return Some(Need {
+                            purpose: Purpose::Image,
+                            object: hero,
+                            bounded: false,
+                            root,
+                        });
+                    }
+                    if let Some(shot) = page
+                        .screenshots
+                        .iter()
+                        .take(PAGE_SCREENSHOTS)
+                        .copied()
+                        .find(|s| s.blake3 == *hash)
+                    {
+                        return Some(Need {
+                            purpose: Purpose::Image,
+                            object: shot,
+                            bounded: false,
+                            root,
+                        });
+                    }
+                }
+                None
             })
-        })
+            .or_else(|| {
+                let subscribed = catalog.subscribed();
+                catalog.curators.iter().find_map(|(&curator_key, curator)| {
+                    let (root, list) = curator.list.as_ref()?;
+                    let limit = if subscribed.contains(&curator_key) {
+                        usize::MAX
+                    } else {
+                        super::BOARD_COVERS
+                    };
+                    let cover = list
+                        .picks
+                        .iter()
+                        .take(limit)
+                        .filter_map(|p| p.cover)
+                        .find(|c| c.blake3 == *hash)?;
+                    Some(Need {
+                        purpose: Purpose::Image,
+                        object: cover,
+                        bounded: false,
+                        root: *root,
+                    })
+                })
+            })
     });
     if let Some(need) = need {
         get(state, vec![need]);
@@ -749,9 +856,10 @@ fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8]) {
                         card.non_curator_root = Some(*hash);
                         anyhow::bail!("запись — не игра");
                     }
-                    // «Отборочные» show no cover: only a pick's is asked for.
+                    // «Отборочные» show no cover: only a pick's or installed library game's is asked for.
                     let picked = !catalog.verdict_of(key, None).picked_by.is_empty();
-                    if let Some(cover) = manifest.page.cover.filter(|_| picked) {
+                    let in_library = state.delivery.library_games().contains(&key);
+                    if let Some(cover) = manifest.page.cover.filter(|_| picked || in_library) {
                         follow.push(Need {
                             purpose: Purpose::Image,
                             object: cover,
@@ -790,13 +898,31 @@ fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8]) {
                     }
                     let list = manifest.decode_list(bytes)?;
                     let (_, manifest) = curator.pending.take().context("нет манифеста")?;
-                    // The list of a curator of the Board is shown as
-                    // titles: its cards are not read and it is not saved.
+                    // The list of a curator of the Board is not saved and its
+                    // cards are not read, but up to `BOARD_COVERS` (4) pick
+                    // cover thumbnails are fetched so newcomers see previews
+                    // before subscribing (policy §6).
                     let subscribed = catalog.subscribed().contains(&key);
                     let curator = catalog.curators.get_mut(&key).context("куратор удалён")?;
-                    for pick in list.picks.iter().filter(|_| subscribed) {
-                        cards.push(GameKey(pick.game));
-                        if let Some(cover) = pick.cover {
+                    if subscribed {
+                        for pick in &list.picks {
+                            cards.push(GameKey(pick.game));
+                            if let Some(cover) = pick.cover {
+                                follow.push(Need {
+                                    purpose: Purpose::Image,
+                                    object: cover,
+                                    bounded: false,
+                                    root,
+                                });
+                            }
+                        }
+                    } else {
+                        for cover in list
+                            .picks
+                            .iter()
+                            .take(super::BOARD_COVERS)
+                            .filter_map(|pick| pick.cover)
+                        {
                             follow.push(Need {
                                 purpose: Purpose::Image,
                                 object: cover,
@@ -844,6 +970,27 @@ fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8]) {
             if let Some(card) = catalog.cards.get_mut(&pick) {
                 if card.manifest.is_none() {
                     card.read_at = None;
+                } else if let (Some(root), Some(manifest)) = (card.root, card.manifest.as_ref()) {
+                    // Card was already cached before this curator picked it (e.g. from
+                    // «Отборочные»): fetch its cover and originals right away.
+                    if let Some(cover) = manifest.page.cover {
+                        follow.push(Need {
+                            purpose: Purpose::Image,
+                            object: cover,
+                            bounded: false,
+                            root,
+                        });
+                    }
+                    if card.originals.is_none() {
+                        if let Some(object) = manifest.game().and_then(|game| game.original_assets) {
+                            follow.push(Need {
+                                purpose: Purpose::Originals(pick),
+                                object,
+                                bounded: false,
+                                root,
+                            });
+                        }
+                    }
                 }
             }
         }

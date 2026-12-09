@@ -154,10 +154,24 @@ impl Catalog {
                 needed.extend(covers.map(|cover| cover.blake3));
             }
         }
+        for (&key, curator) in &self.curators {
+            if !keys.contains(&key) {
+                if let Some((_, list)) = &curator.list {
+                    let covers = list
+                        .picks
+                        .iter()
+                        .take(super::BOARD_COVERS)
+                        .filter_map(|pick| pick.cover);
+                    needed.extend(covers.map(|cover| cover.blake3));
+                }
+            }
+        }
         for card in self.cards.values() {
             needed.extend(card.root);
-            let cover = card.manifest.as_ref().and_then(|m| m.page.cover);
-            needed.extend(cover.map(|cover| cover.blake3));
+            if let Some(page) = card.manifest.as_ref().map(|m| &m.page) {
+                needed.extend(page.cover.map(|cover| cover.blake3));
+                needed.extend(page.header.map(|header| header.blake3));
+            }
             // The game of a pick (policy §6) is read once per release.
             let game = card.manifest.as_ref().and_then(|m| m.game());
             needed.extend(game.and_then(|g| g.original_assets).map(|o| o.blake3));

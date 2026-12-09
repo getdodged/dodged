@@ -103,9 +103,11 @@ function releaseText(page: CatalogPage) {
  * until it is here, and without one, the header or the cover, blurred; no
  * picture — the quiet surface of the card.
  */
-function useTopArt(game: Game) {
-  const hero = useCatalogImage(game.hero).url;
-  const other = useCatalogImage(hero ? null : (game.header ?? game.cover)).url;
+function useTopArt(game: Game, page: CatalogPage | null) {
+  const hero = useCatalogImage(game.hero ?? page?.hero).url;
+  const other = useCatalogImage(
+    hero ? null : (game.header ?? page?.header ?? game.cover ?? page?.cover),
+  ).url;
   return hero ? { url: hero, hero: true } : { url: other, hero: false };
 }
 
@@ -193,7 +195,7 @@ export default function GameDetails({
   onMark?: () => void;
   canRemove: boolean;
   onRemove: () => void;
-  onDownload?: () => void;
+  onDownload?: (free?: boolean) => void;
   onPause?: () => void;
   downloadBusy?: boolean;
   /** The files of the current release are downloaded and verified. */
@@ -213,7 +215,7 @@ export default function GameDetails({
   onEnableSharing?: () => void;
 }) {
   const page = useGamePage(desktop ? game.id : undefined);
-  const art = useTopArt(game);
+  const art = useTopArt(game, page);
   const effectiveGame: Game = {
     ...game,
     price: game.price ?? page?.price ?? null,
@@ -233,7 +235,8 @@ export default function GameDetails({
   const licence = useGameLicense(
     desktop && isPaid ? game.id : undefined,
     () => {
-      if (!networkReady && !downloadBusy && !status?.download) onDownload?.();
+      if (!networkReady && !downloadBusy && !status?.download)
+        onDownload?.(false);
     },
     accountAddress,
   );
@@ -304,7 +307,7 @@ export default function GameDetails({
         }
         disabled={downloadBusy}
         aria-busy={downloadBusy || undefined}
-        onClick={onDownload}
+        onClick={() => onDownload(!isPaid)}
       >
         <Icon name={status.downloadPaused ? "play" : "downloads"} size={16} />
         {downloadBusy
@@ -330,7 +333,7 @@ export default function GameDetails({
         className={ownBusy ? "secondary-button" : "primary-button large"}
         disabled={ownBusy}
         aria-busy={ownBusy || undefined}
-        onClick={onDownload}
+        onClick={() => onDownload(!isPaid)}
       >
         <Icon name={status?.downloadPaused ? "play" : "downloads"} size={16} />
         {ownBusy
@@ -515,7 +518,13 @@ export default function GameDetails({
               {status.message}
             </p>
           )}
-          {!managed && page?.uses && page.uses.length > 0 && (
+          {page?.uses &&
+            page.uses.length > 0 &&
+            !(
+              managed &&
+              ((status?.missingDeps && status.missingDeps.length > 0) ||
+                (status?.outdatedDeps && status.outdatedDeps.length > 0))
+            ) && (
             <div className="notice">
               <span>{t("Требуется пакет файлов:")}</span>{" "}
               {page.uses.map((depKey) =>

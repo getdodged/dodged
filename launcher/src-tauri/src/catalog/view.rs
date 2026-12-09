@@ -80,6 +80,9 @@ pub struct GameView {
     open_source: bool,
     /// Its shown release requires active seeding or VIP (`payload.requireSeeding`).
     require_seeding: bool,
+    /// Its shown release is a `deps/1` data-only file package (no executable).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    data_only: bool,
     /// Seeders the network named for its shown release, once counted
     /// (`Showcase::count_seeders`).
     seeders: Option<u32>,
@@ -127,6 +130,10 @@ pub struct BoardView {
     pub(super) until: u32,
     /// The records its list picks: the window counts those of the library.
     pub(super) picked: Vec<GameKey>,
+    /// Preview covers (up to `BOARD_COVERS`) from `list.json` so Board cards
+    /// display cover art even before the player subscribes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) covers: Vec<Option<ObjectView>>,
 }
 
 #[derive(Serialize)]
@@ -388,11 +395,23 @@ impl Catalog {
                 .and_then(|title| text_shown(title, "", &[]))
                 .map_or_else(|| nameless("Игра", number, key), |text| text.title)
         };
+        let raw_covers: Vec<Option<ObjectView>> = list
+            .picks
+            .iter()
+            .take(super::BOARD_COVERS)
+            .map(|pick| pick.cover.map(ObjectView::from))
+            .collect();
+        let covers = if raw_covers.iter().any(Option::is_some) {
+            raw_covers
+        } else {
+            Vec::new()
+        };
         Some(BoardView {
             curator: self.curator_view(key, own_wallet),
             games: list.picks.iter().map(title).collect(),
             until,
             picked: list.picks.iter().map(|pick| GameKey(pick.game)).collect(),
+            covers,
         })
     }
 
@@ -486,6 +505,7 @@ impl Catalog {
             verified: manifest.is_some(),
             open_source: manifest.is_some_and(|m| m.source().is_some()),
             require_seeding: manifest.is_some_and(|m| m.require_seeding()),
+            data_only: manifest.is_some_and(|m| m.is_data_only()),
             seeders: root
                 .and_then(|root| self.seeders.get(root))
                 .map(|(seeders, _)| *seeders),
@@ -634,6 +654,14 @@ pub struct PageView {
     activation_at: Option<u32>,
     /// The page text failed the text filter: the line to show.
     hidden_text: Option<&'static str>,
+    /// Verified artwork references of the page, available even when opened by
+    /// direct link (`dodged://`) or from the library without a showcase card.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cover: Option<ObjectView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    header: Option<ObjectView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hero: Option<ObjectView>,
     /// The screenshots of the verified page, the first
     /// [`super::PAGE_SCREENSHOTS`]: each is shown once it has arrived.
     screenshots: Vec<ObjectView>,
@@ -673,6 +701,9 @@ pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
         hidden_text: catalog
             .game_view(key, None, &BTreeMap::new(), &VerdictIndex::default())
             .hidden_text,
+        cover: page.and_then(|p| p.cover).map(ObjectView::from),
+        header: page.and_then(|p| p.header).map(ObjectView::from),
+        hero: page.and_then(|p| p.hero).map(ObjectView::from),
         screenshots: shots
             .iter()
             .take(super::PAGE_SCREENSHOTS)

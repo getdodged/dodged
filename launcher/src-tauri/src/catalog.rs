@@ -572,6 +572,10 @@ impl PendingRefresh {
     }
 }
 
+/// Maximum cover previews shown & prefetched on an unsubscribed Board curator card
+/// (matches `COVERS = 4` in `CuratorBoard.tsx`).
+pub(super) const BOARD_COVERS: usize = 4;
+
 /// The showcase state: saved choices on disk, reads and objects in memory.
 #[derive(Default)]
 struct Catalog {
@@ -595,6 +599,10 @@ struct Catalog {
     /// `lastRate` of the UsdRate read with the Board: its prices in dollars
     /// as GRAM; 0 — the fallback prices.
     rate: num_bigint::BigUint,
+    /// Games whose detail page was opened in this session (`open_page`), so
+    /// transiently failed `hero`, `cover`, or screenshots can retry on demand
+    /// without fetching them for unopened cards (policy §9).
+    opened_pages: BTreeSet<GameKey>,
     fetches: BTreeMap<u64, Fetch>,
     /// What the showcase downloaded and when it used it last.
     cache: cache::Journal,

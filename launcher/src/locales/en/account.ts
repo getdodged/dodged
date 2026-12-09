@@ -177,4 +177,10 @@ export default {
   Кошелёк: "Wallet",
   "Пополнить: отсканируйте": "Top up: scan",
   Сменить: "Change",
+  "Купить GRAM": "Buy GRAM",
+  "Другие способы покупки": "Other ways to buy",
+  "Карта, Apple/Google Pay (кроме РФ и РБ)":
+    "Card, Apple/Google Pay (excl. RU/BY)",
+  "Обмен без регистрации и картой": "No-KYC swap & bank card",
+  "Telegram P2P — рубли и карты РФ": "Telegram P2P — RUB & local cards",
 } as Record<string, string>;

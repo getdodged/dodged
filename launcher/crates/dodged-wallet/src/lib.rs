@@ -694,6 +694,27 @@ impl WalletStore {
         Ok(offer.sign(&key))
     }
 
+    /// A 5-digit VIP referral code binding (or revocation), signed by the
+    /// device key under the wallet's current delegation.
+    pub fn sign_referral(
+        &self,
+        state_dir: &Path,
+        testnet: bool,
+        code: &str,
+        revoke: bool,
+    ) -> Result<Vec<u8>> {
+        use dodged_sdk_proto::referral;
+        ensure!(referral::is_valid_code(code), "Invalid referral code");
+        let (_, delegation, key) = self.device_delegation(state_dir, testnet)?;
+        let record = referral::ReferralRecord {
+            code: code.to_owned(),
+            signed_at: unix_now()?,
+            delegation,
+            revoke,
+        };
+        Ok(record.sign(&key))
+    }
+
     /// The current delegation and the device key it names.
     fn device_delegation(
         &self,

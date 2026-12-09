@@ -16,6 +16,7 @@ mod pack_swarm;
 pub mod package;
 mod packstore;
 mod peers;
+mod referrals;
 mod serve;
 pub mod tree;
 mod wire;
@@ -52,6 +53,7 @@ pub(crate) use pack_swarm::{NoProgress, NO_PROGRESS_AFTER, PEER_WINDOW};
 pub(crate) use packstore::GROUP_SIZE;
 pub(crate) use packstore::ValidationReport;
 pub(crate) use peers::PEERS_ALPN;
+pub(crate) use referrals::{Referrals, ReferralsProtocol, REFERRALS_ALPN};
 pub(crate) use serve::ServeConfig;
 pub(crate) use wire::{connect, direct_ip, CONNECT_TIMEOUT};
 

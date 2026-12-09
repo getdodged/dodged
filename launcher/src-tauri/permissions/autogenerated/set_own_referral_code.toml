@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-own-referral-code"
+description = "Enables the set_own_referral_code command without any pre-configured scope."
+commands.allow = ["set_own_referral_code"]
+
+[[permission]]
+identifier = "deny-set-own-referral-code"
+description = "Denies the set_own_referral_code command without any pre-configured scope."
+commands.deny = ["set_own_referral_code"]

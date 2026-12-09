@@ -302,6 +302,118 @@
   --shade-26: rgb(0 8 30 / 0.48);
   --orb-shadow: rgb(0 8 30 / 0.42);
   --select-shadow: rgb(0 8 30 / 0.62);
+
+  /* Рекламный баннер VIP 2000-х (vip-promo.css): квадратная фаска Win98,
+     вспышка-звезда, мерцающая рамка, радужная надпись и бегущая строка. */
+  --vip-ad-bg:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.06) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #0039c8 0%, #000b58 55%, #320058 100%);
+  --vip-ad-bevel-hi: #fff88c;
+  --vip-ad-bevel-lo: #6a002c;
+  --vip-ad-frame: #000000;
+  --vip-ad-glow: rgb(255 230 0 / 0.45);
+  --vip-ad-glow-hi: rgb(255 0 128 / 0.65);
+  --vip-ad-burst-bg: linear-gradient(180deg, #ff3b1f 0%, #c80018 100%);
+  --vip-ad-burst-ink: #fff44f;
+  --vip-ad-title: linear-gradient(
+    90deg,
+    #fff44f 0%,
+    #39ff9e 34%,
+    #3ef6ff 66%,
+    #ff7be8 100%
+  );
+  --vip-ad-click-bg: linear-gradient(180deg, #fff670 0%, #ff9900 100%);
+  --vip-ad-click-ink: #120028;
+  --vip-ad-ticker-bg: #040014;
+  --vip-ad-ticker-ink: #39ff9e;
+  --vip-ad-close-bg: #c6c6c6;
+  --vip-ad-close-ink: #000000;
+  --vip-ad-sweep: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0),
+    rgb(255 255 255 / 0.45),
+    rgb(255 255 255 / 0)
+  );
+
+  /* Вариант 1: Y2K Matrix / Winamp терминал. */
+  --vip-ad-1-bg:
+    repeating-linear-gradient(
+      0deg,
+      rgb(57 255 158 / 0.08) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(180deg, #042416 0%, #020e09 60%, #002818 100%);
+  --vip-ad-1-bevel-hi: #66ffaa;
+  --vip-ad-1-bevel-lo: #004422;
+  --vip-ad-1-glow: rgb(57 255 158 / 0.42);
+  --vip-ad-1-glow-hi: rgb(0 255 213 / 0.58);
+  --vip-ad-1-burst-bg: linear-gradient(180deg, #b8ff3b 0%, #24c800 100%);
+  --vip-ad-1-burst-ink: #04140a;
+  --vip-ad-1-title: linear-gradient(
+    90deg,
+    #39ff9e 0%,
+    #d4ff4f 45%,
+    #3ef6ff 100%
+  );
+  --vip-ad-1-click-bg: linear-gradient(180deg, #52ffcb 0%, #00b86b 100%);
+  --vip-ad-1-click-ink: #02140c;
+  --vip-ad-1-ticker-bg: #12ff7a;
+  --vip-ad-1-ticker-ink: #04140a;
+
+  /* Вариант 2: Flash Pop-Up маджента + золото. */
+  --vip-ad-2-bg:
+    repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 0.06) 0 6px,
+      transparent 6px 12px
+    ),
+    linear-gradient(180deg, #a8005b 0%, #4b004a 55%, #1d0036 100%);
+  --vip-ad-2-bevel-hi: #ff9ce6;
+  --vip-ad-2-bevel-lo: #3b0024;
+  --vip-ad-2-glow: rgb(255 62 157 / 0.48);
+  --vip-ad-2-glow-hi: rgb(255 226 122 / 0.62);
+  --vip-ad-2-burst-bg: linear-gradient(180deg, #fff44f 0%, #ff8800 100%);
+  --vip-ad-2-burst-ink: #7a0018;
+  --vip-ad-2-title: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #fff44f 40%,
+    #ff8ad0 80%,
+    #ffffff 100%
+  );
+  --vip-ad-2-click-bg: linear-gradient(180deg, #52cbff 0%, #0b5ec9 100%);
+  --vip-ad-2-click-ink: #ffffff;
+  --vip-ad-2-ticker-bg: #240024;
+  --vip-ad-2-ticker-ink: #ffe27a;
+
+  /* Вариант 3: Windows XP Aqua / Gold Flash. */
+  --vip-ad-3-bg:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.08) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #1b8cff 0%, #0940a8 52%, #051c54 100%);
+  --vip-ad-3-bevel-hi: #a6e9ff;
+  --vip-ad-3-bevel-lo: #031540;
+  --vip-ad-3-glow: rgb(82 203 255 / 0.48);
+  --vip-ad-3-glow-hi: rgb(255 220 80 / 0.58);
+  --vip-ad-3-burst-bg: linear-gradient(180deg, #ffb838 0%, #e04f00 100%);
+  --vip-ad-3-burst-ink: #ffffff;
+  --vip-ad-3-title: linear-gradient(
+    90deg,
+    #fff8b0 0%,
+    #ffd23f 50%,
+    #ffffff 100%
+  );
+  --vip-ad-3-click-bg: linear-gradient(180deg, #58e664 0%, #198c2b 100%);
+  --vip-ad-3-click-ink: #ffffff;
+  --vip-ad-3-ticker-bg: #041236;
+  --vip-ad-3-ticker-ink: #ffd645;
 }
 
 /*
@@ -463,4 +575,114 @@
   --shade-26: rgb(16 56 108 / 0.14);
   --orb-shadow: rgb(16 44 86 / 0.2);
   --select-shadow: rgb(16 48 92 / 0.18);
+
+  --vip-ad-bg:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.06) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #0039c8 0%, #000b58 55%, #320058 100%);
+  --vip-ad-bevel-hi: #fff88c;
+  --vip-ad-bevel-lo: #6a002c;
+  --vip-ad-frame: #000000;
+  --vip-ad-glow: rgb(255 170 0 / 0.36);
+  --vip-ad-glow-hi: rgb(220 0 110 / 0.45);
+  --vip-ad-burst-bg: linear-gradient(180deg, #ff3b1f 0%, #c80018 100%);
+  --vip-ad-burst-ink: #fff44f;
+  --vip-ad-title: linear-gradient(
+    90deg,
+    #fff44f 0%,
+    #39ff9e 34%,
+    #3ef6ff 66%,
+    #ff7be8 100%
+  );
+  --vip-ad-click-bg: linear-gradient(180deg, #fff670 0%, #ff9900 100%);
+  --vip-ad-click-ink: #120028;
+  --vip-ad-ticker-bg: #040014;
+  --vip-ad-ticker-ink: #39ff9e;
+  --vip-ad-close-bg: #d4d0c8;
+  --vip-ad-close-ink: #000000;
+  --vip-ad-sweep: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0),
+    rgb(255 255 255 / 0.45),
+    rgb(255 255 255 / 0)
+  );
+
+  /* Вариант 1: Y2K Matrix / Winamp терминал. */
+  --vip-ad-1-bg:
+    repeating-linear-gradient(
+      0deg,
+      rgb(57 255 158 / 0.08) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(180deg, #042416 0%, #020e09 60%, #002818 100%);
+  --vip-ad-1-bevel-hi: #66ffaa;
+  --vip-ad-1-bevel-lo: #004422;
+  --vip-ad-1-glow: rgb(57 255 158 / 0.42);
+  --vip-ad-1-glow-hi: rgb(0 255 213 / 0.58);
+  --vip-ad-1-burst-bg: linear-gradient(180deg, #b8ff3b 0%, #24c800 100%);
+  --vip-ad-1-burst-ink: #04140a;
+  --vip-ad-1-title: linear-gradient(
+    90deg,
+    #39ff9e 0%,
+    #d4ff4f 45%,
+    #3ef6ff 100%
+  );
+  --vip-ad-1-click-bg: linear-gradient(180deg, #52ffcb 0%, #00b86b 100%);
+  --vip-ad-1-click-ink: #02140c;
+  --vip-ad-1-ticker-bg: #12ff7a;
+  --vip-ad-1-ticker-ink: #04140a;
+
+  /* Вариант 2: Flash Pop-Up маджента + золото. */
+  --vip-ad-2-bg:
+    repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 0.06) 0 6px,
+      transparent 6px 12px
+    ),
+    linear-gradient(180deg, #a8005b 0%, #4b004a 55%, #1d0036 100%);
+  --vip-ad-2-bevel-hi: #ff9ce6;
+  --vip-ad-2-bevel-lo: #3b0024;
+  --vip-ad-2-glow: rgb(255 62 157 / 0.48);
+  --vip-ad-2-glow-hi: rgb(255 226 122 / 0.62);
+  --vip-ad-2-burst-bg: linear-gradient(180deg, #fff44f 0%, #ff8800 100%);
+  --vip-ad-2-burst-ink: #7a0018;
+  --vip-ad-2-title: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #fff44f 40%,
+    #ff8ad0 80%,
+    #ffffff 100%
+  );
+  --vip-ad-2-click-bg: linear-gradient(180deg, #52cbff 0%, #0b5ec9 100%);
+  --vip-ad-2-click-ink: #ffffff;
+  --vip-ad-2-ticker-bg: #240024;
+  --vip-ad-2-ticker-ink: #ffe27a;
+
+  /* Вариант 3: Windows XP Aqua / Gold Flash. */
+  --vip-ad-3-bg:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.08) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #1b8cff 0%, #0940a8 52%, #051c54 100%);
+  --vip-ad-3-bevel-hi: #a6e9ff;
+  --vip-ad-3-bevel-lo: #031540;
+  --vip-ad-3-glow: rgb(82 203 255 / 0.48);
+  --vip-ad-3-glow-hi: rgb(255 220 80 / 0.58);
+  --vip-ad-3-burst-bg: linear-gradient(180deg, #ffb838 0%, #e04f00 100%);
+  --vip-ad-3-burst-ink: #ffffff;
+  --vip-ad-3-title: linear-gradient(
+    90deg,
+    #fff8b0 0%,
+    #ffd23f 50%,
+    #ffffff 100%
+  );
+  --vip-ad-3-click-bg: linear-gradient(180deg, #58e664 0%, #198c2b 100%);
+  --vip-ad-3-click-ink: #ffffff;
+  --vip-ad-3-ticker-bg: #041236;
+  --vip-ad-3-ticker-ink: #ffd645;
 }

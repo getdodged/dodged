@@ -70,7 +70,7 @@ export function CuratorCard({
         {Array.from({ length: COVERS }, (_, i) => (
           <span key={i}>
             {/* A cell is too narrow for a title: without a cover it stays plain. */}
-            <GameArt cover={games[i]?.cover} />
+            <GameArt cover={games[i]?.cover ?? curator.covers?.[i]} />
           </span>
         ))}
       </div>

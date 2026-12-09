@@ -46,6 +46,8 @@ export interface NetworkCatalogGame {
   openSource?: boolean;
   /** The shown release requires active seeding (`payload.requireSeeding`). */
   requireSeeding?: boolean;
+  /** The shown release is a `deps/1` data-only file package (no executable). */
+  dataOnly?: boolean;
   /** Votes of license owners, one per bought license; they order nothing. */
   likes?: number;
   dislikes?: number;
@@ -90,6 +92,8 @@ export interface BoardCurator extends CuratorView {
   until: number;
   /** The GameKeys its list picks: the window counts those of the library. */
   picked: string[];
+  /** Preview covers (up to 4) from `list.json` so Board cards show art before subscribing. */
+  covers?: Array<ObjectRef | null>;
 }
 
 export interface NetworkCatalog {
@@ -190,6 +194,10 @@ export interface CatalogPage {
   activationAt: number | null;
   /** The page text failed the text filter: the line to show. */
   hiddenText: string | null;
+  /** Verified page artwork, available even for direct `dodged://` links or library cards. */
+  cover?: ObjectRef | null;
+  header?: ObjectRef | null;
+  hero?: ObjectRef | null;
   /** At most 8; each is shown once `catalogImage` has it. */
   screenshots: ObjectRef[];
   /** The shown release names its sources: «Исходники» on the page. */

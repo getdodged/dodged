@@ -174,5 +174,7 @@ export default {
   "Для запуска установите требуемый пакет файлов:":
     "Install the required file package to launch:",
   "Требуется пакет файлов:": "Requires file package:",
+  "Доступно обновление для требуемого пакета файлов:":
+    "An update is available for a required file package:",
   "Открыть пакет {id}": "Open package {id}",
 } as Record<string, string>;

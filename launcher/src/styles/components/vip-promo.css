@@ -1,0 +1,342 @@
+/*
+ * Рекламный баннер VIP в духе веб-баннеров 2000-х (234×60 / GIF-реклама):
+ * жёсткие углы и 3D-фаска Win98, вспышка-звезда «HOT!», радужная надпись
+ * «BUY VIP», мигающая кнопка «CLICK HERE ►» и бегущая строка «AIRDROP SOON».
+ * Переезжает в разные углы экрана в зависимости от страницы (`data-spot`),
+ * обходит док (`data-dock`) и открывает окно VIP.
+ * Все цвета — из tokens.css, кегль везде >= 13px (`npm run check:tokens`).
+ */
+.vip-promo {
+  position: fixed;
+  z-index: 15;
+  width: 244px;
+  border: 2px solid var(--vip-ad-frame);
+  border-radius: 0;
+  background: var(--vip-ad-bg);
+  box-shadow:
+    inset 2px 2px 0 var(--vip-ad-bevel-hi),
+    inset -2px -2px 0 var(--vip-ad-bevel-lo),
+    0 8px 22px var(--vip-ad-glow);
+  animation: vip-ad-frame 0.85s steps(2, start) infinite;
+}
+
+.vip-promo[data-skin="1"] {
+  --vip-ad-bg: var(--vip-ad-1-bg);
+  --vip-ad-bevel-hi: var(--vip-ad-1-bevel-hi);
+  --vip-ad-bevel-lo: var(--vip-ad-1-bevel-lo);
+  --vip-ad-glow: var(--vip-ad-1-glow);
+  --vip-ad-glow-hi: var(--vip-ad-1-glow-hi);
+  --vip-ad-burst-bg: var(--vip-ad-1-burst-bg);
+  --vip-ad-burst-ink: var(--vip-ad-1-burst-ink);
+  --vip-ad-title: var(--vip-ad-1-title);
+  --vip-ad-click-bg: var(--vip-ad-1-click-bg);
+  --vip-ad-click-ink: var(--vip-ad-1-click-ink);
+  --vip-ad-ticker-bg: var(--vip-ad-1-ticker-bg);
+  --vip-ad-ticker-ink: var(--vip-ad-1-ticker-ink);
+}
+
+.vip-promo[data-skin="2"] {
+  --vip-ad-bg: var(--vip-ad-2-bg);
+  --vip-ad-bevel-hi: var(--vip-ad-2-bevel-hi);
+  --vip-ad-bevel-lo: var(--vip-ad-2-bevel-lo);
+  --vip-ad-glow: var(--vip-ad-2-glow);
+  --vip-ad-glow-hi: var(--vip-ad-2-glow-hi);
+  --vip-ad-burst-bg: var(--vip-ad-2-burst-bg);
+  --vip-ad-burst-ink: var(--vip-ad-2-burst-ink);
+  --vip-ad-title: var(--vip-ad-2-title);
+  --vip-ad-click-bg: var(--vip-ad-2-click-bg);
+  --vip-ad-click-ink: var(--vip-ad-2-click-ink);
+  --vip-ad-ticker-bg: var(--vip-ad-2-ticker-bg);
+  --vip-ad-ticker-ink: var(--vip-ad-2-ticker-ink);
+}
+
+.vip-promo[data-skin="3"] {
+  --vip-ad-bg: var(--vip-ad-3-bg);
+  --vip-ad-bevel-hi: var(--vip-ad-3-bevel-hi);
+  --vip-ad-bevel-lo: var(--vip-ad-3-bevel-lo);
+  --vip-ad-glow: var(--vip-ad-3-glow);
+  --vip-ad-glow-hi: var(--vip-ad-3-glow-hi);
+  --vip-ad-burst-bg: var(--vip-ad-3-burst-bg);
+  --vip-ad-burst-ink: var(--vip-ad-3-burst-ink);
+  --vip-ad-title: var(--vip-ad-3-title);
+  --vip-ad-click-bg: var(--vip-ad-3-click-bg);
+  --vip-ad-click-ink: var(--vip-ad-3-click-ink);
+  --vip-ad-ticker-bg: var(--vip-ad-3-ticker-bg);
+  --vip-ad-ticker-ink: var(--vip-ad-3-ticker-ink);
+}
+
+.vip-promo[data-spot="br"] {
+  right: var(--s-24);
+  bottom: var(--s-24);
+}
+.vip-promo[data-spot="br"][data-dock="bottom"] {
+  bottom: calc(var(--dock-h) + var(--s-32));
+}
+
+.vip-promo[data-spot="bl"] {
+  left: var(--s-24);
+  bottom: var(--s-24);
+}
+.vip-promo[data-spot="bl"][data-dock="bottom"] {
+  bottom: calc(var(--dock-h) + var(--s-32));
+}
+
+.vip-promo[data-spot="tr"] {
+  right: var(--s-24);
+  top: calc(var(--titlebar-h) + var(--dock-h) + var(--s-24));
+}
+.vip-promo[data-spot="tr"][data-dock="bottom"] {
+  top: calc(var(--titlebar-h) + var(--s-16));
+}
+
+.vip-promo-btn {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--s-8);
+  row-gap: var(--s-4);
+  width: 100%;
+  padding: var(--s-8) var(--s-8) 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.vip-promo-btn::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -75%;
+  width: 48%;
+  background: var(--vip-ad-sweep);
+  transform: skewX(-24deg);
+  pointer-events: none;
+  animation: vip-ad-sweep 2.4s linear infinite;
+}
+.vip-promo-btn:hover {
+  filter: brightness(1.08);
+}
+.vip-promo-btn:focus-visible {
+  box-shadow: var(--ring);
+}
+
+/* Зубчатая наклейка-вспышка 2000-х слева. */
+.vip-promo-burst {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--vip-ad-burst-bg);
+  color: var(--vip-ad-burst-ink);
+  clip-path: polygon(
+    50% 0%,
+    59.6% 14.3%,
+    75% 6.7%,
+    76.2% 23.8%,
+    93.3% 25%,
+    85.7% 40.4%,
+    100% 50%,
+    85.7% 59.6%,
+    93.3% 75%,
+    76.2% 76.2%,
+    75% 93.3%,
+    59.6% 85.7%,
+    50% 100%,
+    40.4% 85.7%,
+    25% 93.3%,
+    23.8% 76.2%,
+    6.7% 75%,
+    14.3% 59.6%,
+    0% 50%,
+    14.3% 40.4%,
+    6.7% 25%,
+    23.8% 23.8%,
+    25% 6.7%,
+    40.4% 14.3%
+  );
+  animation: vip-ad-wiggle 0.9s steps(2, start) infinite;
+}
+.vip-promo-burst > span {
+  font: 800 13px/1 var(--mono);
+  letter-spacing: -0.02em;
+  transform: rotate(-10deg);
+}
+
+.vip-promo-body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  min-width: 0;
+  padding-right: 20px;
+}
+
+.vip-promo-title {
+  font: 800 20px/22px var(--font-display);
+  letter-spacing: 0.04em;
+  background: var(--vip-ad-title);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(1px 1px 0 var(--vip-ad-frame));
+  animation: vip-ad-rainbow 1.8s linear infinite;
+}
+
+/* Классическая мигающая кнопка «CLICK HERE ►» с 3D-фаской. */
+.vip-promo-click {
+  display: inline-block;
+  padding: 2px var(--s-8);
+  border: 1px solid var(--vip-ad-frame);
+  background: var(--vip-ad-click-bg);
+  box-shadow:
+    inset 1px 1px 0 var(--white),
+    inset -1px -1px 0 var(--vip-ad-bevel-lo);
+  color: var(--vip-ad-click-ink);
+  font: 800 13px/16px var(--mono);
+  letter-spacing: 0.02em;
+  animation: vip-ad-blink 0.9s steps(2, start) infinite;
+}
+
+/* Нижняя бегущая строка «★ AIRDROP SOON ★». */
+.vip-promo-ticker {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  margin: var(--s-4) calc(-1 * var(--s-8)) 0;
+  padding: 3px 0;
+  overflow: hidden;
+  border-top: 2px solid var(--vip-ad-frame);
+  background: var(--vip-ad-ticker-bg);
+  color: var(--vip-ad-ticker-ink);
+  font: 700 13px/16px var(--mono);
+  white-space: nowrap;
+}
+.vip-promo-run {
+  display: inline-flex;
+  gap: var(--s-16);
+  padding-left: var(--s-8);
+  animation: vip-ad-marquee 7s linear infinite;
+}
+
+/* Квадратная кнопка [×] в духе Windows 98 / 2000. */
+.vip-promo-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--vip-ad-frame);
+  border-radius: 0;
+  background: var(--vip-ad-close-bg);
+  box-shadow:
+    inset 1px 1px 0 var(--white),
+    inset -1px -1px 0 var(--vip-ad-frame);
+  color: var(--vip-ad-close-ink);
+  font: 800 14px/1 var(--mono);
+  cursor: pointer;
+}
+.vip-promo-close:hover {
+  filter: brightness(1.08);
+}
+.vip-promo-close:focus-visible {
+  box-shadow: var(--ring);
+}
+
+@keyframes vip-ad-frame {
+  0% {
+    box-shadow:
+      inset 2px 2px 0 var(--vip-ad-bevel-hi),
+      inset -2px -2px 0 var(--vip-ad-bevel-lo),
+      0 8px 22px var(--vip-ad-glow);
+  }
+  100% {
+    box-shadow:
+      inset 2px 2px 0 var(--vip-ad-ticker-ink),
+      inset -2px -2px 0 var(--vip-ad-bevel-hi),
+      0 8px 26px var(--vip-ad-glow-hi);
+  }
+}
+
+@keyframes vip-ad-wiggle {
+  0% {
+    transform: rotate(-4deg) scale(1);
+  }
+  100% {
+    transform: rotate(4deg) scale(1.05);
+  }
+}
+
+@keyframes vip-ad-rainbow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 220% 50%;
+  }
+}
+
+@keyframes vip-ad-blink {
+  0% {
+    filter: brightness(1);
+  }
+  100% {
+    filter: brightness(1.22);
+  }
+}
+
+@keyframes vip-ad-sweep {
+  0% {
+    transform: translateX(0) skewX(-24deg);
+  }
+  42%,
+  100% {
+    transform: translateX(520%) skewX(-24deg);
+  }
+}
+
+@keyframes vip-ad-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 720px) {
+  .vip-promo {
+    width: 218px;
+  }
+  .vip-promo[data-spot="br"],
+  .vip-promo[data-spot="tr"] {
+    right: var(--s-12);
+  }
+  .vip-promo[data-spot="bl"] {
+    left: var(--s-12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vip-promo,
+  .vip-promo-btn::after,
+  .vip-promo-burst,
+  .vip-promo-title,
+  .vip-promo-click,
+  .vip-promo-run {
+    animation: none;
+  }
+  .vip-promo-btn::after {
+    display: none;
+  }
+}

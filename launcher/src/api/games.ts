@@ -78,6 +78,8 @@ export interface GameStatus {
   dataOnly?: boolean;
   /** Required `payload.uses` records not yet installed locally. */
   missingDeps?: string[];
+  /** Installed `payload.uses` records that have a newer release available. */
+  outdatedDeps?: string[];
 }
 
 export function gameStatus(gameKey: string) {

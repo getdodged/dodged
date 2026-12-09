@@ -15,6 +15,7 @@ export default defineConfig({
     channel: "msedge",
     headless: true,
     viewport: { width: 1280, height: 900 },
+    locale: "ru-RU",
     // Tests use only a public fixture. Still keep credential surfaces out of traces.
     trace: "off",
     screenshot: "off",

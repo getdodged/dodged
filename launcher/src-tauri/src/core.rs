@@ -31,6 +31,7 @@ mod keeper;
 mod pause;
 mod payment;
 mod propose;
+mod referral;
 mod sdk_host;
 mod sign;
 mod support;
@@ -43,7 +44,11 @@ mod window;
 // Commands of the interface, registered in `main`.
 pub(crate) use payment::{payment_status, set_seeder_wallet};
 pub(crate) use propose::{change_accept, change_propose, change_status, change_withdraw};
-pub(crate) use support::{support_pay, support_status, VipSplit, VIP_SPLIT};
+pub(crate) use referral::{
+    change_own_code, referral_view, run_publisher as run_referral_publisher, save_referral,
+    ReferralView,
+};
+pub(crate) use support::{support_pay, support_status, vip_split_for, VipSplit};
 pub(crate) use thank::thank;
 pub(crate) use updater::{launcher_check_file, launcher_compare_build};
 pub(crate) use updater::{launcher_diff, launcher_history};

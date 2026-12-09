@@ -21,16 +21,26 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-8);
-  margin-top: var(--s-16);
+  margin-top: var(--s-12);
 }
 .vip-dialog > .field-row {
   margin-top: var(--s-12);
 }
+.vip-topup {
+  display: grid;
+  gap: var(--s-8);
+  margin-top: var(--s-16);
+}
+.vip-topup > h3 {
+  margin: 0;
+  font: 700 15px/20px var(--font-display);
+  color: var(--ink);
+}
 .vip-sum {
-  min-height: 56px;
+  min-height: 48px;
 }
 .vip-sum .price {
-  font-size: 18px;
+  font-size: 16px;
 }
 @media (max-width: 480px) {
   .vip-sums {

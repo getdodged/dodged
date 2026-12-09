@@ -266,10 +266,24 @@
 .wallet-address code {
   overflow-wrap: anywhere;
 }
+.wallet-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+}
 .wallet-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-8);
+}
+.wallet-referral {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+  padding-top: var(--s-12);
+  border-top: 1px solid var(--strip-edge);
 }
 @container page (max-width: 520px) {
   .wallet-body {

@@ -28,6 +28,7 @@ zstd = { version = "0.14", default-features = false }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 
 [dev-dependencies]
+ed25519-dalek.workspace = true
 # A local relay server for the tests (`iroh::test_utils::run_relay_server`).
 iroh = { version = "=1.4.1", features = ["test-utils"] }
 tempfile.workspace = true

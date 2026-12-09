@@ -46,6 +46,8 @@ export interface Game {
   openSource?: boolean;
   /** The shown release requires active seeding (`payload.requireSeeding`). */
   requireSeeding?: boolean;
+  /** The shown release is a `deps/1` data-only file package (no executable). */
+  dataOnly?: boolean;
   likes?: number;
   dislikes?: number;
   /** The line shown in place of a page text that failed the text filter. */
@@ -85,6 +87,7 @@ export function catalogGame(entry: NetworkCatalogGame): Game {
     copyOf: entry.copyOf ?? null,
     openSource: entry.openSource ?? false,
     requireSeeding: entry.requireSeeding ?? false,
+    dataOnly: entry.dataOnly ?? false,
     likes: entry.likes ?? 0,
     dislikes: entry.dislikes ?? 0,
     hiddenText: entry.hiddenText ?? null,
@@ -212,15 +215,21 @@ export function markText(mark: CuratorMark) {
 /**
  * The game of the banner: the first of the showcase (its order is the number
  * of curators that picked a game) that a curator of the player picked, that
- * no curator marked and that is not a copy.
+ * no curator marked and that is not a copy. Playable games take priority over
+ * `deps/1` data-only file packages so a shared data pack does not displace a
+ * game from the showcase banner.
  */
 export function bannerGame(games: Game[]) {
-  return games.find(
-    (game) =>
+  const eligible = (game: Game) =>
+    Boolean(
       game.curators?.length &&
-      !game.marks?.length &&
-      game.copyOf == null &&
-      !game.hiddenText,
+        !game.marks?.length &&
+        game.copyOf == null &&
+        !game.hiddenText,
+    );
+  return (
+    games.find((game) => eligible(game) && !game.dataOnly) ??
+    games.find(eligible)
   );
 }
 

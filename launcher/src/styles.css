@@ -27,6 +27,7 @@
 @import "./styles/components/price.css";
 @import "./styles/components/progress.css";
 @import "./styles/components/qr.css";
+@import "./styles/components/referral.css";
 @import "./styles/components/repository.css";
 @import "./styles/components/rows.css";
 @import "./styles/components/select.css";
@@ -34,6 +35,8 @@
 @import "./styles/components/tabs.css";
 @import "./styles/components/thanks.css";
 @import "./styles/components/titlebar.css";
+@import "./styles/components/topup.css";
+@import "./styles/components/vip-promo.css";
 
 /* Экраны: только раскладка и то, чего нет в предметах. */
 @import "./styles/pages/games.css";

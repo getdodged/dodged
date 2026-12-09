@@ -51,9 +51,15 @@ export default function Income({
   const total = sum("total");
   const received = income && BigInt(total) > 0n ? income : null;
   const payouts = (income?.payouts ?? []).slice(0, SHOWN);
-  const gameTitle = (gameId: number) =>
-    games.find((game) => game.gameId === gameId)?.title ??
-    t("Игра №{id}", { id: gameId });
+  const gameTitle = (payout: IncomePayout) =>
+    payout.gameId === 0 && payout.group === "curator"
+      ? t("Реферал VIP")
+      : (games.find((game) => game.gameId === payout.gameId)?.title ??
+        t("Игра №{id}", { id: payout.gameId }));
+  const roleLabel = (payout: IncomePayout) =>
+    payout.gameId === 0 && payout.group === "curator"
+      ? t("Реферал")
+      : t(ROLE[payout.group]);
   const stats = [
     ["Получено", received && total],
     ["За 30 дней", received && sum("recent")],
@@ -88,8 +94,8 @@ export default function Income({
           {payouts.map((payout, index) => (
             <li key={index}>
               <span className="income-day">{day(payout.at)}</span>
-              <span className="income-game">{gameTitle(payout.gameId)}</span>
-              <span className="tag">{t(ROLE[payout.group])}</span>
+              <span className="income-game">{gameTitle(payout)}</span>
+              <span className="tag">{roleLabel(payout)}</span>
               <Price nano={payout.amount} />
             </li>
           ))}

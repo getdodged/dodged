@@ -211,6 +211,10 @@ pub struct Delivery {
     offer_lookups: Arc<Mutex<Replies<Vec<dodged_ipc::FoundOffer>>>>,
     /// `BoardNodes` waiting for their answer: candidates and silent ones.
     board_lookups: Arc<Mutex<Replies<(Vec<SocketAddr>, u16)>>>,
+    /// `PublishReferral` waiting for its `ReferralPublished` count.
+    referral_publishes: Arc<Mutex<Replies<u32>>>,
+    /// `FindReferral` waiting for its `ReferralFound` signed records.
+    referral_lookups: Arc<Mutex<Replies<Vec<Vec<u8>>>>>,
     /// `Accept` requests waiting for the answer about each of their objects.
     acceptances: Arc<Mutex<Replies<AcceptAnswer>>>,
     /// Release gate and alarms (policy §2): choices, baselines, last reads.

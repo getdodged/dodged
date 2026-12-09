@@ -181,9 +181,9 @@ export function mockInPage({
       JSON.parse(localStorage.getItem("mock-preferences") ?? "null")) ||
     (given.preferences ?? { favorites: [], sharing: false });
   const vipSplit = given.view?.vipSplit ?? {
-    treasuryBps: 5_000,
-    authorBps: 4_000,
-    seederBps: 1_000,
+    treasuryBps: 7_000,
+    authorBps: 2_400,
+    seederBps: 600,
     curatorBps: 0,
   };
   const s: Json = {
@@ -224,6 +224,12 @@ export function mockInPage({
       savesPath: "C:\\Users\\player\\Documents\\DODGED\\saves",
       appVersion: "0.1.12",
       vipSplit,
+      promoReadyAt: Math.floor(Date.now() / 1000) + 12 * 3600,
+      referralAsked: true,
+      referralCode: null,
+      referralInviter: null,
+      ownReferralCode: "73910",
+      referralPublishedPeers: 3,
       ...given.view,
     },
     sharing: {
@@ -377,6 +383,93 @@ export function mockInPage({
     app_open_folder: () => null,
     // Main builds the page and opens the browser; the mock opens nothing.
     app_open_explorer: () => null,
+    app_open_buy_ton: () => null,
+    app_promo_seen: () => null,
+    set_referral: (args) => {
+      const raw = typeof args.code === "string" ? args.code.trim() : "";
+      if (!raw) {
+        s.view = { ...s.view, referralAsked: true };
+        return {
+          asked: true,
+          inviterCode: s.view.referralCode ?? null,
+          referrer: s.view.referralInviter ?? null,
+          ownCode: s.view.ownReferralCode ?? null,
+          publishedPeers: s.view.referralPublishedPeers ?? 0,
+        };
+      }
+      const digits = raw
+        .replace(/^(?:dodged:\/\/ref\/|dodged:ref:|ref:|#)/i, "")
+        .replace(/[\s/-]+/g, "");
+      if (!/^\d{5}$/.test(digits)) {
+        throw "Введите ровно 5 цифр реферального кода.";
+      }
+      if (digits === s.view.ownReferralCode) {
+        throw "Нельзя указать собственный реферальный код.";
+      }
+      const knownDirectory: Record<string, string> = {
+        "48291": "EQFixture_p8Lm2Qx7Vt4Zr9Kc1Ny6Hb3Wd5Sg_inviter",
+        "12345": "EQFixture_p8Lm2Qx7Vt4Zr9Kc1Ny6Hb3Wd5Sg_friend2",
+        ...(given.referralDirectory ?? {}),
+      };
+      const resolved = knownDirectory[digits];
+      if (!resolved) {
+        throw "Код не найден в сети DODGED. Проверьте цифры или подождите подключения к сети.";
+      }
+      if (s.view.referralInviter && s.view.referralInviter !== resolved) {
+        throw "Реферальный код уже привязан.";
+      }
+      const refSplit = {
+        treasuryBps: 6_000,
+        authorBps: 2_400,
+        seederBps: 600,
+        curatorBps: 1_000,
+      };
+      s.view = {
+        ...s.view,
+        referralAsked: true,
+        referralCode: digits,
+        referralInviter: resolved,
+        vipSplit: refSplit,
+      };
+      s.support = {
+        ...s.support,
+        split: refSplit,
+        referrer: resolved,
+        inviterCode: digits,
+      };
+      return {
+        asked: true,
+        inviterCode: digits,
+        referrer: resolved,
+        ownCode: s.view.ownReferralCode ?? null,
+        publishedPeers: s.view.referralPublishedPeers ?? 0,
+      };
+    },
+    set_own_referral_code: (args) => {
+      const digits = String(args.code ?? "").replace(/\D/g, "");
+      if (!/^\d{5}$/.test(digits)) {
+        throw "Введите ровно 5 цифр реферального кода.";
+      }
+      const taken: Record<string, string> = {
+        "48291": "EQFixture_p8Lm2Qx7Vt4Zr9Kc1Ny6Hb3Wd5Sg_inviter",
+        ...(given.referralDirectory ?? {}),
+      };
+      if (taken[digits]) {
+        throw "Этот код уже занят в сети DODGED — выберите другие 5 цифр.";
+      }
+      s.view = {
+        ...s.view,
+        ownReferralCode: digits,
+        referralPublishedPeers: 4,
+      };
+      return {
+        asked: Boolean(s.view.referralAsked),
+        inviterCode: s.view.referralCode ?? null,
+        referrer: s.view.referralInviter ?? null,
+        ownCode: digits,
+        publishedPeers: 4,
+      };
+    },
     "plugin:window|is_maximized": () => s.maximized,
     "plugin:window|toggle_maximize": () => {
       s.maximized = !s.maximized;

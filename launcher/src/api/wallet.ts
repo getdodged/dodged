@@ -49,9 +49,9 @@ export interface VipSplit {
 
 /** Fallback VIP split before `app_status` resolves (matches `core::VIP_SPLIT`). */
 export const DEFAULT_VIP_SPLIT: VipSplit = {
-  treasuryBps: 5_000,
-  authorBps: 4_000,
-  seederBps: 1_000,
+  treasuryBps: 7_000,
+  authorBps: 2_400,
+  seederBps: 600,
   curatorBps: 0,
 };
 
@@ -70,6 +70,10 @@ export interface Support {
   played: { gameKey: string; seconds: number }[];
   /** Active split policy in basis points. */
   split: VipSplit;
+  /** Friendly TON address (`UQ…`) of the bound inviter for this period / next buy. */
+  referrer?: string | null;
+  /** 5-digit referral code of the bound inviter, if any. */
+  inviterCode?: string | null;
   days: number;
   /** Free games one period's escrow is split between, at most. */
   maxGames: number;
@@ -89,10 +93,32 @@ export function supportStatus() {
 }
 
 /** «VIP» for 30 days: `amount` opens a 30-day escrow period on `VipPass`
- * (50 % Treasury upfront + 50 % locked escrow); main asks in its own window.
+ * (70 % Treasury upfront + 30 % locked escrow, or 60 % / 10 % inviter / 30 %
+ * when a referral code is bound); main asks in its own window.
  * The answer is the status before the payment lands in a block. */
 export function supportPay(amount: string) {
   return invoke<Support>("support_pay", { amount });
+}
+
+/** Stored 5-digit VIP referral state returned by `set_referral` / `set_own_referral_code`. */
+export interface ReferralView {
+  asked: boolean;
+  inviterCode: string | null;
+  referrer: string | null;
+  ownCode: string | null;
+  publishedPeers: number;
+}
+
+/** Binds a 5-digit inviter code (resolved from DODGED's iroh network) or marks
+ * the free-game download referral prompt skipped when `code` is `null`. */
+export function setReferral(code: string | null) {
+  return invoke<ReferralView>("set_referral", { code });
+}
+
+/** Changes this account's own 5-digit referral code and publishes the signed
+ * `code -> wallet` binding to DODGED's iroh network. */
+export function setOwnReferralCode(code: string) {
+  return invoke<ReferralView>("set_own_referral_code", { code });
 }
 
 /** nanoGRAM of all time and of the last 30 days. */

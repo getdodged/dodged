@@ -13,20 +13,27 @@
   margin-top: var(--s-24);
 }
 
-/* Категории: ряд глянцевых шаров без подложки (§1: сферы — категории
-   главной) по центру страницы — шаров столько, сколько жанров с играми;
-   под шаром отражение и подпись. Цвет шара — --c1 (верх) и --c2 (низ) из
-   categories.ts. */
+/* Категории: строго одна горизонтальная строка глянцевых шаров по центру
+   страницы (при нехватке ширины — горизонтальная прокрутка без переноса
+   на второй ряд); под шаром отражение и подпись. Цвет шара — --c1 (верх)
+   и --c2 (низ) из categories.ts. */
 .categories {
-  --category-w: 148px;
+  --category-w: 138px;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-8) var(--s-16);
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  gap: var(--s-8) var(--s-12);
+  padding: var(--s-4) 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.categories::-webkit-scrollbar {
+  display: none;
 }
 .category {
-  flex: none;
-  width: var(--category-w);
+  flex: 0 0 auto;
+  width: clamp(104px, 11.2cqi, var(--category-w));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -94,8 +101,12 @@
   );
 }
 .category-label {
-  font: var(--type-text);
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--type-small);
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @media (prefers-reduced-motion: no-preference) {
   .category:hover .orb {
@@ -104,8 +115,15 @@
 }
 @container page (max-width: 760px) {
   .categories {
-    --category-w: calc((100% - 2 * var(--s-8)) / 3);
+    --category-w: 100px;
     gap: var(--s-8);
+  }
+  .category .orb {
+    width: 52px;
+    height: 52px;
+  }
+  .category .ref {
+    width: 52px;
   }
 }
 

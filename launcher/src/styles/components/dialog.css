@@ -15,20 +15,33 @@
 }
 .dialog {
   --dialog-pad: var(--s-32);
-  width: min(520px, 100%);
-  max-height: calc(100dvh - var(--titlebar-h) - 2 * var(--s-24));
+  width: min(520px, calc(100vw - 2 * var(--s-16)));
+  max-height: calc(100dvh - 2 * var(--titlebar-h) - var(--s-16));
   padding: var(--dialog-pad);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   border: 1px solid var(--glass-edge);
   border-radius: var(--r-panel);
   background: var(--dialog);
   box-shadow: var(--lift-1);
   color: var(--ink);
 }
-@media (max-width: 480px) {
+.dialog::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-2) 48%, transparent) padding-box;
+}
+.dialog::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ink-2) 68%, transparent) padding-box;
+}
+@media (max-width: 560px), (max-height: 760px) {
   .dialog {
     --dialog-pad: var(--s-24);
+  }
+}
+@media (max-width: 400px) {
+  .dialog {
+    --dialog-pad: var(--s-16);
   }
 }
 .dialog > * + * {

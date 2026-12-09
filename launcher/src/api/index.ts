@@ -20,6 +20,16 @@ export interface ViewState {
   savesPath: string | null;
   appVersion: string;
   vipSplit: VipSplit;
+  promoReadyAt?: number | null;
+  referralAsked?: boolean;
+  /** Bound inviter's 5-digit referral code, if any. */
+  referralCode?: string | null;
+  /** Bound inviter's resolved friendly TON address, if any. */
+  referralInviter?: string | null;
+  /** This account's own 5-digit referral code. */
+  ownReferralCode?: string | null;
+  /** Number of DODGED iroh nodes that stored the latest own-code publish. */
+  referralPublishedPeers?: number;
 }
 
 export const desktop = isTauri();
@@ -56,6 +66,21 @@ export function appOpenExplorer(
   value: string,
 ) {
   return invoke<void>("app_open_explorer", { kind, value });
+}
+
+export type BuyTonProvider = "changenow" | "simpleswap" | "wallet" | "more";
+
+/**
+ * Opens an external TON purchase / onramp page in the user's browser for
+ * the validated wallet address. Main builds the target URL itself.
+ */
+export function appOpenBuyTon(provider: BuyTonProvider, address: string) {
+  return invoke<void>("app_open_buy_ton", { provider, address });
+}
+
+/** Records that the VIP promo banner was displayed in this session. */
+export function appPromoSeen() {
+  return invoke<void>("app_promo_seen");
 }
 
 /** A link `dodged://` as main has checked it: the GameKey of a record. */

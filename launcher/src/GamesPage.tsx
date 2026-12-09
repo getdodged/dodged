@@ -312,11 +312,13 @@ export default function GamesPage({
           {categories.map((c) => {
             const selected =
               category !== null && genreKey(category) === genreKey(c.label);
+            const label = c.canonical ? t(c.label) : c.label;
             return (
               <button
                 key={c.label}
                 className={`category ${selected ? "selected" : ""}`}
                 style={{ "--c1": c.c1, "--c2": c.c2 } as CSSProperties}
+                title={label}
                 aria-pressed={selected}
                 onClick={() => onCategory(selected ? null : c.label)}
               >
@@ -324,9 +326,7 @@ export default function GamesPage({
                   <GenreIcon name={c.icon} size={28} />
                 </span>
                 <span className="ref" aria-hidden="true" />
-                <span className="category-label">
-                  {c.canonical ? t(c.label) : c.label}
-                </span>
+                <span className="category-label">{label}</span>
               </button>
             );
           })}
@@ -454,7 +454,9 @@ function Banner({
   state: GameState | null;
   onOpen: () => void;
 }) {
-  const { url } = useCatalogImage(game.header ?? game.cover);
+  const headerUrl = useCatalogImage(game.header).url;
+  const coverUrl = useCatalogImage(headerUrl ? null : game.cover).url;
+  const url = headerUrl ?? coverUrl;
   const desc =
     game.description && !launcherText(game.description)
       ? game.description

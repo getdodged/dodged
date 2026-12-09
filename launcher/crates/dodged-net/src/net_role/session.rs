@@ -115,6 +115,8 @@ pub(super) struct Session {
     directory: Arc<Directory>,
     /// The change offers the public node gives away (§5.5).
     pub(super) changes: Arc<crate::Offers>,
+    /// Persistent 5-digit VIP referral directory (`dodged/referrals/1`).
+    pub(super) referrals: Arc<crate::Referrals>,
     /// The nodes that gave offers to this session's searches, the latest
     /// last: a later search asks the known ones of them first.
     pub(super) offer_nodes: Arc<Mutex<Vec<Provider>>>,
@@ -176,6 +178,7 @@ impl Session {
             };
             dht_bootstrap = bootstrap_list(&contacts, &own, &board, &snapshot, &names);
         }
+        let referrals = Arc::new(crate::Referrals::open(state_root.join("referrals.json")));
         let mut session = Self {
             store,
             controller,
@@ -195,6 +198,7 @@ impl Session {
             tip_wallet: Arc::default(),
             directory: Arc::default(),
             changes: Arc::default(),
+            referrals,
             offer_nodes: Arc::default(),
             reach: Arc::default(),
             round: None,
@@ -299,7 +303,9 @@ impl Session {
             return;
         };
         let keys = if open {
-            announce_keys(own.iter().copied(), self.directory.roots(now))
+            let mut extra = self.directory.roots(now);
+            extra.extend(self.referrals.roots(unix_now()));
+            announce_keys(own.iter().copied(), extra)
         } else {
             Vec::new()
         };
@@ -524,6 +530,94 @@ impl Session {
         }
     }
 
+    /// Stores `signed` locally (and announces its topic if public) and pushes
+    /// it over iroh `dodged/referrals/1` to open DODGED nodes discovered via DHT.
+    pub(super) fn publish_referral(
+        &self,
+        code: String,
+        signed: Vec<u8>,
+    ) -> impl std::future::Future<Output = u32> + Send + 'static {
+        let local_ok = self.referrals.put(&signed, unix_now());
+        let local_bonus = u32::from(local_ok && self.public.is_some());
+        let search = self.search.clone();
+        let endpoint = self.invisible.endpoint().clone();
+        let relays = self.relays.clone();
+        let own = self
+            .public
+            .as_ref()
+            .map(|p| *p.endpoint().id().as_bytes());
+        async move {
+            let Some(search) = search else {
+                return local_bonus;
+            };
+            let lookup_time = Duration::from_secs(2);
+            let mut nodes = search
+                .find_providers(open_key(), lookup_time, 16)
+                .await;
+            if let Some(own_id) = own {
+                nodes.retain(|n| n.record.endpoint_id != own_id);
+            }
+            let remote = crate::referrals::publish_to(&endpoint, &relays, nodes, &code, signed).await;
+            local_bonus.saturating_add(remote)
+        }
+    }
+
+    /// Resolves signed records for 5-digit `code` from local storage, direct
+    /// DHT announcers of `referral_root(code)`, and open DODGED nodes over iroh.
+    pub(super) fn find_referral(
+        &self,
+        code: String,
+    ) -> impl std::future::Future<Output = Vec<Vec<u8>>> + Send + 'static {
+        let local = self.referrals.get(&code, unix_now());
+        let search = self.search.clone();
+        let endpoint = self.invisible.endpoint().clone();
+        let relays = self.relays.clone();
+        let own = self
+            .public
+            .as_ref()
+            .map(|p| *p.endpoint().id().as_bytes());
+        async move {
+            let mut seen = BTreeSet::new();
+            let mut out = Vec::new();
+            for rec in local {
+                if seen.insert(rec.clone()) {
+                    out.push(rec);
+                }
+            }
+            let Some(search) = search else {
+                return out;
+            };
+            let root = dodged_sdk_proto::referral::referral_root(&code);
+            let lookup_time = Duration::from_secs(2);
+            let (mut direct, mut open_nodes) = tokio::join!(
+                search.find_providers(content_key(&root), lookup_time, 8),
+                search.find_providers(open_key(), lookup_time, 16),
+            );
+            if let Some(own_id) = own {
+                direct.retain(|n| n.record.endpoint_id != own_id);
+                open_nodes.retain(|n| n.record.endpoint_id != own_id);
+            }
+            let remote = crate::referrals::find_at(
+                &endpoint,
+                &relays,
+                direct,
+                open_nodes,
+                &code,
+                dodged_ipc::MAX_REFERRAL_RECORDS,
+            )
+            .await;
+            for rec in remote {
+                if seen.insert(rec.clone()) {
+                    out.push(rec);
+                    if out.len() >= dodged_ipc::MAX_REFERRAL_RECORDS {
+                        break;
+                    }
+                }
+            }
+            out
+        }
+    }
+
     /// `Status.dht_unreachable`: the DHT is on, the session is older than
     /// `after` and its lookup node knows no other node — or there is no
     /// lookup node, because nothing was there to start it from.
@@ -635,9 +729,19 @@ impl Session {
                     }
                 };
                 (self.directory, self.reach) = Default::default();
-                let (directory, changes) = (self.directory.clone(), self.changes.clone());
-                let router =
-                    serving_router(endpoint, &self.store, &self.controller, directory, changes);
+                let (directory, changes, referrals) = (
+                    self.directory.clone(),
+                    self.changes.clone(),
+                    self.referrals.clone(),
+                );
+                let router = serving_router(
+                    endpoint,
+                    &self.store,
+                    &self.controller,
+                    directory,
+                    changes,
+                    referrals,
+                );
                 self.public = Some(router);
                 self.public_dht = dht;
             }
@@ -896,6 +1000,7 @@ fn serving_router(
     controller: &ServeController,
     directory: Arc<Directory>,
     changes: Arc<crate::Offers>,
+    referrals: Arc<crate::Referrals>,
 ) -> Router {
     let blobs = DirectBlobsProtocol::with_controller(
         &PackBlobStore::new(store.clone()),
@@ -917,6 +1022,13 @@ fn serving_router(
             crate::CHANGES_ALPN,
             Placed::new(
                 crate::ChangesProtocol::new(changes).with_controller(controller.clone()),
+                controller,
+            ),
+        )
+        .accept(
+            crate::REFERRALS_ALPN,
+            Placed::new(
+                crate::ReferralsProtocol::new(referrals).with_controller(controller.clone()),
                 controller,
             ),
         )

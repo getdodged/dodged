@@ -551,6 +551,51 @@ async fn run(
                     let _ = tx.send(answer).await;
                 });
             }
+            Request::PublishReferral {
+                request_id,
+                code,
+                signed,
+            } => {
+                if !dodged_sdk_proto::referral::is_valid_code(&code)
+                    || signed.len() > dodged_sdk_proto::referral::MAX_RECORD_BYTES
+                {
+                    send_error(&mut output, Fault::BadRequest, &"bad referral record")?;
+                    continue;
+                }
+                let task = session
+                    .as_ref()
+                    .map(|active| active.publish_referral(code, signed));
+                let tx = answers_tx.clone();
+                tokio::spawn(async move {
+                    let stored = match task {
+                        Some(task) => task.await,
+                        None => 0,
+                    };
+                    let _ = tx
+                        .send(Event::ReferralPublished { request_id, stored })
+                        .await;
+                });
+            }
+            Request::FindReferral { request_id, code } => {
+                if !dodged_sdk_proto::referral::is_valid_code(&code) {
+                    send_error(&mut output, Fault::BadRequest, &"bad referral code")?;
+                    continue;
+                }
+                let task = session.as_ref().map(|active| active.find_referral(code));
+                let tx = answers_tx.clone();
+                tokio::spawn(async move {
+                    let records = match task {
+                        Some(task) => task.await,
+                        None => Vec::new(),
+                    };
+                    let _ = tx
+                        .send(Event::ReferralFound {
+                            request_id,
+                            records,
+                        })
+                        .await;
+                });
+            }
             Request::Accept {
                 request_id,
                 objects: staged,

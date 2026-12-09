@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useAction } from "./actions";
 import * as api from "./api";
+import BuyTonLinks from "./BuyTonLinks";
 import type { Game } from "./catalog";
-import { day, pct, playTime } from "./format";
+import { day, pct, playTime, short } from "./format";
 import { t } from "./i18n";
 import Icon from "./Icon";
 import Price from "./Price";
@@ -33,31 +34,13 @@ function readPending(vipKey: string | null): number | "timeout" | null {
   return item.waitingFrom;
 }
 
-/**
- * «VIP» (protocol §3.13, policy §4): the button of the wallet card and the
- * dialog it opens. `BuyVip` sends Treasury its upfront share (50 %) and locks
- * the remaining escrow (50 %) on the player's `VipPass` for 30 days. During
- * the period the launcher silently updates the payout plan by actually played
- * free games (`UpdatePlan`, signed by `vipKey`), and at the end of the month
- * any network participant triggers `Distribute`.
- */
-export default function Vip({
-  games,
-  account,
-}: {
-  games: Game[];
-  account?: string;
-}) {
-  const [shown, setShown] = useState(false);
+function useVipState(account?: string) {
   const vipKey = api.desktop ? `vip:${account ?? ""}` : null;
   /** `until` before the last `supportPay` (0 when inactive) while awaiting
    * TON confirmation, `"timeout"` if 3 minutes pass unconfirmed, or `null`. */
   const [confirm, setConfirm] = useState<number | "timeout" | null>(() =>
     readPending(vipKey),
   );
-  const [own, setOwn] = useState("");
-  const { busy, error, run } = useAction();
-  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     setConfirm(readPending(vipKey));
   }, [vipKey]);
@@ -76,8 +59,6 @@ export default function Vip({
     deps: [waitingFrom],
   });
   const view = rpc.value ?? null;
-  const hasView = view !== null;
-  // Backend compares `until` / `end` against proven shard `gen_utime`.
   const active = Boolean(view && view.until !== null);
   const closing = Boolean(view && view.until === null && view.end !== null);
   const open = active || closing;
@@ -100,17 +81,123 @@ export default function Vip({
     return () => window.clearTimeout(timer);
   }, [vipKey, waitingFrom, paid]);
 
+  return {
+    vipKey,
+    rpc,
+    view,
+    active,
+    closing,
+    open,
+    paid,
+    confirm,
+    setConfirm,
+  };
+}
+
+/**
+ * The «VIP» button of the wallet card on Account.
+ */
+export function VipButton({
+  account,
+  onOpen,
+}: {
+  account?: string;
+  onOpen: () => void;
+}) {
+  const { view, active, closing } = useVipState(account);
+  if (!view) return null;
+
+  return (
+    <button
+      className="secondary-button small vip-button"
+      aria-haspopup="dialog"
+      onClick={onOpen}
+    >
+      VIP
+      {active && ` ${t("до {day}", { day: day(view.until!) })}`}
+      {closing && ` · ${t("распределяется")}`}
+      <span aria-hidden="true">›</span>
+    </button>
+  );
+}
+
+/**
+ * «VIP» modal dialog (protocol §3.13, policy §4): opened from Account's
+ * wallet card or from the global promo banner on any page.
+ */
+export function VipDialog({
+  open,
+  onClose,
+  games,
+  account,
+}: {
+  open: boolean;
+  onClose: () => void;
+  games: Game[];
+  account?: string;
+}) {
+  const {
+    vipKey,
+    rpc,
+    view,
+    active,
+    closing,
+    open: periodOpen,
+    paid,
+    confirm,
+    setConfirm,
+  } = useVipState(account);
+  const [own, setOwn] = useState("");
+  const { busy, error, run } = useAction();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const hasView = view !== null;
+
   useEffect(() => {
     const element = dialog.current;
-    if (!shown || !element) return;
+    if (!open || !element) return;
     if (!element.open) element.showModal();
     void rpc.refresh();
     return () => {
       if (element.open) element.close();
     };
-  }, [shown, hasView]);
+  }, [open, hasView]);
 
-  if (!view) return null;
+  if (!open) return null;
+
+  if (!view) {
+    return (
+      <dialog
+        ref={dialog}
+        className="dialog vip-dialog"
+        aria-labelledby="vip-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget && !busy) onClose();
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!busy) onClose();
+        }}
+      >
+        <button
+          className="round-button small dialog-close"
+          aria-label={t("Закрыть")}
+          onClick={onClose}
+        >
+          <Icon name="close" size={16} />
+        </button>
+        <h2 id="vip-title">VIP</h2>
+        <div className="progress-track" aria-hidden="true">
+          <div className="indeterminate" />
+        </div>
+        <p role="status">{t("Загружаем статус VIP…")}</p>
+        {rpc.error && (
+          <p className="notice bad" role="alert">
+            {rpc.error}
+          </p>
+        )}
+      </dialog>
+    );
+  }
 
   const knownFree: { key: string; title: string; seconds: number }[] = [];
   let unresolved = 0;
@@ -148,191 +235,238 @@ export default function Vip({
     Number.isFinite(ownNum) &&
     Math.round(ownNum * 1e6) >= Number(view.min) &&
     ownNum <= MAX_USD;
-  const locked = busy || paid || !api.desktop || open || Boolean(view.error);
+  const locked =
+    busy || paid || !api.desktop || periodOpen || Boolean(view.error);
   const split = view.split;
   const escrowBps = Math.max(0, 10_000 - split.treasuryBps);
   const escrowParts = [
+    split.curatorBps > 0 &&
+      (view.referrer
+        ? t("{pct} % — пригласившему", { pct: pct(split.curatorBps) })
+        : t("{pct} % — кураторам", { pct: pct(split.curatorBps) })),
     split.authorBps > 0 &&
       t("{pct} % — авторам бесплатных игр", { pct: pct(split.authorBps) }),
     split.seederBps > 0 &&
       t("{pct} % — раздающим их файлы", { pct: pct(split.seederBps) }),
-    split.curatorBps > 0 &&
-      t("{pct} % — кураторам", { pct: pct(split.curatorBps) }),
   ].filter((part): part is string => Boolean(part));
   const splitNote =
     escrowBps > 0 && escrowParts.length > 0
-      ? t(
-          "{treasury} % — казне сети сразу; {escrow} % блокируется на {days} дней и в конце срока распределяется по сыгранным бесплатным играм: {parts}.",
-          {
-            treasury: pct(split.treasuryBps),
-            escrow: pct(escrowBps),
-            days: view.days,
-            parts: escrowParts.join(t(", ")),
-          },
-        )
+      ? view.referrer && split.curatorBps > 0
+        ? t(
+            "{treasury} % — казне сети сразу; {escrow} % блокируется на {days} дней и распределяется в конце срока: {parts}.",
+            {
+              treasury: pct(split.treasuryBps),
+              escrow: pct(escrowBps),
+              days: view.days,
+              parts: escrowParts.join(t(", ")),
+            },
+          )
+        : t(
+            "{treasury} % — казне сети сразу; {escrow} % блокируется на {days} дней и в конце срока распределяется по сыгранным бесплатным играм: {parts}.",
+            {
+              treasury: pct(split.treasuryBps),
+              escrow: pct(escrowBps),
+              days: view.days,
+              parts: escrowParts.join(t(", ")),
+            },
+          )
       : t("Вся сумма идёт казне сети сразу.");
 
   return (
-    <>
+    <dialog
+      ref={dialog}
+      className="dialog vip-dialog"
+      aria-labelledby="vip-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !busy) onClose();
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onClose();
+      }}
+    >
       <button
-        className="secondary-button small vip-button"
-        aria-haspopup="dialog"
-        onClick={() => setShown(true)}
+        className="round-button small dialog-close"
+        aria-label={t("Закрыть")}
+        disabled={busy}
+        onClick={onClose}
       >
-        VIP
-        {active && ` ${t("до {day}", { day: day(view.until!) })}`}
-        {closing && ` · ${t("распределяется")}`}
-        <span aria-hidden="true">›</span>
+        <Icon name="close" size={16} />
       </button>
-      {shown && (
-        <dialog
-          ref={dialog}
-          className="dialog vip-dialog"
-          aria-labelledby="vip-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !busy) setShown(false);
-          }}
-          onCancel={(event) => {
-            event.preventDefault();
-            if (!busy) setShown(false);
-          }}
-        >
-          <button
-            className="round-button small dialog-close"
-            aria-label={t("Закрыть")}
-            disabled={busy}
-            onClick={() => setShown(false)}
-          >
-            <Icon name="close" size={16} />
-          </button>
-          <h2 id="vip-title">{t("VIP на {days} дней", { days: view.days })}</h2>
-          <p>{splitNote}</p>
-          <dl className="rows" role="status">
-            <div className="row">
-              <dt>{t("Статус")}</dt>
-              <dd>
-                {view.error
-                  ? "—"
-                  : active
-                    ? t("активен до {day}", { day: day(view.until!) })
-                    : closing
-                      ? t("распределяется")
-                      : t("не оформлен")}
-              </dd>
-            </div>
-            {open && !view.error && view.pot !== "0" && (
-              <div className="row">
-                <dt>{t("К распределению")}</dt>
-                <dd>
-                  <Price nano={view.pot} />
-                </dd>
-              </div>
-            )}
-          </dl>
-          {view.error && (
-            <p className="notice warn" role="status">
-              {view.error.includes("заморожен")
-                ? t("Контракт VIP заморожен: сначала разморозьте его пополнением.")
-                : t("TON сейчас не читается: срок VIP не показан.")}
-            </p>
-          )}
-          {closing && !view.error && (
-            <p className="notice" role="status">
-              {t(
-                "Срок VIP закончился: выплаты распределяются в TON, это займёт до минуты.",
-              )}
-            </p>
-          )}
-          {open && !view.error && (
-            recipients.length > 0 ? (
-              <p className="vip-games" aria-label={t("Игры этого периода")}>
-                {recipients.map(({ key, title, seconds }) => (
-                  <span className="chip" key={key}>
-                    {`${title} · ${playTime(seconds)}`}
-                  </span>
-                ))}
-              </p>
-            ) : (
-              <p className="field-note" role="status">
-                {hasUnresolved
-                  ? t("Бесплатные игры этого периода проверяются в TON.")
-                  : closing
-                    ? t(
-                        "Бесплатных игр в этом периоде не было — вся заблокированная сумма уйдёт казне сети.",
-                      )
-                    : t(
-                        "Пока нет сыгранных бесплатных игр — если не появится, вся заблокированная сумма уйдёт казне сети.",
-                      )}
-              </p>
-            )
-          )}
-          {!open && (
-            <>
-              <section className="vip-sums" aria-label={t("Сумма VIP")}>
-                {api.VIP_SUMS.map((sum) => (
-                  <button
-                    key={sum}
-                    className="secondary-button vip-sum"
-                    disabled={locked}
-                    aria-label={t("VIP за {sum} $", { sum })}
-                    onClick={() => pay(sum)}
-                  >
-                    <Price priceUsd={String(Number(sum) * 1e6)} />
-                  </button>
-                ))}
-              </section>
-              <form
-                className="field-row"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (locked || !ownValid) return;
-                  pay(own);
-                }}
-              >
-                <input
-                  className="mono"
-                  inputMode="decimal"
-                  disabled={locked}
-                  aria-label={t("Своя сумма, $")}
-                  placeholder={t("Своя сумма, $")}
-                  value={own}
-                  onChange={(e) => setOwn(e.target.value.replace(",", ".").trim())}
-                />
-                <button
-                  className={
-                    ownValid && !locked ? "primary-button" : "secondary-button"
-                  }
-                  disabled={locked || !ownValid}
-                >
-                  {t("Оформить")}
-                </button>
-              </form>
-              <p className="field-note">
-                {t(
-                  "Возврата нет, само не продлевается. Неиспользованный запас на газ вернётся сдачей.",
-                )}
-              </p>
-            </>
-          )}
-          {paid && (
-            <p className="notice good" role="status">
-              {t("Оплата отправлена: срок VIP появится здесь через минуту.")}
-            </p>
-          )}
-          {confirm === "timeout" && (
-            <p className="notice warn" role="status">
-              {t(
-                "Транзакция ещё не подтвердилась в TON: проверьте баланс и повторите позже.",
-              )}
-            </p>
-          )}
-          {error && (
-            <p className="notice bad" role="alert">
-              {error}
-            </p>
-          )}
-        </dialog>
+      <h2 id="vip-title">{t("VIP на {days} дней", { days: view.days })}</h2>
+      <p>{splitNote}</p>
+      <dl className="rows" role="status">
+        <div className="row">
+          <dt>{t("Статус")}</dt>
+          <dd>
+            {view.error
+              ? "—"
+              : active
+                ? t("активен до {day}", { day: day(view.until!) })
+                : closing
+                  ? t("распределяется")
+                  : t("не оформлен")}
+          </dd>
+        </div>
+        {view.referrer && (
+          <div className="row">
+            <dt>{t("Пригласивший")}</dt>
+            <dd className="mono" title={view.referrer}>
+              {view.inviterCode
+                ? t("Код {code}", { code: view.inviterCode })
+                : short(view.referrer, 6, 5)}
+            </dd>
+          </div>
+        )}
+        {periodOpen && !view.error && view.pot !== "0" && (
+          <div className="row">
+            <dt>{t("К распределению")}</dt>
+            <dd>
+              <Price nano={view.pot} />
+            </dd>
+          </div>
+        )}
+      </dl>
+      {view.error && (
+        <p className="notice warn" role="status">
+          {view.error.includes("заморожен")
+            ? t("Контракт VIP заморожен: сначала разморозьте его пополнением.")
+            : t("TON сейчас не читается: срок VIP не показан.")}
+        </p>
       )}
+      {closing && !view.error && (
+        <p className="notice" role="status">
+          {t(
+            "Срок VIP закончился: выплаты распределяются в TON, это займёт до минуты.",
+          )}
+        </p>
+      )}
+      {periodOpen && !view.error && (
+        recipients.length > 0 ? (
+          <p className="vip-games" aria-label={t("Игры этого периода")}>
+            {recipients.map(({ key, title, seconds }) => (
+              <span className="chip" key={key}>
+                {`${title} · ${playTime(seconds)}`}
+              </span>
+            ))}
+          </p>
+        ) : (
+          <p className="field-note" role="status">
+            {hasUnresolved
+              ? t("Бесплатные игры этого периода проверяются в TON.")
+              : view.referrer && split.curatorBps > 0
+                ? closing
+                  ? t(
+                      "Бесплатных игр в этом периоде не было — пригласивший получит свою долю, остаток уйдёт казне сети.",
+                    )
+                  : t(
+                      "Пока нет сыгранных бесплатных игр — если не появятся, пригласивший получит свою долю, а остаток уйдёт казне сети.",
+                    )
+                : closing
+                  ? t(
+                      "Бесплатных игр в этом периоде не было — вся заблокированная сумма уйдёт казне сети.",
+                    )
+                  : t(
+                      "Пока нет сыгранных бесплатных игр — если не появится, вся заблокированная сумма уйдёт казне сети.",
+                    )}
+          </p>
+        )
+      )}
+      {!periodOpen && (
+        <>
+          <section className="vip-sums" aria-label={t("Сумма VIP")}>
+            {api.VIP_SUMS.map((sum) => (
+              <button
+                key={sum}
+                className="secondary-button vip-sum"
+                disabled={locked}
+                aria-label={t("VIP за {sum} $", { sum })}
+                onClick={() => pay(sum)}
+              >
+                <Price priceUsd={String(Number(sum) * 1e6)} />
+              </button>
+            ))}
+          </section>
+          <form
+            className="field-row"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (locked || !ownValid) return;
+              pay(own);
+            }}
+          >
+            <input
+              className="mono"
+              inputMode="decimal"
+              disabled={locked}
+              aria-label={t("Своя сумма, $")}
+              placeholder={t("Своя сумма, $")}
+              value={own}
+              onChange={(e) => setOwn(e.target.value.replace(",", ".").trim())}
+            />
+            <button
+              className={
+                ownValid && !locked ? "primary-button" : "secondary-button"
+              }
+              disabled={locked || !ownValid}
+            >
+              {t("Оформить")}
+            </button>
+          </form>
+          <p className="field-note">
+            {t(
+              "Возврата нет, само не продлевается. Неиспользованный запас на газ вернётся сдачей.",
+            )}
+          </p>
+          {account && (
+            <section className="vip-topup" aria-labelledby="vip-topup-title">
+              <h3 id="vip-topup-title">{t("Купить GRAM")}</h3>
+              <BuyTonLinks address={account} />
+            </section>
+          )}
+        </>
+      )}
+      {paid && (
+        <p className="notice good" role="status">
+          {t("Оплата отправлена: срок VIP появится здесь через минуту.")}
+        </p>
+      )}
+      {confirm === "timeout" && (
+        <p className="notice warn" role="status">
+          {t(
+            "Транзакция ещё не подтвердилась в TON: проверьте баланс и повторите позже.",
+          )}
+        </p>
+      )}
+      {error && (
+        <p className="notice bad" role="alert">
+          {error}
+        </p>
+      )}
+    </dialog>
+  );
+}
+
+/**
+ * «VIP» (protocol §3.13, policy §4): button + modal pair for standalone usage.
+ */
+export default function Vip({
+  games,
+  account,
+}: {
+  games: Game[];
+  account?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <VipButton account={account} onOpen={() => setShown(true)} />
+      <VipDialog
+        open={shown}
+        onClose={() => setShown(false)}
+        games={games}
+        account={account}
+      />
     </>
   );
 }
