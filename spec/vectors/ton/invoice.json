@@ -1,0 +1,264 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Developer invoices (§3.3, §3.6): Invoice cell, Ed25519 signature over its hash, the Purchase body, the receipt key and the Receipt the run paid; then invoices the contract refuses, with the exit code.",
+  "testKey": {
+    "seed": "0707070707070707070707070707070707070707070707070707070707070707",
+    "publicKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+    "otherSeed": "0909090909090909090909090909090909090909090909090909090909090909",
+    "otherPublicKey": "fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618",
+    "note": "PUBLIC test keys: their seeds are published here; never use them for real invoices."
+  },
+  "now": 1900000000,
+  "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+  "invoicesOff": "0:0e8eac2764ff1d0604a3b1b0d0af142724c407d9b288b4b91fd8ad29af3f15d8",
+  "paid": [
+    {
+      "case": "one-time item, payer set, with a title",
+      "invoice": {
+        "boc": "te6cckEBAgEAjAAB30dQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKjuaygBABERERERERERERERERERERERERERERERERERERERERERHE/tVhgBAC7QnNC10Ycg0YDQsNGB0YHQstC10YLQsAxwWuE=",
+        "hash": "e23a6978f5ef2f86982cd806c7dbe2eede91fdbe238ee488a5942ecff18177ca",
+        "bits": 892,
+        "refs": 1,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000005",
+          "amount": "2000000000",
+          "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": {
+            "title": "Меч рассвета"
+          }
+        }
+      },
+      "signature": "faa8ba15f59fe0142c108932d945b14674ea3242ed1464c7fc3691d7481efc4bedace02d1838d02d3972832145977281e069b97164111fbc033b8f819611eb06",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "queryId": "21",
+      "purchase": {
+        "boc": "te6cckEBAwEA3AABmUdRACAAAAAAAAAAFb6qLoV9Z/gFCwQiTLZRbFGdOoyQu0UZMf8NpHXSB78S+2s4C0YONAtOXKDIUWXcoHgablxZBEfvAM7j4GWEesGQAQHfR1BJMoATZdP2uATZTesfyp/pREgfhHbHpOwvhmKbSK67EQj7OKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAqO5rKAEAEREREREREREREREREREREREREREREREREREREREREREcT+1WGAIALtCc0LXRhyDRgNCw0YHRgdCy0LXRgtCwQxFBAg==",
+        "hash": "6cdbc71aec6c85161be512ff74392325429f2b614a7482c505df7234d21a37de",
+        "bits": 611,
+        "refs": 1
+      },
+      "key": "0000000000000000000000000000000000000000000000000000000000000005",
+      "keyCell": null,
+      "receipt": "0:06cf2cbaae3c909dd88e6c3c48516f6a36184dd552366091819cfc34feaa1e5e"
+    },
+    {
+      "case": "repeatable item, any payer: key = hash{item, queryId}",
+      "invoice": {
+        "boc": "te6cckEBAQEAUQAAnUdQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASg7msoAOJ/arFC7DKYP",
+        "hash": "747ae84bd4eea53d7d262da189c6162111369ed22243edb3318ca024943c937c",
+        "bits": 627,
+        "refs": 0,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000009",
+          "amount": "500000000",
+          "payer": null,
+          "validUntil": 1900000600,
+          "repeatable": true,
+          "meta": null
+        }
+      },
+      "signature": "336e21dce74a70b8f75e22339d4d956e0f84498353940d98ecf0a7e7b8da131bed4a55d1f24c786deb2430e890997fa4b00ed515e1d22c7768ed462462450804",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "queryId": "22",
+      "purchase": {
+        "boc": "te6cckEBAgEAoQABmUdRACAAAAAAAAAAFozbiHc50pwuPdeIjOdTZVuD4RJg1OUDZjs8KfnuNoTG+1KVdHyTHht6yQw6JCZf6SwDtUV4dIsd2jtRiRiRQgEQAQCdR1BJMoATZdP2uATZTesfyp/pREgfhHbHpOwvhmKbSK67EQj7OKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKDuaygA4n9qsULZigbA=",
+        "hash": "3ffe110ede7bf4d46de3cb18ce489e94e3f2646dab7ff4357ad1600654e1093a",
+        "bits": 611,
+        "refs": 1
+      },
+      "key": "b1569f8386a66b4ff261aa71c52a585a0b56cefa875f4acd44da8b2b51881272",
+      "keyCell": {
+        "boc": "te6cckEBAQEAKgAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAABZMCW9e",
+        "hash": "b1569f8386a66b4ff261aa71c52a585a0b56cefa875f4acd44da8b2b51881272",
+        "bits": 320,
+        "refs": 0
+      },
+      "receipt": "0:a2cc60bab2ea36512b9371ca8c012001aecf8aca274738cd6b5b4c97e9582ba1"
+    }
+  ],
+  "refused": [
+    {
+      "case": "invoices off: invoiceKey = 0",
+      "record": "invoicesOff",
+      "invoice": {
+        "boc": "te6cckEBAQEAUQAAnUdQSTKAAdHVhOyf46DAlHY2GhXihOSYgPs2URaXI/sVpTXn4rsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOjuaygAOJ/arBBSpJMD",
+        "hash": "61a9696610b35f44f5743269608bf96ab8b8468250c384a55fe5811b4634164c",
+        "bits": 627,
+        "refs": 0,
+        "fields": {
+          "sale": "0:0e8eac2764ff1d0604a3b1b0d0af142724c407d9b288b4b91fd8ad29af3f15d8",
+          "item": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "2000000000",
+          "payer": null,
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "3575340aa6b469dacacb69c7ffcf9a71ec2ad785d2e3c827d630be99242d576bb08c1b043b883ee857dcac9118683c3bc70283d7c6a8c0cd622c2464f78dae09",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 418
+    },
+    {
+      "case": "signed with another key",
+      "record": "sale",
+      "invoice": {
+        "boc": "te6cckEBAQEAUQAAnUdQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOjuaygAOJ/arBBNHCM6",
+        "hash": "caa657d09a7f5a5cd169ec8a37f406e26ee5e0ecbb75aabbf981295d6adf0246",
+        "bits": 627,
+        "refs": 0,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "2000000000",
+          "payer": null,
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "4a0f9e6359ee9004ef4f7249b23ed1c92542d5b9404a20de7454bd618e48a072156a72700d9cf4890616e7614c7ee694de9aef0bc15e4bfab86575140fe52802",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 419
+    },
+    {
+      "case": "amount changed after signing",
+      "record": "sale",
+      "invoice": {
+        "boc": "te6cckEBAQEATgAAl0dQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOICOJ/arBAYDuVw",
+        "hash": "77f846f8a51921eed6892c319f98a4f344f6fb0cb58630ba51ea8f4af50abf54",
+        "bits": 603,
+        "refs": 0,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "1",
+          "payer": null,
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "dd313792c7046cf4f658444aa1fbce7e0e9b05482dea0708ed038c91fb362958e8dbad5f6db4011a45a096c11ad29f2636fea77151cc4236443c7cba81682b0b",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 419
+    },
+    {
+      "case": "invoice of another record",
+      "record": "sale",
+      "invoice": {
+        "boc": "te6cckEBAQEAUQAAnUdQSTKAA0BGdzz9UfsSClqx0BLdFUZlqsFZz6PgxXVf0/2tiLkgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOjuaygAOJ/arBAgYXHj",
+        "hash": "91afac5a337812f8c61fbc61bc6c72275fe0815dfc3bf158f6b8a1d7c8e2dd26",
+        "bits": 627,
+        "refs": 0,
+        "fields": {
+          "sale": "0:1a0233b9e7ea8fd89052d58e8096e8aa332d560ace7d1f062baafe9fed6c45c9",
+          "item": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "2000000000",
+          "payer": null,
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "cad754effae46262150779a26fcf17b8dfe085947376cfeeeb411a442a0f9f72c93f94961916d18a27281899b71396ea64360daf06b9cf381a4e1f4337fbba00",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 420
+    },
+    {
+      "case": "expired: now > validUntil",
+      "record": "sale",
+      "invoice": {
+        "boc": "te6cckEBAQEAUQAAnUdQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOjuaygAOJ/Zf5Cjgg1d",
+        "hash": "c54008f91d020dffa6253ddab5a5616aa126a6057edd0884a5f217af40e0d764",
+        "bits": 627,
+        "refs": 0,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "2000000000",
+          "payer": null,
+          "validUntil": 1899999999,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "2656b7c383bb8c217cc76fdfb8e153ee93f8c198e32e288f9df1ff5eb5dba30cded592a05cfdfee7067b113c2347ccb7fa715ebd30019024ae27adbb69623f07",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 421
+    },
+    {
+      "case": "another payer",
+      "record": "sale",
+      "invoice": {
+        "boc": "te6cckEBAQEAcgAA30dQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOjuaygBABFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRXE/tVghQK8wo",
+        "hash": "6f601c14d62411afb7c0f938298e7accf502f152523a5050b775a435252608af",
+        "bits": 892,
+        "refs": 0,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "2000000000",
+          "payer": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "dae114fb1604ca64a300e98ea1e402647fc417ee2ef5a473fe3eb086c3845b500114b099256817d18f67e7d412d89a67ad5d31be5ff653959738fc056c753d09",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 425
+    },
+    {
+      "case": "amount 0",
+      "record": "sale",
+      "invoice": {
+        "boc": "te6cckEBAQEATQAAlUdQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA4n9qsENuh8Hk=",
+        "hash": "2ad0396957994fd170c55b006e563c0a4b5c8de60367ccaf256bde65d2fe9693",
+        "bits": 595,
+        "refs": 0,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "0",
+          "payer": null,
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "777eaf5205e3dcf2ae048264bdd527cf4a94eedbcaf87a100d8acbb9f6c7f6bee377a1e1e49dd0d7515a94ef18743fb7e169be4be23179098d5b3ec734704207",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 407
+    },
+    {
+      "case": "item 0: the license is sold at the price of the record only",
+      "record": "sale",
+      "invoice": {
+        "boc": "te6cckEBAQEAUQAAnUdQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjuaygAOJ/arBAyGLRj",
+        "hash": "43c835758a2836c1ec6e8b0dadfbd756c4333cc9332436e1879ce08aab5cec84",
+        "bits": 627,
+        "refs": 0,
+        "fields": {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "item": "0000000000000000000000000000000000000000000000000000000000000000",
+          "amount": "2000000000",
+          "payer": null,
+          "validUntil": 1900000600,
+          "repeatable": false,
+          "meta": null
+        }
+      },
+      "signature": "4aa0ea95cc0a0361a2e548bbed283d860faa35f263174c39f92222bb06886673d987fb755c487cb5383cdaef00ff6d5c51fdcf2299ca5692ed9a65567f479c0d",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "exitCode": 428
+    }
+  ]
+}

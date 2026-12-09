@@ -1,0 +1,70 @@
+{
+  "frames": [
+    {
+      "frame": "05000000a200010101",
+      "from": "game",
+      "note": "Hello: frame version 1"
+    },
+    {
+      "frame": "32000000a500020101020303a301010214030c0458205050505050505050505050505050505050505050505050505050505050505050",
+      "from": "launcher"
+    },
+    {
+      "frame": "0d000000a500030101020103a0186381f5",
+      "from": "game",
+      "note": "get_persona; every call here also carries an unknown key 99 (skipped)"
+    },
+    {
+      "frame": "32000000a30004010102a201782064675f36393438383061636537363762653866313237633966643333303337330266566563746f72",
+      "from": "launcher"
+    },
+    {
+      "frame": "53000000a500030102020203a201582007070707070707070707070707070707070707070707070707070707070707070258200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d186381f5",
+      "from": "game",
+      "note": "get_auth_ticket"
+    },
+    {
+      "frame": "6a000000a30004010202a1015860505050505050505050505050505050505050505050505050505050505050505007070707070707070707070707070707070707070707070707070707070707070d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+      "from": "launcher"
+    },
+    {
+      "frame": "76000000a500030103020203a301582007070707070707070707070707070707070707070707070707070707070707070258200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d035820eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee186381f5",
+      "from": "game",
+      "note": "get_auth_ticket naming another GameKey (key 3, unknown, skipped)"
+    },
+    {
+      "frame": "6a000000a30004010302a1015860505050505050505050505050505050505050505050505050505050505050505007070707070707070707070707070707070707070707070707070707070707070d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+      "from": "launcher"
+    },
+    {
+      "frame": "35000000a500030104020203a201430707070258200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d186381f5",
+      "from": "game",
+      "note": "get_auth_ticket with a 3-byte fingerprint: BAD_ARGS"
+    },
+    {
+      "frame": "07000000a3000401040306",
+      "from": "launcher"
+    },
+    {
+      "frame": "0d000000a500030105020303a0186381f5",
+      "from": "game",
+      "note": "pay_invoice, not in features: UNSUPPORTED"
+    },
+    {
+      "frame": "07000000a3000401050307",
+      "from": "launcher"
+    },
+    {
+      "frame": "0e000000a50003010602184d03a0186381f5",
+      "from": "game",
+      "note": "method 77: UNSUPPORTED"
+    },
+    {
+      "frame": "07000000a3000401060307",
+      "from": "launcher"
+    }
+  ],
+  "gameKey": "5050505050505050505050505050505050505050505050505050505050505050",
+  "note": "The launcher of this transcript answers get_auth_ticket with gameKey ‖ fingerprint ‖ nonce instead of a signed ticket, so the bytes show which GameKey it used: always the channel's.",
+  "spec": "docs/open-protocol-v1.md §7.3: frame = u32 LE length ‖ deterministic CBOR; Hello {0: 1, 1: version}; Welcome {0: 2, 1: version, 2: features, 3: limits, 4: gameKey}"
+}

@@ -1,0 +1,35 @@
+{
+  "case": "цель метки не GameKey",
+  "verdict": "bad",
+  "reason": "GameKey — 64 hex",
+  "error": "label target must be 64 hex digits",
+  "manifest": {
+    "format": 3,
+    "kind": "curator-list",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "2026-11-10",
+    "requires": [],
+    "permissions": {},
+    "page": {
+      "title": "Список куратора"
+    },
+    "payload": {
+      "list": "$list",
+      "objects": [
+        {
+          "blake3": "2828282828282828282828282828282828282828282828282828282828282828",
+          "size": 2048
+        }
+      ]
+    }
+  },
+  "list": {
+    "picks": [],
+    "labels": [
+      {
+        "target": "0:2222222222222222222222222222222222222222222222222222222222222222",
+        "val": "unacceptable"
+      }
+    ]
+  }
+}

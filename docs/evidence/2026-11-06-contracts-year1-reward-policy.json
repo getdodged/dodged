@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "root": "0:ed3a6bd2bf88818a8b7e473f26ef9e907286a4cfbaed84306b4953ae05d6594b",
+  "previousRoot": "0:0a17878c66abcbf10b1772eff67d0a1bb90a8dac7d08e290b9b7e52103014dad",
+  "observedAt": "2026-11-05T22:05:55.382Z",
+  "storageHorizonSeconds": 31536000,
+  "unchangedRewardPolicy": {
+    "rewardBps": 5000,
+    "pointsPerTon": 20000,
+    "tMin": "1000000",
+    "pool": null
+  },
+  "userWalletTransactionsSent": 0,
+  "gamePublicationPending": true
+}

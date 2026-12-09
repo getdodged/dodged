@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-01T13:51:49+00:00",
+  "fixture": "tests/fixtures/player-compat",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 10156,
+    "sha256": "1b004a76425bae242c8000ffcd1631d95e8098484fa18af097d6ee2ab1c7d565"
+  },
+  "runs": {
+    "headless": {
+      "requested_driver": null,
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "autoload": true,
+        "dynamic_scene": true,
+        "global_class": true,
+        "imported_audio": true,
+        "imported_texture": true,
+        "physics": true,
+        "raw_json": true,
+        "resource_saver": true,
+        "save_file": true,
+        "text_cyrillic": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": true,
+      "error_lines": []
+    },
+    "windowed-vulkan": {
+      "requested_driver": "vulkan",
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "autoload": true,
+        "dynamic_scene": true,
+        "global_class": true,
+        "imported_audio": true,
+        "imported_texture": true,
+        "physics": true,
+        "raw_json": true,
+        "resource_saver": true,
+        "save_file": true,
+        "text_cyrillic": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": true,
+      "error_lines": []
+    },
+    "windowed-d3d12": {
+      "requested_driver": "d3d12",
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "autoload": true,
+        "dynamic_scene": true,
+        "global_class": true,
+        "imported_audio": true,
+        "imported_texture": true,
+        "physics": true,
+        "raw_json": true,
+        "resource_saver": true,
+        "save_file": true,
+        "text_cyrillic": true
+      },
+      "all_checks_passed": true,
+      "renderer": "d3d12/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": true,
+      "error_lines": []
+    },
+    "windowed-opengl3": {
+      "requested_driver": "opengl3",
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "autoload": true,
+        "dynamic_scene": true,
+        "global_class": true,
+        "imported_audio": true,
+        "imported_texture": true,
+        "physics": true,
+        "raw_json": true,
+        "resource_saver": true,
+        "save_file": true,
+        "text_cyrillic": true
+      },
+      "all_checks_passed": true,
+      "renderer": "opengl3/gl_compatibility",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": true,
+      "error_lines": []
+    }
+  }
+}

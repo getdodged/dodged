@@ -1,0 +1,101 @@
+{
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "upstream_commit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+  "fixture": "tests\\fixtures\\save-resources-smoke",
+  "scope": "Own fixture, upstream editor; not Store sandbox verification",
+  "phases": [
+    {
+      "checks": {
+        "config_loaded": true,
+        "config_saved": true,
+        "config_value": true,
+        "custom_resource_type": true,
+        "json_opened": true,
+        "json_values": true,
+        "resource_saved": true,
+        "resource_values": true
+      },
+      "phase": "write"
+    },
+    {
+      "checks": {
+        "config_loaded": true,
+        "config_value": true,
+        "custom_resource_type": true,
+        "json_values": true,
+        "resource_values": true
+      },
+      "phase": "read"
+    }
+  ],
+  "save_path_relative_to_run": "profile\\StoreSaveResourcesSmoke\\state.tres",
+  "saved_resource_text": "[gd_resource type=\"Resource\" script_class=\"StoreSmokeSave\" format=3]\n\n[ext_resource type=\"Script\" path=\"res://save_state.gd\" id=\"1_0c1ua\"]\n\n[resource]\nscript = ExtResource(\"1_0c1ua\")\nschema = 1\nhealth = 37\nlevel_id = \"harbor\"\n",
+  "pack": {
+    "file": "base.pck",
+    "size": 4220,
+    "format": 4,
+    "godot": "4.7.2",
+    "flags": 2,
+    "sha256": "6fa7111cdcc3e2ccd78c2f765815a19ceb802bcb355d8f5d33b268c837bbfe2e",
+    "entries": [
+      {
+        "path": ".godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn",
+        "size": 672,
+        "offset": 1712,
+        "sha256": "56335c451843dfec6d24f50ad0826dfef234106009a90d2c86d08954c115c497"
+      },
+      {
+        "path": ".godot/global_script_class_cache.cfg",
+        "size": 167,
+        "offset": 2848,
+        "sha256": "88a064917e3630e42f62f3d73980d00423ca899b214c31d73f1b3e50186e9d09",
+        "metadata_text": "list=[{\n\"base\": &\"Resource\",\n\"class\": &\"StoreSmokeSave\",\n\"icon\": \"\",\n\"is_abstract\": false,\n\"is_tool\": false,\n\"language\": &\"GDScript\",\n\"path\": \"res://save_state.gd\"\n}]\n"
+      },
+      {
+        "path": ".godot/uid_cache.bin",
+        "size": 60,
+        "offset": 3024,
+        "sha256": "a86bdca3ce6d19e04c92acaee2b5ecc44e3f0d1de32a284d46d72a47a38d37ea"
+      },
+      {
+        "path": "main.gd.remap",
+        "size": 31,
+        "offset": 2656,
+        "sha256": "973e0aeab662d1689eadf1dcd3f73cbbb221874786663fb0100c3ad10fb9cd17",
+        "metadata_text": "[remap]\n\npath=\"res://main.gdc\"\n"
+      },
+      {
+        "path": "main.gdc",
+        "size": 1590,
+        "offset": 112,
+        "sha256": "1a7d39d2e6762f6a515c9c5c4a13d85dc1ea75532d4390232d1b204ac0e34bd3"
+      },
+      {
+        "path": "main.tscn.remap",
+        "size": 97,
+        "offset": 2688,
+        "sha256": "d9c97331527c6a3b9104e4fa99f521a20116b428cb40fad052d76a8c7ffd0500",
+        "metadata_text": "[remap]\n\npath=\"res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn\"\n"
+      },
+      {
+        "path": "project.binary",
+        "size": 539,
+        "offset": 3088,
+        "sha256": "b2eb08d9117193dc1666feaac2f5bcae020388ce693a35778ef5632a2a3fc7df"
+      },
+      {
+        "path": "save_state.gd.remap",
+        "size": 37,
+        "offset": 2800,
+        "sha256": "72a0e025cd6f970ea773d091c268297753f1d7a9e84f62684f7ad1c5a12173e6",
+        "metadata_text": "[remap]\n\npath=\"res://save_state.gdc\"\n"
+      },
+      {
+        "path": "save_state.gdc",
+        "size": 257,
+        "offset": 2384,
+        "sha256": "98ccaaa8c2242f8113b387052624141f6f2baa4385c5926195033a87d1b3e65e"
+      }
+    ]
+  }
+}

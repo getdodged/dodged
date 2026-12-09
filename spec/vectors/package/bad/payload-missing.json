@@ -1,0 +1,23 @@
+{
+  "case": "нет payload",
+  "verdict": "bad",
+  "reason": "обязательное поле корня",
+  "error": "parse manifest payload",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    }
+  }
+}

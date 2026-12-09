@@ -1,0 +1,449 @@
+/*
+ * Страница игры — страница товара (docs/design-system.md, §11). Только
+ * раскладка: вид кнопок, меток, уведомлений, строк, полосы хода и суммы —
+ * в components/. Сверху вниз: «← Назад»; тревоги записи (панель
+ * «Обновления» с тревогой поднимается над всем — `order`); шапка (название,
+ * метки, адрес, подборки доски поверх Library Hero) и блок действия в одной
+ * карточке;
+ * скриншоты; «Об игре» и «Оценки»; ресурсы, метки кураторов, исходники,
+ * «Обновления». Главная кнопка на странице одна: её выбирает GameDetails.tsx.
+ * Блок действия складывается по своей ширине (`@container card`).
+ */
+.game-page {
+  display: grid;
+  gap: var(--s-24);
+}
+.game-back {
+  order: -2;
+  justify-self: start;
+}
+/* Тревога записи читается раньше всего остального. */
+.game-page > .release-panel.alarmed {
+  order: -1;
+}
+/* Карточки страницы знают свою ширину — контейнер `card` (card.css) — и
+   идут шагом страницы, а не своим. */
+.game-page .detail-card {
+  container: card / inline-size;
+  margin-top: 0;
+}
+
+/* Шапка: фон — Library Hero (3840×1240) во всю ширину карточки, притушенный
+   к тексту снизу; название поверх. Нет hero (или он ещё не пришёл) — Header
+   Capsule или обложка, размытые, как под баннером Главной. Нет картинок —
+   тихая поверхность карточки, шапка по высоте содержимого. */
+.game-hero {
+  overflow: hidden;
+}
+.game-top {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+}
+.game-top.art {
+  min-height: clamp(220px, 25cqi, 300px);
+  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0;
+  padding: var(--card-pad);
+}
+/* Притушено к тексту снизу: картинка плавно растворяется в карточке без шва. */
+.game-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  --fade-from: 24%;
+  --fade-to: 95%;
+  mask-image: linear-gradient(
+    180deg,
+    black var(--fade-from),
+    transparent var(--fade-to)
+  );
+}
+.soft > .game-backdrop {
+  filter: blur(36px) saturate(1.2);
+  opacity: 0.6;
+  transform: scale(1.2);
+}
+.game-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-12);
+}
+.game-top:not(.art) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-16);
+}
+.game-top:not(.art) > .game-copy {
+  order: 2;
+}
+.game-top.art > .game-copy {
+  position: absolute;
+  top: var(--card-pad);
+  right: var(--card-pad);
+  z-index: 2;
+}
+.game-title {
+  min-width: 0;
+}
+.game-title > h1 {
+  font-size: var(--screen-size-fluid);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ink-deep);
+  overflow-wrap: normal;
+}
+.game-version {
+  font: var(--type-label);
+  color: var(--ink-3);
+}
+.game-copy {
+  display: flex;
+  gap: var(--s-8);
+}
+.game-top:not(.art) .game-copy .round-button {
+  background: var(--row);
+}
+.game-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+}
+.game-chips:empty {
+  display: none;
+}
+/* «Есть в подборках с доски: имя Подписаться» — тихая строка под метками. */
+.game-board-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-12);
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.game-board-picks > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+  color: var(--ink);
+}
+
+/* Блок действия: единая собранная панель — цена слева, вторичные действия и
+   главная кнопка единой группой справа; под ней лицензия, ход или установка. */
+.game-action {
+  display: grid;
+  gap: var(--s-16);
+  padding-top: var(--s-24);
+  border-top: 1px solid var(--strip-edge);
+}
+.game-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-16) var(--s-24);
+}
+.game-offer {
+  margin: 0;
+}
+/* Слово вместо суммы — обычный текст размера карточки, не цифра. */
+span.game-price {
+  font: var(--type-card);
+  color: var(--ink);
+}
+/* Сумма — ключевая цифра блока (40, как обещает .big в price.css). */
+.price.game-price.big {
+  font: var(--type-figure);
+}
+.game-buy-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-12) var(--s-16);
+  margin-left: auto;
+}
+.game-controls {
+  margin-left: 0;
+}
+/* Установка — подложка внутри карточки, без своей кромки. */
+.game-install {
+  container: card / inline-size;
+  padding: var(--s-16);
+  border-radius: var(--r-item);
+  background: var(--row);
+}
+.game-more {
+  justify-content: flex-end;
+  gap: var(--s-8) var(--s-12);
+}
+.game-more:empty {
+  display: none;
+}
+.game-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.game-mark:has(.notice) {
+  flex: 1 0 100%;
+}
+.game-uninstall:not(:disabled):hover {
+  color: var(--bad-ink);
+}
+/* Узкий блок — одна колонка: цена, главная кнопка во всю ширину, под ней вторичные. */
+@container card (width < 640px) {
+  .game-buy {
+    display: grid;
+    justify-content: stretch;
+  }
+  .game-buy-right {
+    display: grid;
+    justify-content: stretch;
+    margin-left: 0;
+  }
+  .game-controls {
+    order: -1;
+    display: grid;
+  }
+  .game-controls > button {
+    width: 100%;
+  }
+  .game-more {
+    justify-content: flex-start;
+  }
+}
+@container card (width < 520px) {
+  .game-top:not(.art) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Узкая карточка: картинка — полосой над текстом, текст под ней. */
+  .game-top.art {
+    min-height: 0;
+    padding-top: 32cqi;
+  }
+  .game-backdrop {
+    --fade-from: 8cqi;
+    --fade-to: 32cqi;
+  }
+  .game-install {
+    margin-inline: calc(-1 * var(--s-8));
+    padding: var(--s-12);
+  }
+}
+
+/* Скриншоты — лента кадров 16:9: прокручивается вбок и останавливается на
+   кадре. Кадр, который ещё не пришёл, — пустая подложка. */
+.game-shots {
+  display: flex;
+  gap: var(--s-12);
+  margin: 0;
+  padding: 0 0 var(--s-8);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+.game-shots:empty {
+  display: none;
+}
+.game-shot {
+  flex: 0 0 min(100%, 420px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-item);
+  background: var(--row);
+  scroll-snap-align: start;
+}
+.game-shot > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Об игре и оценки: колонка без соседа занимает всю ширину. */
+.game-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--s-24);
+  align-items: start;
+}
+.game-description > p,
+.game-asset-notice > p {
+  max-width: 72ch;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.game-description > p {
+  white-space: pre-line;
+}
+.votes-bar {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--track);
+}
+.votes-bar .up {
+  background: var(--good);
+}
+.votes-bar .down {
+  background: var(--bad);
+}
+.votes-summary {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Подготовка игры: фаза, действия (главная первой), шаги, оригиналы, ход,
+   сообщения. В широком блоке шаги слева, действия — колонкой справа. */
+.network-game-install {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-16);
+}
+.network-game-install > .card-head {
+  margin: 0;
+}
+.install-phase {
+  font: var(--type-card);
+}
+.install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-12);
+}
+.install-actions > .primary-button {
+  order: -1;
+}
+.install-actions > .notice,
+.install-actions > .field-hint {
+  flex: 1 1 100%;
+}
+/* Длинное имя оригинала переносится внутри кнопки. */
+.install-actions > button {
+  white-space: normal;
+  text-wrap: balance;
+}
+/* Ход: одна строка над полосой — что идёт слева, счёт справа. */
+.install-transfer,
+.install-progress {
+  display: grid;
+  gap: var(--s-8);
+}
+.progress-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-16);
+}
+.progress-line > .tabular {
+  color: var(--ink-2);
+}
+.install-sources {
+  display: grid;
+  gap: var(--s-12);
+  padding-top: var(--s-16);
+  border-top: 1px solid var(--strip-edge);
+}
+.install-sources-done > summary,
+.license-tx > summary {
+  font: var(--type-small);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.license-tx {
+  margin-top: var(--s-8);
+}
+.license-tx > p {
+  margin-top: var(--s-8);
+}
+.original-game-sources .row > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1 1 0;
+  gap: var(--s-4) var(--s-12);
+  min-width: 0;
+}
+/* Путь — одной строкой: целиком в подсказке. */
+.original-game-path {
+  display: block;
+  flex-basis: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Текст игры или её подготовщика — не текст лаунчера: всегда в своей рамке
+   с подписью и моноширинным шрифтом (reference-launcher-policy §1). Ни
+   стекла, ни акцента, ни глянца: блок не должен выглядеть словами лаунчера. */
+.game-message {
+  margin: 0;
+  border: 1px dashed var(--ink-3);
+  border-radius: var(--r-small);
+  background: var(--row);
+}
+.game-message figcaption {
+  padding: var(--s-8) var(--s-12);
+  border-bottom: 1px dashed var(--ink-3);
+  font: var(--type-label);
+  font-family: var(--mono);
+  color: var(--ink-2);
+}
+.game-message p {
+  max-height: 14em;
+  padding: var(--s-12);
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+/* Метки кураторов. */
+.game-labels > ul {
+  display: grid;
+  gap: var(--s-8);
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Тревоги записи: «Было / Стало» под фразой. */
+.release-alarms > ul {
+  display: grid;
+  gap: var(--s-12);
+  padding: 0;
+  list-style: none;
+}
+.release-change {
+  margin: var(--s-8) 0;
+}
+/* Откат при краже ключа. Раскрытый мастер уводит блок наверх; страница идёт
+   за ним (ReleasePanel), и его название встаёт под строкой окна. */
+.release-wizard {
+  scroll-margin-top: var(--s-16);
+}
+.release-wizard > p {
+  max-width: 72ch;
+  color: var(--ink-2);
+}
+.release-wizard ol {
+  display: grid;
+  gap: var(--s-16);
+  margin-bottom: 0;
+  padding-left: var(--s-24);
+}
+.release-wizard .field {
+  margin-bottom: var(--s-8);
+}

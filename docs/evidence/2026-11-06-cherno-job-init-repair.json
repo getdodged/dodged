@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "candidateOnly": true,
+  "published": false,
+  "sourceManifestBlake3": "1d3f7f271bb84a2e766e67eb8501a59f461e00d8e67b48a61db87696e21bfc2a",
+  "fileCount": 1302,
+  "payloadBytes": 811504256,
+  "changedPaths": [
+    "cherno_Data/Managed/Dzmp.Runtime.dll"
+  ],
+  "dll": "cherno_Data/Managed/Dzmp.Runtime.dll",
+  "moduleMvid": "e97a220c-4c0f-41cb-8e08-57eaa6aa0ef5",
+  "inputSha256": "c426fc16b757475fb2c2309b571178d1b987d60431320226e27b7ba0e415d695",
+  "outputSha256": "b0a5829a1236fda0c685dcd65970e8057d690e95dccf4c6c741e6896834a5de2",
+  "inputBlake3": "86489b2f5b75b4175897b33aabeb580d6b1ce1909df16ce91ed19ad4d25b6ec1",
+  "outputBlake3": "4053490d9b41c7a72f1f1aae84a5db0bdd7192b76b3646bdbfef652c2709021a",
+  "changedByteOffsets": [
+    1905562
+  ],
+  "oldByte": 48,
+  "newByte": 47,
+  "methodRva": 1913240,
+  "beforeToken": 100675888,
+  "afterToken": 100675887,
+  "beforeIl": [
+    "IL_0000: call System.Void __JobReflectionRegistrationOutput__7059393238032370635::EarlyInit()",
+    "IL_0005: ret"
+  ],
+  "afterIl": [
+    "IL_0000: call System.Void __JobReflectionRegistrationOutput__7059393238032370635::CreateJobReflectionData()",
+    "IL_0005: ret"
+  ],
+  "unchanged": "All other DLL bytes, 1301 payload files, publisher source and installed files.",
+  "scope": "Author candidate only; no originals/prepared data copied, no new release manifest, CAS or TON mutation.",
+  "causeLimit": "The exact corrupt IL is repaired. The source/build step that introduced it is not identified."
+}

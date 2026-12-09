@@ -1,0 +1,13 @@
+TON and Gram marks
+Source: https://ton.org/media/
+Retrieved: 2026-11-01
+
+ton.svg: TON Logo/TON Logo on Black.svg, unchanged.
+Archive: https://ton.org/assets/media/ton_logo.zip
+gram.svg: Gram Circular Badge/Gram Circular Badge.svg, unchanged.
+Archive: https://ton.org/assets/media/gram_circular_badge.zip
+
+Official media assets used to identify the network and its native coin.
+Brand marks remain the property of their respective owners. This use does not
+imply endorsement of DODGED. Assets are packaged locally; the launcher does
+not contact ton.org to render them.

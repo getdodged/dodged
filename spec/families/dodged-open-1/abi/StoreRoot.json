@@ -1,0 +1,301 @@
+{
+  "abi_schema_version": "1.0",
+  "contract_name": "StoreRoot",
+  "unique_types": [
+    {
+      "kind": "void"
+    },
+    {
+      "kind": "int"
+    },
+    {
+      "kind": "slice"
+    },
+    {
+      "kind": "cell"
+    },
+    {
+      "kind": "builder"
+    },
+    {
+      "kind": "bool"
+    },
+    {
+      "kind": "coins"
+    },
+    {
+      "kind": "address"
+    },
+    {
+      "kind": "intN",
+      "n": 32
+    },
+    {
+      "kind": "uintN",
+      "n": 32
+    },
+    {
+      "kind": "intN",
+      "n": 64
+    },
+    {
+      "kind": "uintN",
+      "n": 64
+    },
+    {
+      "kind": "AliasRef",
+      "alias_name": "RootMessage"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Register"
+    },
+    {
+      "kind": "uintN",
+      "n": 256
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Keys"
+    },
+    {
+      "kind": "bitsN",
+      "n": 256
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 15
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "RootStorage"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "ConfigureGame"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Codes"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 20
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Refund"
+    }
+  ],
+  "struct_instantiations": [],
+  "alias_instantiations": [],
+  "declarations": [
+    {
+      "kind": "alias",
+      "name": "RootMessage",
+      "ty_idx": 12,
+      "target_ty_idx": 13
+    },
+    {
+      "kind": "struct",
+      "name": "RootStorage",
+      "ty_idx": 18,
+      "fields": [
+        {
+          "name": "network",
+          "ty_idx": 8
+        },
+        {
+          "name": "gameCount",
+          "ty_idx": 11
+        },
+        {
+          "name": "treasury",
+          "ty_idx": 7
+        },
+        {
+          "name": "deposit",
+          "ty_idx": 6
+        },
+        {
+          "name": "gameSaleCode",
+          "ty_idx": 3
+        },
+        {
+          "name": "receiptCode",
+          "ty_idx": 3
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Keys",
+      "ty_idx": 15,
+      "fields": [
+        {
+          "name": "publisher",
+          "ty_idx": 16
+        },
+        {
+          "name": "guardian",
+          "ty_idx": 16
+        },
+        {
+          "name": "sellerPayout",
+          "ty_idx": 16
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Codes",
+      "ty_idx": 20,
+      "fields": [
+        {
+          "name": "treasury",
+          "ty_idx": 7
+        },
+        {
+          "name": "usdRate",
+          "ty_idx": 7
+        },
+        {
+          "name": "receiptCode",
+          "ty_idx": 3
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Register",
+      "ty_idx": 13,
+      "prefix": {
+        "prefix_num": 1196490753,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "price",
+          "ty_idx": 6
+        },
+        {
+          "name": "priceUsd",
+          "ty_idx": 6
+        },
+        {
+          "name": "usdRate",
+          "ty_idx": 7
+        },
+        {
+          "name": "invoiceKey",
+          "ty_idx": 14
+        },
+        {
+          "name": "keys",
+          "ty_idx": 17
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "ConfigureGame",
+      "ty_idx": 19,
+      "prefix": {
+        "prefix_num": 1196490768,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "registrant",
+          "ty_idx": 7
+        },
+        {
+          "name": "deposit",
+          "ty_idx": 6
+        },
+        {
+          "name": "price",
+          "ty_idx": 6
+        },
+        {
+          "name": "priceUsd",
+          "ty_idx": 6
+        },
+        {
+          "name": "invoiceKey",
+          "ty_idx": 14
+        },
+        {
+          "name": "keys",
+          "ty_idx": 17
+        },
+        {
+          "name": "codes",
+          "ty_idx": 21
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Refund",
+      "ty_idx": 22,
+      "prefix": {
+        "prefix_num": 1196490817,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "storage_ty_idx": 18
+  },
+  "incoming_messages": [
+    {
+      "body_ty_idx": 12
+    }
+  ],
+  "incoming_external": [],
+  "outgoing_messages": [
+    {
+      "body_ty_idx": 19
+    },
+    {
+      "body_ty_idx": 22
+    }
+  ],
+  "emitted_events": [],
+  "get_methods": [
+    {
+      "tvm_method_id": 123078,
+      "name": "gameAddress",
+      "parameters": [
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        }
+      ],
+      "return_ty_idx": 7
+    }
+  ],
+  "thrown_errors": [
+    {
+      "kind": "plain_int",
+      "err_code": 408
+    }
+  ],
+  "compiler_name": "tolk",
+  "compiler_version": "1.5.0"
+}

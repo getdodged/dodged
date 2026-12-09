@@ -1,0 +1,363 @@
+/*
+ * Diff исходников — один вид, общий столбец (unified):
+ *   .diff              дерево файлов слева (прилипает) и файлы справа
+ *   .diff.nowrap       перенос длинных строк выключен: файл прокручивается вбок
+ *   .diff-tree         фильтр по пути, папки, файлы с +N −M и ⚑
+ *   .diff-file         файл: шапка (.diff-file-head) и строки (.diff-lines)
+ *   .diff-line         два номера (.diff-nums), знак (.diff-sign), текст
+ *                      (.diff-text); .add и .remove — подложка и знак «+» / «−»
+ *   .diff-gap          «⋯ N строк без изменений»
+ *   .diff-stat         числа +N −M; .diff-bar — их полоска из пяти клеток
+ *   .diff-file.shut    файл свёрнут кнопкой .diff-fold: видна одна шапка
+ * Зелёный и красный — только здесь: подложки строк и числа +N −M. Знак стоит
+ * в своём столбце и читается без цвета. Текст кода --ink; лёгкая подсветка
+ * (.tok-kw, .tok-str, .tok-num, .tok-com) красит только буквы токенами
+ * --code-*. Лазурный — действие: рамка выбранных строк для копирования.
+ * Вертикальных полос прокрутки внутри нет: diff прокручивает страница.
+ * Вид чистый, как «Files changed» на GitHub: файл и дерево — рамка без тени
+ * и градиента, шапка файла на --panel. Строки файла исходников без знака —
+ * repository.css (.code-lines).
+ */
+.diff {
+  --diff-top: var(--s-8);
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-24);
+}
+
+.diff-stat {
+  font: 600 var(--code-size) / 20px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.diff-stat > .add {
+  color: color-mix(in srgb, var(--good) 70%, var(--ink));
+}
+.diff-stat > .del {
+  color: var(--bad-ink);
+}
+.diff-change {
+  font: var(--type-label);
+  color: var(--ink-3);
+}
+
+/* Дерево: короткое прилипает; длинное (.long) идёт со страницей — своей
+   полосы прокрутки у него нет. */
+.diff-tree {
+  position: sticky;
+  top: var(--diff-top);
+  display: grid;
+  gap: var(--s-8);
+  min-width: 0;
+  padding: var(--s-8);
+  border: 1px solid var(--strip-edge);
+  border-radius: var(--r-small);
+  background: var(--surface);
+}
+.diff-tree.long {
+  position: static;
+}
+.diff-tree > input {
+  width: 100%;
+  height: 32px;
+  border-radius: var(--r-small);
+  box-shadow: none;
+  font-size: 13px;
+}
+.diff-tree-toggle {
+  display: none;
+  justify-self: start;
+}
+.diff-tree-fold {
+  justify-self: start;
+  font: var(--type-label);
+}
+.diff-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.diff-folder {
+  display: block;
+  margin-top: var(--s-8);
+  padding-inline: var(--s-8);
+  font: var(--type-label);
+  font-family: var(--mono);
+  color: var(--ink-3);
+}
+.diff-tree li > button {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  width: 100%;
+  padding: var(--s-4) var(--s-8);
+  border: 0;
+  border-radius: calc(var(--r-small) - var(--s-4));
+  background: none;
+  text-align: left;
+}
+.diff-tree li > button:hover {
+  background: var(--row);
+}
+.diff-tree li > button[aria-current="true"] {
+  background: var(--row-solid);
+  font-weight: 700;
+}
+.diff-tree li > button > code {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Файл — рамка с шапкой на --panel. */
+.diff-file {
+  scroll-margin-top: var(--diff-top);
+  border: 1px solid var(--strip-edge);
+  border-radius: var(--r-small);
+  background: var(--surface);
+  overflow: hidden;
+}
+.diff-file + .diff-file,
+.diff-files > .notice + .diff-file {
+  margin-top: var(--s-16);
+}
+.diff-file-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-12);
+  padding: var(--s-8) var(--s-12);
+  border-bottom: 1px solid var(--strip-edge);
+  background: var(--panel);
+}
+.diff-file-head > h3 {
+  flex: 1 1 12em;
+  min-width: 0;
+  font: 600 var(--code-size) / 20px var(--mono);
+}
+.diff-fact {
+  padding: var(--s-8) var(--s-12);
+  color: var(--ink-2);
+}
+.diff-file > .notice {
+  margin: var(--s-8) var(--s-12);
+}
+
+/* Строки: одна сетка на файл, строка занимает её целиком — подложка ровная
+   и при выключенном переносе. */
+.diff-lines {
+  display: grid;
+  grid-template-columns: max-content 20px minmax(0, 1fr);
+  overflow-x: auto;
+  font: var(--code-size) / 20px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  tab-size: 4;
+}
+.diff.nowrap .diff-lines {
+  grid-template-columns: max-content 20px auto;
+}
+.diff-hunk,
+.diff-line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.diff-gap {
+  grid-column: 1 / -1;
+  padding: 2px var(--s-12);
+  background: var(--panel);
+  font: var(--type-label);
+  color: var(--ink-3);
+}
+.diff-line.add {
+  background: var(--good-soft);
+}
+.diff-line.remove {
+  background: var(--bad-soft);
+}
+/* Скрытый символ важнее знака строки: подложка предупреждения. */
+.diff-line.has-hidden {
+  background: var(--warn-soft);
+}
+.diff-line.context > .diff-nums {
+  background: var(--row);
+}
+.diff-nums {
+  display: grid;
+  grid-template-columns: 5ch 5ch;
+  gap: var(--s-8);
+  align-content: start;
+  padding: 0 var(--s-8);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-3);
+  text-align: right;
+  user-select: none;
+}
+button.diff-nums:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+/* Кольцо фокуса — внутрь: снаружи его срезал бы край файла. */
+button.diff-nums:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.diff-sign {
+  font-weight: 700;
+  text-align: center;
+  user-select: none;
+}
+.diff-text {
+  min-width: 0;
+  padding-right: var(--s-12);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.diff.nowrap .diff-text {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+/* Подсветка (highlight.tsx): только цвет текста — подложка строки та же. */
+.tok-kw {
+  color: var(--code-keyword);
+}
+.tok-str {
+  color: var(--code-string);
+}
+.tok-num {
+  color: var(--code-number);
+}
+.tok-com {
+  color: var(--code-comment);
+  font-style: italic;
+}
+.diff-note {
+  display: block;
+  font: var(--type-label);
+  color: var(--ink-2);
+  white-space: normal;
+  user-select: none;
+}
+/* Строка, на которую привёл флаг: её номера на подложке выбранного. */
+.diff-line.at > .diff-nums {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+/* Выбранные строки в diff: лазурная рамка вокруг диапазона. */
+.diff-line.sel {
+  --edge: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent);
+  box-shadow: var(--edge);
+}
+.diff-line.sel.from {
+  box-shadow:
+    var(--edge),
+    inset 0 2px 0 var(--accent);
+}
+.diff-line.sel.to {
+  box-shadow:
+    var(--edge),
+    inset 0 -2px 0 var(--accent);
+}
+.diff-line.sel.from.to {
+  box-shadow:
+    var(--edge),
+    inset 0 2px 0 var(--accent),
+    inset 0 -2px 0 var(--accent);
+}
+
+/* Узкая страница: дерево уходит над diff раскрывающейся полосой; фильтр
+   остаётся на виду. */
+@container page (max-width: 900px) {
+  .diff {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-16);
+  }
+  .diff-tree {
+    position: static;
+  }
+  .diff-tree-toggle {
+    display: inline-flex;
+  }
+  .diff-tree:not(.open) > ul {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .diff-line.sel {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* Шапка файла, как «Files changed» на GitHub: стрелка сворачивания, путь,
+   вид изменения меткой, ⚑, +N −M с полоской из пяти клеток, «перенос»
+   (обычная .secondary-button.small). Свёрнутый файл (.shut) — одна шапка. */
+.diff-fold {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--r-small) - var(--s-4));
+  background: none;
+  color: var(--ink-2);
+}
+.diff-fold:hover {
+  background: var(--row-solid);
+}
+.diff-fold > svg {
+  transform: rotate(90deg);
+  transition: transform var(--fast) var(--ease);
+}
+.diff-file.shut .diff-fold > svg {
+  transform: none;
+}
+.diff-file.shut > .diff-file-head {
+  border-bottom: 0;
+}
+/* Метка вида изменения — сплошная сдержанная подложка без обводки. */
+.diff-file-head > .diff-change {
+  padding: 1px var(--s-8);
+  border-radius: var(--r-pill);
+  background: var(--row);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.diff-file-head > .diff-change.added {
+  background: var(--good-soft);
+}
+.diff-file-head > .diff-change.removed {
+  background: var(--bad-soft);
+}
+.diff-flag {
+  color: var(--warn);
+}
+.diff-file-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.diff-bar {
+  display: inline-flex;
+  gap: 2px;
+}
+.diff-bar > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.diff-bar > .add {
+  background: var(--green-lo);
+}
+.diff-bar > .del {
+  background: var(--bad);
+}
+@media (prefers-reduced-motion: reduce) {
+  .diff-fold > svg {
+    transition: none;
+  }
+}

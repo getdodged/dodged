@@ -1,0 +1,198 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Refusals and returns (§3.5): every message that left the family in the run, in order. amount: the fixed share, or \"rest\" (everything left, depends on gas); value: what arrived under the sandbox config. Payments are Access of a 10 GRAM license with 11 GRAM attached unless named. The Treasury is outside the family; a purchase sends it nothing.",
+  "scenarios": [
+    {
+      "name": "Purchase check refused (409): the whole value bounces to the payer",
+      "refused": "Purchase",
+      "deliveries": [
+        {
+          "to": "buyer",
+          "op": "bounced",
+          "role": null,
+          "amount": "rest",
+          "value": "10999632999"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "Receipt already paid: Refund of all that came from the Receipt",
+      "refused": "Grant",
+      "deliveries": [
+        {
+          "to": "buyer",
+          "op": "Refund",
+          "role": null,
+          "amount": "rest",
+          "value": "10998374263"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "Grant bounced (frozen receipt): Refund from the GameSale; the curators and the seeders get nothing",
+      "refused": "Grant",
+      "deliveries": [
+        {
+          "to": "buyer",
+          "op": "Refund",
+          "role": null,
+          "amount": "rest",
+          "value": "10997933796"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "Grant with N = 0: no share but S, the change to the payer",
+      "refused": null,
+      "deliveries": [
+        {
+          "to": "seller",
+          "op": "Share",
+          "role": 0,
+          "amount": "4",
+          "value": "4"
+        },
+        {
+          "to": "buyer",
+          "op": "Excess",
+          "role": null,
+          "amount": "rest",
+          "value": "6064070"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "The curators and the seeders are paid on their wallets, non-bounceable: no profile of theirs is needed, frozen wallets take it; the change to the buyer",
+      "refused": null,
+      "deliveries": [
+        {
+          "to": "seller",
+          "op": "Share",
+          "role": 0,
+          "amount": "8500000000",
+          "value": "8500000000"
+        },
+        {
+          "to": "ref1",
+          "op": "Share",
+          "role": 4,
+          "amount": "375000000",
+          "value": "375000000"
+        },
+        {
+          "to": "ref2",
+          "op": "Share",
+          "role": 4,
+          "amount": "375000000",
+          "value": "375000000"
+        },
+        {
+          "to": "seed1",
+          "op": "Share",
+          "role": 1,
+          "amount": "750000000",
+          "value": "750000000"
+        },
+        {
+          "to": "buyer",
+          "op": "Excess",
+          "role": null,
+          "amount": "rest",
+          "value": "996705392"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "Rate bounced (the account of the record frozen for rent debt): the license may vote again, the value returns to its owner",
+      "refused": "Rate",
+      "deliveries": [
+        {
+          "to": "buyer",
+          "op": "Excess",
+          "role": null,
+          "amount": "rest",
+          "value": "2071068"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "ConfigureGame bounced (frozen record address): Refund to the registrant; the number stays empty",
+      "refused": "ConfigureGame",
+      "deliveries": [
+        {
+          "to": "dev",
+          "op": "Refund",
+          "role": null,
+          "amount": "rest",
+          "value": "2996418396"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "Payouts are non-bounceable: they land on a frozen seller payout address",
+      "refused": null,
+      "deliveries": [
+        {
+          "to": "seller",
+          "op": "Share",
+          "role": 0,
+          "amount": "8500000000",
+          "value": "8500000000"
+        },
+        {
+          "to": "seller",
+          "op": "Share",
+          "role": 2,
+          "amount": "1500000000",
+          "value": "1500000000"
+        },
+        {
+          "to": "buyer",
+          "op": "Excess",
+          "role": null,
+          "amount": "rest",
+          "value": "997702528"
+        }
+      ],
+      "keptInFamily": "0"
+    },
+    {
+      "name": "A frozen Treasury does not stop a purchase: nothing is sent to it",
+      "refused": null,
+      "deliveries": [
+        {
+          "to": "seller",
+          "op": "Share",
+          "role": 0,
+          "amount": "8500000000",
+          "value": "8500000000"
+        },
+        {
+          "to": "seed1",
+          "op": "Share",
+          "role": 1,
+          "amount": "1500000000",
+          "value": "1500000000"
+        },
+        {
+          "to": "buyer",
+          "op": "Excess",
+          "role": null,
+          "amount": "rest",
+          "value": "997435262"
+        }
+      ],
+      "keptInFamily": "0"
+    }
+  ]
+}

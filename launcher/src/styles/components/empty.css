@@ -1,0 +1,44 @@
+/*
+ * Пустое состояние — один вид (docs/design-system.md, §8): сфера 64
+ * (<Orb /> из src/decor) или значок, фраза 16 / 700 «что здесь будет», одна
+ * строка 14 --ink-2, одна кнопка. Своего материала нет: стоит на фоне или
+ * внутри карточки — там воздух уже даёт карточка.
+ */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-8);
+  padding: var(--s-48) var(--s-24);
+  color: var(--ink-2);
+  text-align: center;
+}
+.detail-card > .empty-state {
+  padding-block: var(--s-24);
+}
+.empty-state > svg {
+  margin-bottom: var(--s-8);
+  color: var(--ink-3);
+}
+/* Размер сферы — здесь, для всех пустых состояний: разметка может
+   передать свой размер, но вид один. */
+.empty-state > .decor-orb {
+  --orb: 64px !important;
+  margin: 0 0 var(--s-8);
+}
+.empty-state > :is(h2, h3) {
+  margin: 0;
+  font: var(--type-text);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.empty-state > p {
+  max-width: 56ch;
+  font: var(--type-text);
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.empty-state > button {
+  margin-top: var(--s-8);
+}

@@ -1,0 +1,83 @@
+/*
+ * Диалог — один вид (docs/design-system.md, §8): стеклянная плита над
+ * пеленой, ширина до 520, отступ 32 (в окне уже 480 — 24), заголовок
+ * --type-card, без надстрочной метки и декора. Тело прокручивается, ряд
+ * кнопок прилипает снизу и виден всегда.
+ *   .dialog           тело на нативном <dialog>
+ *   .actions          ряд кнопок (button.css): прижат вправо, главное —
+ *                     правее всех, отмена — левее
+ *   .dialog-close     круглая кнопка закрытия (round-button.small) в правом
+ *                     верхнем углу
+ * Значок — в строке с заголовком или его нет.
+ */
+.dialog::backdrop {
+  background: var(--veil);
+}
+.dialog {
+  --dialog-pad: var(--s-32);
+  width: min(520px, 100%);
+  max-height: calc(100dvh - var(--titlebar-h) - 2 * var(--s-24));
+  padding: var(--dialog-pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-panel);
+  background: var(--dialog);
+  box-shadow: var(--lift-1);
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  .dialog {
+    --dialog-pad: var(--s-24);
+  }
+}
+.dialog > * + * {
+  margin-top: var(--s-12);
+}
+.dialog h2 {
+  margin: 0;
+  font: var(--type-card);
+  letter-spacing: -0.02em;
+  color: var(--ink-deep);
+}
+.dialog > * + h2 {
+  margin-top: var(--s-16);
+}
+/* Заголовок не заходит под крестик. */
+.dialog:has(> .dialog-close) > h2 {
+  padding-right: var(--s-32);
+}
+.dialog p,
+.dialog li {
+  color: var(--ink-2);
+}
+.dialog p + p {
+  margin-top: var(--s-8);
+}
+.dialog dl.rows > .row {
+  grid-template-columns: minmax(100px, 148px) minmax(0, 1fr);
+}
+.dialog > .field-row {
+  align-items: center;
+}
+/* Ряд кнопок прилипает к низу прокрутки: подложка меню и линия сверху
+   отделяют его от уходящего под него текста. */
+.dialog > .actions {
+  position: sticky;
+  bottom: calc(-1 * var(--dialog-pad));
+  z-index: 1;
+  justify-content: flex-end;
+  margin: var(--s-24) calc(-1 * var(--dialog-pad)) calc(-1 * var(--dialog-pad));
+  padding: var(--s-16) var(--dialog-pad) var(--dialog-pad);
+  border-top: 1px solid var(--strip-edge);
+  border-radius: 0 0 var(--r-panel) var(--r-panel);
+  background: var(--menu);
+}
+.dialog .dialog-close {
+  position: absolute;
+  top: var(--s-16);
+  right: var(--s-16);
+  width: 32px;
+  min-height: 32px;
+  margin: 0;
+}

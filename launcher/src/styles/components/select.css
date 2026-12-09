@@ -1,0 +1,81 @@
+/*
+ * Выпадающий список (Select.tsx, docs/design-system.md §4): закрытый — тот
+ * же пластик, высота и радиус, что у поля, текст 14 / 600, своя стрелка;
+ * меню — плитка --menu с тенью, пункт 40, выбранный — на подложке
+ * --accent-soft, ширина не уже кнопки.
+ */
+.select {
+  position: relative;
+  min-width: 200px;
+}
+.select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--s-12);
+  border: 1px solid var(--plastic-edge);
+  border-radius: var(--r-small);
+  background: var(--plastic);
+  color: var(--ink);
+  font: var(--type-text);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.select-button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.select-button > svg {
+  color: var(--ink-3);
+}
+.select-button[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+.select-list {
+  position: absolute;
+  top: calc(100% + var(--s-4));
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  min-width: 100%;
+  max-width: min(360px, 90vw);
+  max-height: 320px;
+  margin: 0;
+  padding: var(--s-4);
+  overflow-y: auto;
+  border: 1px solid var(--plastic-edge);
+  border-radius: var(--r-small);
+  background: var(--menu);
+  box-shadow: 0 16px 36px var(--select-shadow);
+  list-style: none;
+}
+.select-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+  min-height: var(--control-h);
+  padding: 0 var(--s-12);
+  border-radius: calc(var(--r-small) - var(--s-4));
+  color: var(--ink);
+  font: var(--type-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.select-list > li.active {
+  background: var(--row);
+}
+.select-list > li.chosen {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.select-list > li > small {
+  font: var(--type-label);
+  color: var(--ink-3);
+}

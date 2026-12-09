@@ -1,0 +1,61 @@
+{
+  "case": "пустые файлы, в том числе внутри пака",
+  "verdict": "ok",
+  "reason": "пустой файл — хеш пустого содержимого; в паке он не занимает байт",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "empty1.txt",
+        "size": 0,
+        "blake3": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+      },
+      {
+        "path": "a.bin",
+        "size": 10,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202",
+        "pack": 0
+      },
+      {
+        "path": "empty2.txt",
+        "size": 0,
+        "blake3": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262",
+        "pack": 0
+      }
+    ],
+    "packs": [
+      {
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+        "size": 10
+      }
+    ]
+  },
+  "expect": {
+    "objects": 3
+  }
+}

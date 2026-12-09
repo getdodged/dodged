@@ -1,0 +1,52 @@
+{
+  "case": "\u0131 и I — разные пути (по §4)",
+  "verdict": "ok",
+  "reason": "U+0131 не свёртывается в простом свёртывании; NTFS в Windows 11 тоже держит ı и I двумя именами (проверено 10.11)",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "\u0131.txt",
+        "size": 10,
+        "blake3": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      {
+        "path": "I.txt",
+        "size": 10,
+        "blake3": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    ],
+    "packs": []
+  },
+  "expect": {
+    "pathKeys": {
+      "\u0131": "\u0131",
+      "I": "i"
+    }
+  }
+}

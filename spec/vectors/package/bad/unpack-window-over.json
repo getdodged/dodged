@@ -1,0 +1,55 @@
+{
+  "case": "окно кадра больше 16 MiB (18 MiB)",
+  "verdict": "bad",
+  "reason": "окно ограничивает память распаковки",
+  "error": "zstd window is bigger than 16777216 bytes",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 16,
+        "blake3": "4322190ad2e7e126bb04a087305b94af22db23c476613b6a778df0e38efa1d12"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 16,
+        "blake3": "4322190ad2e7e126bb04a087305b94af22db23c476613b6a778df0e38efa1d12",
+        "pack": 0,
+        "codec": "zstd",
+        "stored": 10
+      }
+    ],
+    "packs": [
+      {
+        "size": 10,
+        "blake3": "274bf4ae802725efe5480eb8b45b1df7a7b26ba1b4d180e06fc297017d5ab4e3"
+      }
+    ]
+  },
+  "packBytes": [
+    "28b52ffd007183000078"
+  ]
+}

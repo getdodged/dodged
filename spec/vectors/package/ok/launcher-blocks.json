@@ -1,0 +1,73 @@
+{
+  "case": "лаунчер с blocks/1",
+  "verdict": "ok",
+  "reason": "§4: blocks/1 режет на блоки только content.json; исходники (payload.source) — всегда целые файлы",
+  "manifest": {
+    "format": 3,
+    "kind": "launcher",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "source": "$source"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "pack": 0,
+        "codec": "zstd",
+        "stored": 400
+      }
+    ],
+    "packs": [
+      {
+        "size": 400,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+      }
+    ]
+  },
+  "source": {
+    "files": [
+      {
+        "path": "Cargo.toml",
+        "size": 120,
+        "blake3": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+      },
+      {
+        "path": "src/main.rs",
+        "size": 3000,
+        "blake3": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+      }
+    ],
+    "packs": []
+  },
+  "expect": {
+    "kind": "launcher",
+    "files": 1,
+    "objects": 2,
+    "sourceFiles": 2
+  }
+}

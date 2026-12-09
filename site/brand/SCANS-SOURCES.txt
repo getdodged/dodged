@@ -1,0 +1,9 @@
+Логотипы сервисов проверки файла (блок «Скачать», строка SCANNED BY). Показаны в описательных целях — как ссылки
+на отчёты этих сервисов о файле dodged.exe; проект с ними не аффилирован (подвал сайта, legal.4). Цвета и формы не менялись,
+из файлов убраны только комментарии редактора, <title> и <desc>.
+
+virustotal.svg       https://commons.wikimedia.org/wiki/File:VirusTotal_Logo.svg
+kaspersky.svg        https://commons.wikimedia.org/wiki/File:Kaspersky_logo.svg
+opswat.svg           https://static.opswat.com/assets/images/logo-white-opswat.svg (MetaDefender — сервис OPSWAT)
+hybrid-analysis.svg  знак — https://hybrid-analysis.com/favicon.svg; надпись HYBRID ANALYSIS в одну строку по образцу
+                     логотипа на hybrid-analysis.com (Arial Bold, цвета #00b0d7 / #e63946)

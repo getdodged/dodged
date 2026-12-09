@@ -1,0 +1,55 @@
+/*
+ * Выключатель «вкл / выкл»: дорожка — тот же вдавленный жёлоб, что у
+ * вкладок, ползунок — жемчуг (materials.css); включено — жёлоб цвета действия.
+ * Дорожка — пустой элемент .switch-track внутри кнопки role="switch";
+ * включённое состояние берётся из её aria-checked.
+ */
+/* Выключатель в строке настроек: кнопка без собственного вида. */
+.switch-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.switch-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* Дорожка — пустой <i>: строчный элемент размеров не берёт, поэтому блок. */
+.switch-track {
+  display: block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border-radius: var(--r-pill);
+  transition: background-color var(--fast) var(--ease);
+}
+.switch-track::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: var(--lift-calm);
+  transition: transform var(--fast) var(--ease);
+}
+[aria-checked="true"] > .switch-track {
+  border-color: var(--accent-deep);
+  background: linear-gradient(180deg, var(--accent-deep), var(--accent));
+}
+[aria-checked="true"] > .switch-track::before {
+  transform: translateX(16px);
+}
+@media (forced-colors: active) {
+  .switch-track {
+    border-color: ButtonText;
+  }
+  .switch-track::before {
+    background-color: ButtonText;
+  }
+  [aria-checked="true"] > .switch-track {
+    background-color: Highlight;
+  }
+}

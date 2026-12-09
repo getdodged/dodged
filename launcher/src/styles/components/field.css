@@ -1,0 +1,77 @@
+/*
+ * Поле ввода (docs/design-system.md, §4) — пластик (materials.css). Любой
+ * текстовый input, select и textarea — поле без дополнительного класса.
+ *   .mono         введённый адрес, сумма или хеш: моноширинное только
+ *                 значение, заполнитель — основным шрифтом
+ *   .field        подпись над полем: <label class="field">Имя <input /></label>
+ *                 Поле занимает всю ширину подписи.
+ *   .field-note   подсказка под полем, 13 / 400 (.field-hint — то же)
+ *   [aria-invalid="true"]  ошибка поля: рамка --bad; текст ошибки —
+ *                 <p class="field-note bad"> под полем, введённое не стирается
+ *   .field-row    поле и кнопка, которая его отправляет, в одной строке
+ *   .check        флажок с подписью: <label class="check"><input type="checkbox" /> Текст</label>
+ */
+input:not([type="checkbox"], [type="radio"], [type="file"]),
+select,
+textarea {
+  max-width: 100%;
+  min-height: var(--control-h);
+  padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-small);
+  color: var(--ink);
+  font: var(--type-text);
+}
+textarea {
+  resize: vertical;
+}
+::placeholder {
+  color: var(--ink-3);
+  font-family: var(--font);
+  opacity: 1;
+}
+:is(input, textarea, select)[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--accent);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.field {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  font: var(--type-label);
+  color: var(--ink-2);
+}
+.field > :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+:is(input, textarea).mono {
+  font-family: var(--mono);
+  font-size: var(--code-size);
+}
+.field-note {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+.field-note.bad {
+  color: var(--bad-ink);
+}
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--s-8) var(--s-12);
+}
+.field-row > :is(input, .field, textarea) {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+.field-row > button {
+  flex: none;
+}

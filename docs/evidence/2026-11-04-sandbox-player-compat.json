@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-04T14:31:13+00:00",
+  "fixture": "player-compat",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 10156,
+    "sha256": "b1aab1edb497327dcc31b6bdec74af54793f4e35de31c25c1a5b46b574e0f0ed"
+  },
+  "probe": {
+    "file": "sandbox_probe.exe",
+    "sha256": "18cb7d514943b639d72c61ca54ede83a2bddb59af9ca3d07d89bd7801b763ed9"
+  },
+  "runs": {
+    "vulkan": {
+      "checks": {
+        "autoload": true,
+        "dynamic_scene": true,
+        "global_class": true,
+        "imported_audio": true,
+        "imported_texture": true,
+        "physics": true,
+        "raw_json": true,
+        "resource_saver": true,
+        "save_file": true,
+        "text_cyrillic": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-compat-20261104T143053354548Z/sandbox-vulkan/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382762588587768,
+        "elapsedMs": 4524,
+        "exitCode": 0,
+        "fixture": "player-compat",
+        "pid": 43268,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "vulkan",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-compat-20261104T143053354548Z\\sandbox-vulkan"
+    },
+    "d3d12": {
+      "checks": {
+        "autoload": true,
+        "dynamic_scene": true,
+        "global_class": true,
+        "imported_audio": true,
+        "imported_texture": true,
+        "physics": true,
+        "raw_json": true,
+        "resource_saver": true,
+        "save_file": true,
+        "text_cyrillic": true
+      },
+      "all_checks_passed": true,
+      "renderer": "d3d12/forward_plus",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-compat-20261104T143053354548Z/sandbox-d3d12/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382762645496665,
+        "elapsedMs": 4525,
+        "exitCode": 0,
+        "fixture": "player-compat",
+        "pid": 35408,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "d3d12",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-compat-20261104T143053354548Z\\sandbox-d3d12"
+    },
+    "opengl3": {
+      "checks": {
+        "autoload": true,
+        "dynamic_scene": true,
+        "global_class": true,
+        "imported_audio": true,
+        "imported_texture": true,
+        "physics": true,
+        "raw_json": true,
+        "resource_saver": true,
+        "save_file": true,
+        "text_cyrillic": true
+      },
+      "all_checks_passed": true,
+      "renderer": "opengl3/gl_compatibility",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-compat-20261104T143053354548Z/sandbox-opengl3/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382762702487542,
+        "elapsedMs": 2863,
+        "exitCode": 0,
+        "fixture": "player-compat",
+        "pid": 35480,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "opengl3",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-compat-20261104T143053354548Z\\sandbox-opengl3"
+    }
+  },
+  "passed": true
+}

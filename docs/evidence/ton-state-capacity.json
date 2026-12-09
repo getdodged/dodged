@@ -1,0 +1,252 @@
+{
+  "experiment": "dodged-ton-state-capacity-v1",
+  "status": "PROTOTYPE_NOT_ABI_NOT_A_GAS_BENCHMARK",
+  "source": "tools/contracts/measure-state.cjs",
+  "serializer": {
+    "package": "@ton/core",
+    "version": "0.63.1",
+    "lockfile": "launcher/crates/dodged-wallet/tools/compat/package-lock.json"
+  },
+  "fixtures": "Deterministic public SHA-256 address bit patterns and distinct integer values; no keys, wallets, RPC, chain calls or funds.",
+  "limits": {
+    "illustrativeAccountStateCells": 65536,
+    "source": "https://docs.ton.org/foundations/limits",
+    "note": "Documented illustrative value only. Actual config 43 and total compiled account state must be checked before production."
+  },
+  "encoding": {
+    "ownerKey": "MsgAddressInt 267 bits, workchain 0",
+    "licenceValueInline": "paid:1 + lastOperationId:64 + acquiredAt:32 + vote:signed2 = 99 bits",
+    "referralCredits": "Separate HashmapE keyed by recipient address; inline Coins (VarUInteger 16); 0/1/2/3 distinct retained recipients per buyer",
+    "fixedCredits": "Two Coins fields for seller and protocol in SaleShard root; illustrative amounts only, not a balanced financial ledger",
+    "shardRoot": "magic32/schema16/shardIndex12/routingBits8/revision64/sales64/likes64/dislikes64/fixedCredits + config ref + licences HashmapE + credits HashmapE",
+    "configReference": "Three standard addresses: game/seller/protocol = 801 bits",
+    "gameSnapshot": "HashmapE key uint(k), inline revision64/sales64/likes64/dislikes64 = 256 bits; all 2^k positions populated",
+    "boc": "Single root, idx=false, crc32=true; BoC byte length is transport serialization, not charged persistent bytes",
+    "counting": "Cells deduplicated by representation hash; sum bits and outgoing refs once per unique cell"
+  },
+  "excluded": [
+    "Compiled contract code and the TON account envelope/balance/storage statistics",
+    "Game pending queues, owner indexes, refunds, withdrawal-in-flight tracking, tombstones and extra recovery fields",
+    "Price/terms snapshots, fee addresses beyond the fixed fixture, referral ancestry profiles and their messages",
+    "Game release/version history, registry state, quote policies and production routing validation",
+    "Code execution, gas, forwarding fees, storage-rent forecast, load/skew tests and target-chain config query"
+  ],
+  "saleShard": [
+    {
+      "owners": 128,
+      "uniqueRetainedReferralRecipientsPerBuyer": 0,
+      "retainedReferralCreditEntries": 0,
+      "uniqueCells": 257,
+      "uniqueBits": 47269,
+      "referenceEdges": 256,
+      "maxCellBits": 801,
+      "bocBytes": 7085,
+      "headroomToIllustrativeCellLimit": 65279,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 128,
+      "uniqueRetainedReferralRecipientsPerBuyer": 1,
+      "retainedReferralCreditEntries": 128,
+      "uniqueCells": 512,
+      "uniqueBits": 85236,
+      "referenceEdges": 511,
+      "maxCellBits": 801,
+      "bocBytes": 12973,
+      "headroomToIllustrativeCellLimit": 65024,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 128,
+      "uniqueRetainedReferralRecipientsPerBuyer": 2,
+      "retainedReferralCreditEntries": 256,
+      "uniqueCells": 768,
+      "uniqueBits": 122960,
+      "referenceEdges": 767,
+      "maxCellBits": 801,
+      "bocBytes": 18853,
+      "headroomToIllustrativeCellLimit": 64768,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 128,
+      "uniqueRetainedReferralRecipientsPerBuyer": 3,
+      "retainedReferralCreditEntries": 384,
+      "uniqueCells": 1024,
+      "uniqueBits": 160577,
+      "referenceEdges": 1023,
+      "maxCellBits": 801,
+      "bocBytes": 24740,
+      "headroomToIllustrativeCellLimit": 64512,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 1024,
+      "uniqueRetainedReferralRecipientsPerBuyer": 0,
+      "retainedReferralCreditEntries": 0,
+      "uniqueCells": 2049,
+      "uniqueBits": 366347,
+      "referenceEdges": 2048,
+      "maxCellBits": 801,
+      "bocBytes": 55256,
+      "headroomToIllustrativeCellLimit": 63487,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 1024,
+      "uniqueRetainedReferralRecipientsPerBuyer": 1,
+      "retainedReferralCreditEntries": 1024,
+      "uniqueCells": 4096,
+      "uniqueBits": 666983,
+      "referenceEdges": 4095,
+      "maxCellBits": 801,
+      "bocBytes": 102275,
+      "headroomToIllustrativeCellLimit": 61440,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 1024,
+      "uniqueRetainedReferralRecipientsPerBuyer": 2,
+      "retainedReferralCreditEntries": 2048,
+      "uniqueCells": 6144,
+      "uniqueBits": 965535,
+      "referenceEdges": 6143,
+      "maxCellBits": 801,
+      "bocBytes": 149031,
+      "headroomToIllustrativeCellLimit": 59392,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 1024,
+      "uniqueRetainedReferralRecipientsPerBuyer": 3,
+      "retainedReferralCreditEntries": 3072,
+      "uniqueCells": 8192,
+      "uniqueBits": 1263286,
+      "referenceEdges": 8191,
+      "maxCellBits": 801,
+      "bocBytes": 195631,
+      "headroomToIllustrativeCellLimit": 57344,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 4096,
+      "uniqueRetainedReferralRecipientsPerBuyer": 0,
+      "retainedReferralCreditEntries": 0,
+      "uniqueCells": 8193,
+      "uniqueBits": 1453442,
+      "referenceEdges": 8192,
+      "maxCellBits": 801,
+      "bocBytes": 218859,
+      "headroomToIllustrativeCellLimit": 57343,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 4096,
+      "uniqueRetainedReferralRecipientsPerBuyer": 1,
+      "retainedReferralCreditEntries": 4096,
+      "uniqueCells": 16384,
+      "uniqueBits": 2647662,
+      "referenceEdges": 16383,
+      "maxCellBits": 801,
+      "bocBytes": 405765,
+      "headroomToIllustrativeCellLimit": 49152,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 4096,
+      "uniqueRetainedReferralRecipientsPerBuyer": 2,
+      "retainedReferralCreditEntries": 8192,
+      "uniqueCells": 24576,
+      "uniqueBits": 3833669,
+      "referenceEdges": 24575,
+      "maxCellBits": 801,
+      "bocBytes": 590663,
+      "headroomToIllustrativeCellLimit": 40960,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 4096,
+      "uniqueRetainedReferralRecipientsPerBuyer": 3,
+      "retainedReferralCreditEntries": 12288,
+      "uniqueCells": 32768,
+      "uniqueBits": 5016475,
+      "referenceEdges": 32767,
+      "maxCellBits": 801,
+      "bocBytes": 774765,
+      "headroomToIllustrativeCellLimit": 32768,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 8192,
+      "uniqueRetainedReferralRecipientsPerBuyer": 0,
+      "retainedReferralCreditEntries": 0,
+      "uniqueCells": 16385,
+      "uniqueBits": 2897402,
+      "referenceEdges": 16384,
+      "maxCellBits": 801,
+      "bocBytes": 435603,
+      "headroomToIllustrativeCellLimit": 49151,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 8192,
+      "uniqueRetainedReferralRecipientsPerBuyer": 1,
+      "retainedReferralCreditEntries": 8192,
+      "uniqueCells": 32768,
+      "uniqueBits": 5277564,
+      "referenceEdges": 32767,
+      "maxCellBits": 801,
+      "bocBytes": 807426,
+      "headroomToIllustrativeCellLimit": 32768,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 8192,
+      "uniqueRetainedReferralRecipientsPerBuyer": 2,
+      "retainedReferralCreditEntries": 16384,
+      "uniqueCells": 49152,
+      "uniqueBits": 7641257,
+      "referenceEdges": 49151,
+      "maxCellBits": 801,
+      "bocBytes": 1175377,
+      "headroomToIllustrativeCellLimit": 16384,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "owners": 8192,
+      "uniqueRetainedReferralRecipientsPerBuyer": 3,
+      "retainedReferralCreditEntries": 24576,
+      "uniqueCells": 65536,
+      "uniqueBits": 9998992,
+      "referenceEdges": 65535,
+      "maxCellBits": 801,
+      "bocBytes": 1608652,
+      "headroomToIllustrativeCellLimit": 0,
+      "belowIllustrativeCellLimit": false
+    }
+  ],
+  "gameSnapshots": [
+    {
+      "shardBits": 8,
+      "populatedSnapshots": 256,
+      "uniqueCells": 513,
+      "uniqueBits": 67928,
+      "referenceEdges": 512,
+      "maxCellBits": 801,
+      "bocBytes": 10946,
+      "headroomToIllustrativeCellLimit": 65023,
+      "belowIllustrativeCellLimit": true
+    },
+    {
+      "shardBits": 12,
+      "populatedSnapshots": 4096,
+      "uniqueCells": 8193,
+      "uniqueBits": 1066328,
+      "referenceEdges": 8192,
+      "maxCellBits": 801,
+      "bocBytes": 172227,
+      "headroomToIllustrativeCellLimit": 57343,
+      "belowIllustrativeCellLimit": true
+    }
+  ]
+}

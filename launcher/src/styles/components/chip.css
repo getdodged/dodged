@@ -1,0 +1,56 @@
+/*
+ * Метки — два предмета (docs/design-system.md, §7). Материал — подложка
+ * (materials.css): сплошная сдержанная заливка без контура, тени и блеска.
+ * Метка не нажимается; нажимаемое («VIP до 18.05») — кнопка.
+ *   .tag                  тихая метка: жанр, «Open source», «Wallet V5R1»
+ *   .chip                 то же тело
+ *   .chip.good|warn|bad   состояние: точка 6px цвета состояния перед текстом
+ * Длинная метка обрезается многоточием; целая — в подсказке (title).
+ */
+.tag,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0 var(--s-8);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--row);
+  box-shadow: none;
+  color: var(--ink-2);
+  font: var(--type-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.chip:is(.good, .warn, .bad)::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--chip-dot);
+}
+.chip.good {
+  --chip-dot: var(--good);
+}
+.chip.warn {
+  --chip-dot: var(--warn);
+}
+.chip.bad {
+  --chip-dot: var(--bad);
+}
+/* Высокая контрастность: подложка отключена (base.css), и метка осталась
+   бы без тела — на обложке её текст терялся. Тело берёт системный цвет. */
+@media (forced-colors: active) {
+  :is(.tag, .chip) {
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+  }
+  .chip::before {
+    background: CanvasText;
+  }
+}

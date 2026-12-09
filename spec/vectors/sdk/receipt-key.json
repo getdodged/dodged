@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "item": "0000000000000000000000000000000000000000000000000000000000000000",
+      "nonce": "0",
+      "receiptKey": "00acc95462f758d9a3db5172c15a17b2c70ce4d19219570517c835e1ad59107e"
+    },
+    {
+      "item": "1111111111111111111111111111111111111111111111111111111111111111",
+      "nonce": "1",
+      "receiptKey": "6010bba3f95e46c0445607110ba5de31c2627fa613761b37be1bf07f93bc9d30"
+    },
+    {
+      "item": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "nonce": "18446744073709551615",
+      "receiptKey": "585581afadd724fd931a6d66ba9832cd1ca91506ea6fa9bf39830560181ff185"
+    },
+    {
+      "item": "5050505050505050505050505050505050505050505050505050505050505050",
+      "nonce": "72623859790382856",
+      "receiptKey": "c2b4efd767bb29bcb7f40e6178303b8c94084f17f1c828cff1eb40184186335d"
+    }
+  ],
+  "spec": "docs/open-protocol-v1.md §7.3: receiptKey of a repeatable invoice = SHA-256(0x00 ‖ 0x50 ‖ item: 32 bytes BE ‖ nonce: u64 BE), the hash of the TON cell {item: uint256, queryId: uint64}; of a one-time invoice — item. nonce is decimal text here"
+}

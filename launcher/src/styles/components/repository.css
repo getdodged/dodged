@@ -1,0 +1,1162 @@
+/*
+ * Обозреватель репозитория — один для «Исходников» игры (Sources.tsx,
+ * SourcesChanges.tsx) и страницы «Лаунчер» (LauncherHistory.tsx,
+ * LauncherStep.tsx): одни строки, вкладки, открытый коммит и diff
+ * (docs/design-system.md, §7 «Панель кода и diff»). Лаунчер добавляет своё
+ * в те же места (pages/launcher.css), а не рисует второй вид.
+ *   .repo-meta        строка фактов: №N · версия · хеш ⧉ · дата · файлы ·
+ *                     размер (разделитель «·» ставит CSS)
+ *   .repo-tabs        вкладки (.tabs) страницы и открытого коммита; на узком
+ *                     переносятся во второй ряд, а не обрезаются
+ *   .repo-code        дерево (.repo-tree) слева, файл (.repo-view) справа;
+ *                     в узкой карточке — друг под другом
+ *   .code-sheet       лист кода: непрозрачное дно --field, одна кромка,
+ *                     шапка с путём-крошками (.code-crumbs: «Код» и папки
+ *                     ведут в дерево) и «N строк · размер», строки — .diff-line
+ *                     с одним номером (.code-lines)
+ *   .repo-log         список коммитов на нити — «История» игры и лаунчера,
+ *                     полки предложений. Строка (.repo-commit), как у GitHub:
+ *                     знак состояния, заголовок с метками, справа +N −M и
+ *                     когда; под заголовком тихая строка фактов, хеш первым.
+ *                     Кнопок в строке нет: строка открывает коммит; под ней
+ *                     (.repo-commit-more) — только тревога и «Установить»
+ *   .repo-commit-view открытый коммит: «← История», заголовок «… против …»
+ *                     (с действиями справа — .repo-commit-head), факты,
+ *                     вкладки «Изменения | Что проверить» и действия в одну
+ *                     строку (.repo-change-bar), DiffView или флаги
+ * Строки разделяет волосяная линия, не плашки; одна граница на стык. Код —
+ * всегда --ink, без подсветки; цвет — только по смыслу.
+ */
+.repo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-12);
+}
+
+.repo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--s-4);
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.repo-meta > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+/* Разделитель стоит за фактом: перенесённая строка не начинается с «·». */
+.repo-meta > span:not(:last-child)::after {
+  content: "·";
+  margin: 0 var(--s-8);
+  color: var(--ink-3);
+}
+.repo-hash {
+  gap: var(--s-4);
+}
+.repo-hash > code {
+  font: var(--code-size) / 20px var(--mono);
+  color: var(--ink);
+}
+.repo-flags {
+  color: var(--warn);
+}
+/* Счётчик выбранной вкладки — цветом её текста: --ink-3 на серебре не
+   читается. */
+.repo-tabs > .current > span {
+  color: inherit;
+}
+/* Вкладкам тесно — они переносятся во второй ряд, а не обрезаются; тогда
+   дорожка во всю ширину и сегменты растягиваются на ширину ряда, без
+   пустого хвоста. В один ряд дорожка по содержимому — растягиваться некуда. */
+.repo-tabs {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.repo-tabs > button {
+  flex: 1 0 auto;
+}
+
+/* Одна строка состояния внутри места будущего блока. */
+.repo-line {
+  padding: var(--s-12) 0;
+  color: var(--ink-2);
+}
+
+/* «Код» */
+.repo-code {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-16);
+}
+/* В узком окне выбранный файл прокручивается к себе (Sources.tsx) и встаёт
+   под строкой окна и доком, как заголовок оглавления (contents.css). */
+.repo-view {
+  scroll-margin-top: calc(var(--dock-h) + var(--s-16));
+}
+.repo-tree,
+.code-sheet,
+.repo-log {
+  border: 1px solid var(--plastic-edge);
+  border-radius: var(--r-small);
+  background: var(--field);
+}
+.repo-tree {
+  padding: var(--s-4);
+}
+.repo-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repo-tree ul ul {
+  padding-left: var(--s-16);
+}
+.repo-tree button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--s-8);
+  border: 0;
+  border-radius: calc(var(--r-small) - var(--s-4));
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.repo-tree button:hover {
+  background: var(--row);
+}
+/* Открытый файл и папка, в которую привела крошка пути. */
+.repo-tree button:is([aria-current="true"], [aria-current="location"]) {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.repo-tree button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.repo-tree code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--code-size) / 20px var(--mono);
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.repo-caret {
+  flex: none;
+  width: 1ch;
+  color: var(--ink-3);
+}
+.repo-size {
+  flex: none;
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+/* Папка справа, как страница репозитория: имя · последнее изменение
+   (№N · когда; номер файла открывает релиз с фильтром) · размер; под ней
+   README папки. Строки — волосяная линия, без плашек. */
+.repo-folder-sheet + * {
+  margin-top: var(--s-16);
+}
+.repo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repo-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 10ch;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 36px;
+  padding: 0 var(--s-16);
+}
+.repo-list > li + li {
+  border-top: 1px solid var(--strip-edge);
+}
+.repo-list > li:hover {
+  background: var(--row);
+}
+.repo-list-name {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.repo-list-name code {
+  display: block;
+  overflow: hidden;
+  font: var(--code-size) / 20px var(--mono);
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.repo-list-name:hover code {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+.repo-list .repo-size {
+  text-align: right;
+}
+.repo-last {
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.repo-last .text-button {
+  min-height: 0;
+  padding: 0 2px;
+  font: inherit;
+}
+/* Узкое окно: колонка последнего изменения прячется. */
+@container card (max-width: 720px) {
+  .repo-list > li {
+    grid-template-columns: minmax(0, 1fr) 10ch;
+  }
+  .repo-list .repo-last {
+    display: none;
+  }
+}
+
+/* «Перейти к файлу…» над деревом; найденные пути — вместо дерева, совпавшая
+   часть отмечена. */
+.repo-goto {
+  width: 100%;
+  margin-bottom: var(--s-4);
+}
+.repo-found {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repo-found code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.repo-found mark {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.repo-found-none {
+  padding: var(--s-8) var(--s-12);
+}
+
+/* Доли языков в строке фактов: тонкая полоса и подпись; тесно — переносятся
+   строкой ниже. Ступени одного нейтрального тона, «прочее» — тише всех. */
+.repo-meta > .repo-langs {
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-8);
+  white-space: normal;
+}
+.repo-langs-bar {
+  display: flex;
+  width: 96px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  box-shadow: var(--groove);
+}
+.repo-langs-bar > span {
+  flex-basis: 0;
+  min-width: 2px;
+}
+.repo-langs-bar > span + span {
+  border-left: 1px solid var(--strip-edge);
+}
+.repo-lang {
+  white-space: nowrap;
+}
+.repo-lang:not(:last-child)::after {
+  content: "·";
+  margin-left: var(--s-8);
+  color: var(--ink-3);
+}
+.lang-1 {
+  background: var(--ink);
+}
+.lang-2 {
+  background: var(--ink-2);
+}
+.lang-3 {
+  background: var(--ink-3);
+}
+.lang-4 {
+  background: color-mix(in srgb, var(--ink-3) 55%, transparent);
+}
+.lang-other {
+  background: color-mix(in srgb, var(--ink-3) 25%, transparent);
+}
+
+.code-sheet {
+  overflow: hidden;
+}
+/* Действия файла — справа в шапке: «Копировать», «Копировать путь». */
+.code-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+}
+/* «N строк · размер» и действия — вправо, крошки — слева. */
+.code-sheet-head > span {
+  margin-left: auto;
+}
+/* Выбранные строки (щелчок или Shift-щелчок по номеру) — фоном выделения,
+   без рамки (рамка — у выделения строк в diff: .diff-line.sel). */
+.code-lines .diff-line.sel {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+.code-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-12);
+  padding: var(--s-12) var(--s-16);
+  border-bottom: 1px solid var(--strip-edge);
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+/* Путь над файлом — крошки: «Код» и папки ведут в дерево, файл — текстом. */
+.code-crumbs {
+  min-width: 0;
+}
+.code-crumbs > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.code-crumbs li + li::before {
+  content: "/";
+  padding: 0 var(--s-4);
+  color: var(--ink-3);
+}
+.code-crumbs .text-button {
+  min-height: 0;
+  padding: 0 2px;
+  font: var(--type-small);
+  font-weight: 600;
+}
+.code-crumbs code {
+  font: 600 var(--code-size) / 20px var(--mono);
+  overflow-wrap: anywhere;
+}
+.code-crumbs [aria-current="page"] {
+  min-width: 0;
+  color: var(--ink);
+}
+.code-sheet > .diff-fact {
+  padding: var(--s-12) var(--s-16);
+}
+/* Один номер в своей колонке за линией, знака нет: это файл, а не diff. */
+.code-lines {
+  grid-template-columns: max-content minmax(0, 1fr);
+  padding: var(--s-8) 0;
+}
+.code-lines .diff-sign,
+.code-lines .diff-nums > span:first-child {
+  display: none;
+}
+.code-lines .diff-line > .diff-nums {
+  grid-template-columns: 4ch;
+  padding: 0 var(--s-12);
+  border-right: 1px solid var(--strip-edge);
+  background: none;
+  color: var(--ink-3);
+}
+.code-lines .diff-text {
+  padding-left: var(--s-12);
+}
+/* Скрытый символ — полоса у края текста, а не заливка строки. */
+.code-lines .diff-line.has-hidden {
+  background: none;
+}
+.code-lines .diff-line.has-hidden > .diff-text {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+
+/* Список коммитов */
+.repo-log {
+  /* Точка — на высоте первой строки, а не середины: под строкой бывает
+     тревога. */
+  --dot-y: 21px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+.repo-log > li {
+  position: relative;
+}
+.repo-log > li + li {
+  border-top: 1px solid var(--strip-edge);
+}
+/* Нить коммитов: от первой точки до последней. */
+.repo-log > li:not(.repo-log-end)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--s-16) + 5px);
+  width: 2px;
+  background: var(--strip-edge);
+}
+.repo-log > li:first-child::before {
+  top: var(--dot-y);
+}
+.repo-log > li:last-child::before,
+.repo-log > li:has(+ .repo-log-end)::before {
+  bottom: auto;
+  height: var(--dot-y);
+}
+.repo-log > li:only-child::before,
+.repo-log > li:first-child:has(+ .repo-log-end)::before {
+  display: none;
+}
+.repo-commit {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto 14ch 1ch;
+  grid-template-areas:
+    "dot name change when go"
+    "dot facts facts facts go";
+  align-items: center;
+  gap: 2px var(--s-12);
+  width: 100%;
+  padding: 10px var(--s-16);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-text);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.repo-commit:hover {
+  background: var(--row);
+}
+.repo-commit:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.repo-dot {
+  position: relative;
+  z-index: 1;
+  grid-area: dot;
+  align-self: start;
+  width: 12px;
+  height: 12px;
+  /* Центр — на --dot-y от верха строки с полем 10. */
+  margin-top: calc(var(--dot-y) - 16px);
+  border: 2px solid var(--ink-3);
+  border-radius: var(--r-pill);
+  background: var(--field);
+}
+/* Знак состояния: показанный релиз — синий; работает, принято — зелёный;
+   предложение — синее кольцо; прочее — серый. */
+.repo-commit[aria-current="true"] .repo-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.repo-commit:is([data-state="running"], [data-state="accepted"]) .repo-dot {
+  border-color: var(--good);
+  background: var(--good);
+}
+.repo-commit[data-state="proposal"] .repo-dot {
+  border-color: var(--accent);
+}
+.repo-commit[data-state="other"] .repo-dot {
+  background: var(--ink-3);
+}
+.repo-commit-name {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: name;
+  align-items: center;
+  gap: var(--s-4) var(--s-8);
+  min-width: 0;
+}
+.repo-commit-name > strong {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.repo-commit code {
+  font: var(--code-size) / 20px var(--mono);
+}
+.repo-commit-facts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: facts;
+  align-items: center;
+  min-width: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.repo-commit-facts > span:not(:last-child)::after {
+  content: "·";
+  margin: 0 var(--s-8);
+  color: var(--ink-3);
+}
+.repo-commit-facts .bad {
+  color: var(--bad-ink);
+}
+.repo-commit-change,
+.repo-commit-when {
+  font: var(--type-small);
+  color: var(--ink-2);
+  text-align: right;
+  white-space: nowrap;
+}
+.repo-commit-change {
+  grid-area: change;
+}
+.repo-commit-when {
+  grid-area: when;
+}
+.repo-chevron {
+  grid-area: go;
+  color: var(--ink-3);
+}
+/* Под строкой: тревога и «Установить эту версию» — с отступом текста. */
+.repo-commit-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+  padding: 0 var(--s-16) var(--s-12) calc(var(--s-16) + 12px + var(--s-12));
+}
+.repo-log-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-12);
+  padding: var(--s-12) var(--s-16);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.repo-log-end > .notice {
+  flex-basis: 100%;
+}
+/* Событие предложения в «Истории»: светлее релиза, малое кольцо на нити
+   вместо точки, одна строка. Кнопка текста .repo-event-row растянута на всю
+   строку (::after); «Поблагодарить» и суммы — над ней, в колонке текста,
+   поэтому даты всех строк стоят ровно, а на узком кнопка уходит под текст. */
+.repo-event-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 14ch 1ch;
+  align-items: center;
+  gap: var(--s-12);
+  padding: 6px var(--s-16);
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+.repo-event-line:hover {
+  background: var(--row);
+}
+.repo-event-row {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.repo-event-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.repo-event-row:focus-visible {
+  outline: none;
+}
+.repo-event-row:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.repo-ring {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ink-3);
+  border-radius: var(--r-pill);
+  background: var(--field);
+}
+.repo-event-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.repo-event-text > span:not(:last-child)::after {
+  content: "·";
+  margin: 0 var(--s-8);
+  color: var(--ink-3);
+}
+.repo-event-text code {
+  font: var(--code-size) / 20px var(--mono);
+}
+.repo-event-when {
+  text-align: right;
+  white-space: nowrap;
+}
+/* «Поблагодарить» и суммы (thanks.css) — над строкой-кнопкой. */
+.repo-event-main {
+  min-width: 0;
+}
+.repo-event-main .secondary-button,
+.repo-event-main .thanks {
+  position: relative;
+  z-index: 1;
+}
+/* «Вошли в релиз» под строкой «против»: короткий id и кошелёк участника. */
+.repo-included {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-12);
+  margin: 0 0 var(--s-8);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.repo-included-head {
+  padding-top: 6px;
+}
+.repo-included > ul {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* «История файла» и «Код этого релиза»: путь или релиз меткой, рядом
+   значок закрытия снимает фильтр. */
+.repo-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-8);
+}
+.repo-filter .tag {
+  min-width: 0;
+}
+.repo-filter code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* База сравнения в заголовке коммита. */
+.repo-commit-title .repo-base {
+  display: inline-block;
+  min-width: 10ch;
+  vertical-align: middle;
+}
+/* «Прочие» лаунчера — свёрнутый второй список. */
+.repo-others > summary {
+  font: var(--type-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Открытый коммит */
+.repo-commit-view > * + * {
+  margin-top: var(--s-12);
+}
+.repo-commit-view > .diff {
+  margin-top: var(--s-16);
+}
+.repo-commit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-16);
+}
+.repo-commit-title {
+  min-width: 0;
+  font: 700 16px / 22px var(--font);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.repo-commit-title > span {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* Узкая карточка: дерево над файлом, список папки не повторяет дерево;
+   в строке коммита +N −M и «когда» встают третьим рядом под фактами. */
+@container card (max-width: 760px) {
+  .repo-code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .repo-folder-sheet {
+    display: none;
+  }
+  .repo-tree button {
+    min-height: 40px;
+  }
+}
+@container card (max-width: 600px) {
+  .repo-commit {
+    grid-template-columns: 12px auto minmax(0, 1fr) 1ch;
+    grid-template-areas:
+      "dot name name go"
+      "dot facts facts go"
+      "dot change when go";
+  }
+  /* Заголовок не обрезается: на узком он переносится. */
+  .repo-commit-name > strong {
+    white-space: normal;
+  }
+  .repo-commit-change {
+    text-align: left;
+  }
+  .repo-commit-change:empty {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .repo-commit[aria-current="true"] .repo-dot {
+    background: Highlight;
+  }
+}
+
+/*
+ * «Мои изменения» и «Предложения» (SourcesChanges.tsx):
+ *   .repo-folder      рабочая папка над вкладками: путь моно, база, счётчики,
+ *                     конфликты чипом; справа «Подтянуть релиз №N»
+ *   .repo-change-bar  вкладки «Изменения | Что проверить» и действия в одну
+ *                     строку; на узком — действия под вкладками
+ *   .repo-own         свои предложения: id · состояние (.repo-state, текст
+ *                     с точкой) · когда · «Отозвать»
+ *   .repo-thank-line  (thanks.css) кошелёк открытого предложения, «В участники»
+ *                     и «Скрыть участника» — text-button рядом с ним,
+ *                     «Поблагодарить» в конце строки; в ряду действий
+ *                     «Промпт для ИИ» · «Скрыть» · «Принять…» (главное правее)
+ *   .repo-shelves     один лист на все полки: заголовок полки — строка 32,
+ *                     строки — как в «Истории», без нити; «Прочие» свёрнуты
+ * Строка предложения — та же .repo-commit: ● — «принято»; id, под ним
+ * кошелёк · база · ⚑; справа +N −M · когда.
+ */
+.repo-folder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-16);
+  padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-item);
+  background: var(--row);
+  /* Строка состояния — вдавленная плашка, как уведомление (notice.css). */
+  box-shadow: var(--sunken);
+}
+.repo-folder > .notice {
+  flex-basis: 100%;
+}
+.repo-folder-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-12);
+  min-width: 0;
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.repo-folder-path {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--code-size) / 20px var(--mono);
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repo-change-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+.repo-change-bar > .repo-actions {
+  align-items: center;
+  justify-content: flex-end;
+}
+.repo-why {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+.repo-paths {
+  margin: var(--s-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.repo-paths code {
+  font: var(--code-size) / 20px var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.repo-own {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repo-own > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-12);
+  min-height: 40px;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.repo-own > li + li {
+  border-top: 1px solid var(--strip-edge);
+}
+.repo-own code {
+  font: var(--code-size) / 20px var(--mono);
+  color: var(--ink);
+}
+.repo-own .text-button {
+  margin-left: auto;
+}
+
+/* Состояние — короткий текст с точкой, не чип (design-system §7); тон
+   точки — good, warn, bad, accent. */
+.repo-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.repo-state::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.repo-state.good::before {
+  background: var(--good);
+}
+.repo-state.warn::before {
+  background: var(--warn);
+}
+.repo-state.bad::before {
+  background: var(--bad);
+}
+.repo-state.accent::before {
+  background: var(--accent);
+}
+
+/* «Люди» над полками: строка — кошелёк · заявок · принято · когда,
+ * справа суммы «Поблагодарить» или «автор записи». Строка не кнопка. */
+.repo-people > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Строка человека — ThankLine: факты, «Поблагодарить» справа, суммы под
+   строкой. */
+.repo-person {
+  padding: var(--s-4) var(--s-16);
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.repo-person + .repo-person {
+  border-top: 1px solid var(--strip-edge);
+}
+
+/* Карточка «Изменения исходников» страницы «Лаунчер» знает свою ширину. */
+.repo-card {
+  container: card / inline-size;
+}
+
+.repo-offers-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--s-8);
+}
+
+.repo-shelves {
+  overflow: hidden;
+  border: 1px solid var(--plastic-edge);
+  border-radius: var(--r-small);
+  background: var(--field);
+}
+.repo-shelf + .repo-shelf {
+  border-top: 1px solid var(--strip-edge);
+}
+.repo-shelf > h4,
+.repo-people > h4,
+.repo-shelf > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--s-16);
+  border-bottom: 1px solid var(--strip-edge);
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+/* Строка «Прочие» — во всю ширину листа, а не раскрытие по ширине текста. */
+.repo-shelf > summary {
+  width: auto;
+  min-height: 40px;
+  border-radius: 0;
+  list-style: none;
+}
+details.repo-shelf > * + * {
+  margin-top: 0;
+}
+.repo-shelf > summary::-webkit-details-marker {
+  display: none;
+}
+.repo-shelf > summary::before {
+  content: "▸";
+  width: 1ch;
+  color: var(--ink-3);
+}
+.repo-shelf[open] > summary::before {
+  content: "▾";
+}
+.repo-shelf > summary:hover {
+  background: var(--row);
+  color: var(--ink);
+}
+.repo-shelf > summary:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.repo-shelf:not([open]) > summary {
+  border-bottom: 0;
+}
+.repo-shelf > .repo-log {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.repo-shelf > .repo-log > li::before {
+  display: none;
+}
+
+@container card (max-width: 600px) {
+  .repo-change-bar > .repo-actions {
+    justify-content: flex-start;
+  }
+  .repo-folder-facts,
+  .repo-folder > .repo-actions {
+    flex-basis: 100%;
+  }
+}
+
+/* «Что проверить» (Flags.tsx): группы по важности; строка — что изменилось,
+   почему стоит посмотреть, место и «Показать в коде». */
+.step-flags {
+  margin-top: var(--s-12);
+}
+.step-flags > * + * {
+  margin-top: var(--s-16);
+}
+.review-group > h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin-bottom: var(--s-8);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.review-group > h3 > .count {
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--row-solid);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.review-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--strip-edge);
+  border-radius: var(--r-small);
+  background: var(--surface);
+  list-style: none;
+}
+/* Первая группа отмечена кромкой предупреждения: с неё начинают. */
+.review-group.level-1 > .review-list {
+  border-color: var(--warn-edge);
+}
+.review-group.level-1 .review-item {
+  box-shadow: inset 3px 0 0 var(--warn-edge);
+}
+.review-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-16);
+  padding: var(--s-12) var(--s-16);
+}
+.review-item + .review-item {
+  border-top: 1px solid var(--strip-edge);
+}
+.review-text {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 2px;
+  min-width: 0;
+}
+.review-kind {
+  font: var(--type-label);
+  letter-spacing: var(--label-tracking);
+  color: var(--ink-3);
+}
+.review-text > strong {
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.review-text > p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.review-place {
+  font-size: 13px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* «Промпт для ИИ» (AiPromptButton.tsx): кнопка; если буфер отказал —
+   текст для ручного копирования под ней. */
+.ai-prompt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+}
+.ai-prompt-copy > svg {
+  color: var(--ink-3);
+}
+.ai-prompt-text {
+  flex: 1 1 100%;
+  width: 100%;
+  padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-item);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  white-space: pre;
+}
+
+/* Активность над «Историей» (PulseLine.tsx): строка фактов за 7 или 30 дней
+ * («ждут N» — тихая ссылка на «Предложения»), справа сегменты 7 | 30; под
+ * ней полоса релизов 12 недель: столбец --accent, пустая неделя — черта
+ * --ink-3. Без рейтинга людей. */
+.repo-pulse {
+  display: grid;
+  gap: var(--s-8);
+  margin-bottom: var(--s-12);
+}
+.repo-pulse-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-16);
+}
+.repo-pulse-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--s-4);
+  margin: 0;
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.repo-pulse-facts > span {
+  white-space: nowrap;
+}
+.repo-pulse-facts > span:not(:first-child, :last-child)::after {
+  content: "·";
+  margin: 0 var(--s-8);
+  color: var(--ink-3);
+}
+.repo-pulse-title {
+  margin-right: var(--s-8);
+  color: var(--ink);
+  font-weight: 600;
+}
+.repo-pulse-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.repo-pulse-link:hover {
+  color: var(--ink);
+}
+.repo-pulse-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.repo-pulse-weeks {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-12);
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+.repo-pulse-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--s-4);
+  height: 24px;
+}
+.repo-pulse-week {
+  display: flex;
+  align-items: flex-end;
+  width: 10px;
+  height: 100%;
+}
+.repo-pulse-week > span {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.repo-pulse-week[data-count="0"] > span {
+  background: var(--ink-3);
+  opacity: 0.5;
+}

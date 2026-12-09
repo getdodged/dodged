@@ -1,0 +1,101 @@
+/*
+ * Полоса прогресса (docs/design-system.md, §4): высота 16, жёлоб утоплен.
+ *   .progress-track    жёлоб --track
+ *   > div              заливка (ширину задаёт разметка): аква-гель, по
+ *                      нему слева направо пробегает полоса света
+ *   > .indeterminate   без счёта: по пустому жёлобу ходит светящийся отрезок
+ *   .done              готово: заливка --good, свет не бежит
+ *   .bad               ошибка: заливка красная, свет не бежит
+ * Пилюля и блик глянца — в materials.css. Движется только transform; при
+ * `prefers-reduced-motion` движения нет (base.css).
+ */
+.progress-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  box-shadow: var(--groove);
+}
+/* Плавная аква-заливка с мягким верхним бликом (materials.css). */
+.progress-track > div {
+  --fill: var(--progress);
+  --fill-deep: var(--progress-deep);
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    var(--fill-deep) 0%,
+    var(--fill) 72%,
+    color-mix(in srgb, var(--fill), var(--white) 24%) 100%
+  );
+  transition: width 0.3s var(--ease);
+}
+.progress-track.done > div {
+  --fill: var(--good);
+  --fill-deep: var(--green-lo);
+}
+.progress-track.bad > div {
+  --fill: var(--bad);
+  --fill-deep: var(--bad-deep);
+}
+/* Блик идёт вдоль всей заливки, а не овалом, как у кнопки. */
+.progress-track > div::before {
+  inset-inline: 2px;
+}
+
+/* Бегущий свет: проход 2,4 с и пауза 0,6 с. Свет лежит у левого края слоя
+   шириной во всю заливку; слой едет от «свет целиком слева за краем» до
+   «целиком справа за краем», заливка его обрезает. */
+@media (prefers-reduced-motion: no-preference) {
+  .progress-track > div::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--shine) left / 120px 100% no-repeat;
+    transform: translateX(-120px);
+    animation: progress-light 3s ease-in-out infinite;
+  }
+  .progress-track:is(.done, .bad) > div::after,
+  .progress-track > .indeterminate::after {
+    content: none;
+  }
+}
+@keyframes progress-light {
+  80%,
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Без счёта: отрезок того же глянца с гаснущими краями ходит по жёлобу.
+   Без движения он стоит посередине и не похож на «сделано на треть». */
+.progress-track > .indeterminate {
+  width: 36%;
+  margin-inline: auto;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 30%,
+    black 70%,
+    transparent
+  );
+  animation: progress-run 2.4s ease-in-out infinite;
+}
+@keyframes progress-run {
+  from {
+    transform: translateX(-189%);
+  }
+  to {
+    transform: translateX(189%);
+  }
+}
+
+@media (forced-colors: active) {
+  .progress-track {
+    border: 1px solid CanvasText;
+  }
+  .progress-track > div {
+    background-color: Highlight;
+    box-shadow: none;
+  }
+}

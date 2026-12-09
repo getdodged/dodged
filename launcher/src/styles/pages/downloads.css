@@ -1,0 +1,126 @@
+/*
+ * «Загрузки» (docs/design-system.md, §11) — только раскладка: шапка экрана
+ * с итогами малыми метриками справа (metric.css), под ней одна карточка со
+ * строками списка (rows.css) без своей шапки. Строка — сетка:
+ *   [значок 32] [название / размер и пиры] [состояние и % над полосой]
+ *   [действие — колонка фиксированной ширины]
+ * Ошибка и пояснение к повтору — внутри строки, под ней. Уже 700px название
+ * и мета во всю ширину, полоса под ними, действие — во всю ширину.
+ */
+.metrics.dl-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--s-16) var(--s-24);
+  min-width: 0;
+}
+.metrics.dl-totals > .metric.small {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.network-download-row {
+  display: grid;
+  grid-template-columns: 32px minmax(180px, 1.8fr) minmax(180px, 2.4fr) 236px;
+  grid-template-areas:
+    "orb name state actions"
+    "orb meta bar actions";
+  align-items: center;
+  gap: var(--s-4) var(--s-24);
+  padding-block: var(--s-16);
+}
+.network-download-row > .decor-plate {
+  grid-area: orb;
+}
+.network-download-row > h3 {
+  grid-area: name;
+  min-width: 0;
+}
+.dl-title {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dl-title:hover {
+  color: var(--accent-ink);
+}
+.dl-title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-pill);
+}
+.network-download-meta {
+  grid-area: meta;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.network-download-state {
+  grid-area: state;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-8);
+  font-variant-numeric: tabular-nums;
+}
+.network-download-row > .progress-track {
+  grid-area: bar;
+}
+.network-download-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.network-download-actions > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.network-download-row > :is(.row-error, .row-note) {
+  grid-column: 2 / -1;
+  margin-top: var(--s-8);
+}
+.row-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+}
+.network-download-row > .row-error,
+.network-download-row.failed .network-download-state {
+  color: var(--bad-ink);
+}
+.row-error > svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+@container page (max-width: 760px) {
+  .network-download-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-areas:
+      "orb name"
+      "orb meta"
+      "state state"
+      "bar bar"
+      "actions actions";
+    row-gap: var(--s-8);
+  }
+  .network-download-row > :is(.row-error, .row-note) {
+    grid-column: 1 / -1;
+  }
+  .network-download-actions > button {
+    flex: 1 1 0;
+  }
+}

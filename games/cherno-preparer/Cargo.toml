@@ -1,0 +1,32 @@
+[package]
+name = "cherno-preparer"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+publish = false
+description = "The preparer of the game cherno: rebuilds its assets from the player's own Dzmp files (byoa/1). Not a part of the launcher."
+
+# A workspace of its own: the launcher does not build or depend on it.
+[workspace]
+
+[[bin]]
+name = "prepare"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+blake3 = "1"
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zstd = "=0.14.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Memory"] }
+
+# The same release profile the launcher workspace builds with.
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 8
+strip = true

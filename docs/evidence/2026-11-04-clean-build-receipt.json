@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 2,
+  "result": "scons-success-clean-output",
+  "inputFingerprint": "27c2cefa3099ddf9aca7c0c05a238dff7fca7e9824d4ae9f9412ea0099c2e766",
+  "inputs": {
+    "upstreamCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "sourcePatchSha256": "46ea3d88dc670fd10be66cd18ed62c6b9c9cef2918064f5985c00e462c36a787",
+    "sourcePatches": [
+      {
+        "path": "runtime/patches/0001-development-bootstrap.patch",
+        "sha256": "46ea3d88dc670fd10be66cd18ed62c6b9c9cef2918064f5985c00e462c36a787"
+      }
+    ],
+    "patchedFiles": [
+      "SConstruct",
+      "core/extension/gdextension_manager.cpp",
+      "core/os/os.cpp",
+      "core/os/os.h",
+      "main/main.cpp",
+      "platform/windows/gl_manager_windows_native.cpp"
+    ],
+    "jobs": 6,
+    "arguments": [
+      "--no-site-dir",
+      "platform=windows",
+      "target=template_release",
+      "arch=x86_64",
+      "dodged_bootstrap=yes",
+      "disable_overrides=yes",
+      "disable_path_overrides=yes",
+      "module_mono_enabled=no",
+      "module_upnp_enabled=no",
+      "module_webrtc_enabled=no",
+      "module_openxr_enabled=no",
+      "disable_xr=yes",
+      "angle=no",
+      "d3d12=yes",
+      "agility_sdk_path=",
+      "use_pix=no",
+      "custom_modules_recursive=no",
+      "accesskit=no",
+      "debug_symbols=no",
+      "lto=none",
+      "extra_suffix=dodged_dev",
+      "custom_modules=C:/Users/301 FPS/Desktop/game/store/runtime/build-output/runtime-candidate-stage1/deps-clean/modules",
+      "mesa_libs=C:/Users/301 FPS/Desktop/game/store/runtime/build-output/runtime-candidate-stage1/deps-clean/mesa",
+      "msvc_version=14.5",
+      "mssdk_version=10.0.26100.0",
+      "-j6"
+    ],
+    "toolchain": {
+      "python": "3.12.10",
+      "scons": "4.11.1",
+      "msvcVersion": "14.5",
+      "msvcToolset": "14.50.35717",
+      "windowsSdk": "10.0.26100.0",
+      "binaries": {
+        "cl": {
+          "size": 682576,
+          "sha256": "a560c2e6d5c3c30bf563ba5285576e9423f18d44165e1398539d912866a4daab"
+        },
+        "link": {
+          "size": 3422320,
+          "sha256": "a54ec9d687df02a64932149eb910685a113838df5d80e72b91e58d1c4be9e39e"
+        }
+      }
+    },
+    "recipeSha256": "72baadc28ed40dd1212207ca7220f57c24ce55b61f8ef43dd2beb4c725a98a90",
+    "provenanceToolSha256": "37ebe7029ef54ef3b363d3aeb9a002e8e4f59b472c430935299b98e287ce13a2",
+    "contextToolSha256": "0cab761631ba83dd7a781f5508240550681a17e316c6b7631f7e7b02e5a711af",
+    "sourceTreeToolSha256": "7f727bd612adefcdb0ae9d70d503ab0d29b4db6baec30d11e87a66bc28058545",
+    "engineLockSha256": "e3cc7817f343f66a08edb6efe6ae653498d4214499250f29bc4485636d9dbe85",
+    "requirementsSha256": "da56c02977e00d88d897af40d227d773822aa7134d30e1d40c68e1518d666026",
+    "runtimeDeps": {
+      "lockSha256": "31df1f51d56eeed5916400635165169e7a4779c7d2ff0b3d56ddd4f4288d01e5",
+      "modules": {
+        "limboai": "e45e60e976dafab7f2c15cc341ae366e4cf3352b",
+        "voxel": "2ac9f5f8a8219bf499314cc0fad54ffc47df908f"
+      },
+      "mesaNirSha256": "f7796c97657fab348774906dc938bb46fbfd1e45434244141fc8886e5e4b5530",
+      "mesaNirContentsSha256": "c684330c1d108867a142ea5ce157e7cdf195f233110aebc8578772cd0cf854d7"
+    },
+    "runtimeDepsToolSha256": "dfb7702ae08a5089c11b1438498fe4dfe23046de94c9db1c1f218df06a0b152f"
+  },
+  "target": {
+    "size": 82167808,
+    "sha256": "dbf5ccbc90d12b71f5b07015ce00a3bd13dcd49aca966725ee76d4378ea504bb"
+  },
+  "buildStartedUnixNs": 1793804822023477200
+}

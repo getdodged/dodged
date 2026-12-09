@@ -1,0 +1,1114 @@
+{
+  "registry": "dodged",
+  "spec": "docs/open-protocol-v1.md §2 (редакция 12)",
+  "license": "CC0-1.0",
+  "notes": {
+    "ton": "`ton` and `tonUsdRate` are written by contracts/scripts/export-family.mjs from the compiler ABI and sandbox runs; do not edit them by hand. All other keys are written by hand from the spec.",
+    "codes": "Codes are 0x and 8 lowercase hex digits. Labels are exact byte strings: \\u0000 in this file is one zero byte.",
+    "meaning": "A value never changes its meaning; a breaking change gets a new label, ALPN or code (§1)."
+  },
+  "networks": {
+    "mainnet": -239,
+    "testnet": -3
+  },
+  "ton": {
+    "family": "dodged-open-1",
+    "opcodes": {
+      "Register": {
+        "op": "0x47510001",
+        "receivedBy": [
+          "StoreRoot"
+        ],
+        "sentBy": []
+      },
+      "ConfigureGame": {
+        "op": "0x47510010",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": [
+          "StoreRoot"
+        ]
+      },
+      "Purchase": {
+        "op": "0x47510020",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": []
+      },
+      "Publish": {
+        "op": "0x47510030",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": []
+      },
+      "SetPrice": {
+        "op": "0x47510031",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": []
+      },
+      "Guard": {
+        "op": "0x47510032",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": []
+      },
+      "Vote": {
+        "op": "0x47510033",
+        "receivedBy": [
+          "Receipt"
+        ],
+        "sentBy": []
+      },
+      "SetPayout": {
+        "op": "0x47510034",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": []
+      },
+      "Grant": {
+        "op": "0x47510040",
+        "receivedBy": [
+          "Receipt"
+        ],
+        "sentBy": [
+          "GameSale"
+        ]
+      },
+      "Refund": {
+        "op": "0x47510041",
+        "receivedBy": [],
+        "sentBy": [
+          "StoreRoot",
+          "GameSale",
+          "Receipt"
+        ]
+      },
+      "ProveReceipt": {
+        "op": "0x47510043",
+        "receivedBy": [
+          "Receipt"
+        ],
+        "sentBy": []
+      },
+      "ReceiptProof": {
+        "op": "0x47510044",
+        "receivedBy": [],
+        "sentBy": [
+          "Receipt"
+        ]
+      },
+      "Share": {
+        "op": "0x47510045",
+        "receivedBy": [],
+        "sentBy": [
+          "Receipt"
+        ]
+      },
+      "Rate": {
+        "op": "0x47510046",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": [
+          "Receipt"
+        ]
+      },
+      "Fee": {
+        "op": "0x47510052",
+        "receivedBy": [
+          "Treasury"
+        ],
+        "sentBy": []
+      },
+      "Withdraw": {
+        "op": "0x47510060",
+        "receivedBy": [
+          "Treasury"
+        ],
+        "sentBy": []
+      },
+      "TransferTreasury": {
+        "op": "0x47510061",
+        "receivedBy": [
+          "Treasury"
+        ],
+        "sentBy": []
+      },
+      "AcceptTreasury": {
+        "op": "0x47510062",
+        "receivedBy": [
+          "Treasury"
+        ],
+        "sentBy": []
+      },
+      "Priced": {
+        "op": "0x47510091",
+        "receivedBy": [
+          "GameSale"
+        ],
+        "sentBy": []
+      },
+      "Excess": {
+        "op": "0xd53276db",
+        "receivedBy": [],
+        "sentBy": [
+          "GameSale",
+          "Receipt",
+          "Treasury"
+        ]
+      }
+    },
+    "tags": {
+      "Invoice": "0x47504932"
+    },
+    "whatPrefixes": {
+      "Access": "0b00",
+      "ByInvoice": "0b10"
+    },
+    "shareRoles": {
+      "0": "seller: S at once, from the Receipt",
+      "1": "seeder: a line of the download report, its part of T = N − the curator payouts by bytes: ⌊T × size / Σ size⌋; not below minPayout()",
+      "2": "network: what nobody took of T, the undirected network share, to the seller",
+      "4": "curator: a curator named in Refs of this payment, its part of C = ⌊N / 2⌋ by weight: ⌊C × weight / max(10000, Σ weight)⌋, on its wallet; not below minPayout()",
+      "6": "vip: free-game author share from a player's VipPass; key = the player's chain-0 wallet account id",
+      "7": "vipSeeder: free-game seeder share from a player's VipPass; key = the player's chain-0 wallet account id",
+      "8": "vipCurator: free-game curator share from a player's VipPass; key = the player's chain-0 wallet account id"
+    },
+    "retiredShareRoles": {
+      "3": "inviter: ⌊N / 3⌋ to the wallet the buyer's profile was bound to; removed 15.11.2026 with the inviter (curators instead of referrals); not used again",
+      "5": "referral level 3 of the codes before 12.11.2026 (codesHash 74e693aa…), where 3 and 4 were levels 1 and 2; not used again"
+    },
+    "errors": {
+      "9": {
+        "meaning": "cell underflow: a truncated known message, a malformed Keys cell in Register (standard TVM code)",
+        "thrownBy": [
+          "StoreRoot",
+          "GameSale",
+          "Receipt",
+          "Treasury"
+        ]
+      },
+      "63": {
+        "meaning": "not a message of this contract: an empty body, a text comment or an unknown op with bounce = 1 (rule B; the Treasury refuses only the unknown op), the reserved what prefixes 0b01 and 0b11 (standard Tolk code)",
+        "thrownBy": [
+          "StoreRoot",
+          "GameSale",
+          "Receipt",
+          "Treasury"
+        ]
+      },
+      "401": {
+        "meaning": "wrong sender: not the root, the publisher, the guardian, its own sale, the buyer's Receipt, the owner of the license (Vote), the license of the named owner (Rate), the payout address of the record (SetPayout), the owner of the Treasury (Withdraw, TransferTreasury) or its named successor (AcceptTreasury), the UsdRate of Codes (Priced)",
+        "thrownBy": [
+          "GameSale",
+          "Receipt",
+          "Treasury"
+        ]
+      },
+      "406": {
+        "meaning": "the payer is not in chain 0",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "407": {
+        "meaning": "the invoice amount is 0; a price in dollars without a fallback price in GRAM: priceUsd > 0 with price 0 (Register, SetPrice)",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "408": {
+        "meaning": "the value is too small: max(the deposit of the StoreRoot, rentAhead of a record) + register budget, amount + purchase budget, the price of a place + its budget — each with what the root, the record or the Board lacks of its keep (§3.9); the vote budget + the rent the license owes; a Quote below rateFees and its forwarding, or with a body larger than the longest honest one (QUOTE_CELLS cells, QUOTE_BITS bits)",
+        "thrownBy": [
+          "StoreRoot",
+          "GameSale",
+          "Receipt"
+        ]
+      },
+      "409": {
+        "meaning": "expectedPrice is below the effective price (in GRAM; for a record priced in dollars: usdToGram at the rate of Priced)",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "414": {
+        "meaning": "ConfigureGame on a configured record",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "416": {
+        "meaning": "the record is not configured, not listed or has no release",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "417": {
+        "meaning": "Access at the effective price 0",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "418": {
+        "meaning": "invoices are off: invoiceKey = 0",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "419": {
+        "meaning": "a bad invoice signature",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "420": {
+        "meaning": "the invoice is for another record",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "421": {
+        "meaning": "the invoice expired: now > validUntil",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "422": {
+        "meaning": "Grant for another owner",
+        "thrownBy": [
+          "Receipt"
+        ]
+      },
+      "425": {
+        "meaning": "the invoice is for another payer",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "426": {
+        "meaning": "ProveReceipt on an unpaid receipt; Vote on an unpaid receipt or on one that is no license (key ≠ 0)",
+        "thrownBy": [
+          "Receipt"
+        ]
+      },
+      "427": {
+        "meaning": "an address that may not be named: a curator (Refs.curators) or a seeder of the download report (Refs.report) equals the payer; ConfigureGame or SetPayout names the record itself",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "428": {
+        "meaning": "an invoice with item 0: the license is sold at the price of the record only",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "429": {
+        "meaning": "bad Refs: a download report of more than MAX_SEEDERS lines or a line of size 0; more than MAX_CURATORS curators or a curator of weight 0 or above CURATOR_UNIT",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "431": {
+        "meaning": "SetPrice on a frozen record",
+        "thrownBy": [
+          "GameSale"
+        ]
+      },
+      "432": {
+        "meaning": "Vote of a license that voted already",
+        "thrownBy": [
+          "Receipt"
+        ]
+      },
+      "439": {
+        "meaning": "Access to a record priced in dollars (priceUsd > 0) not through UsdRate: it is paid only as the body of a Quote, arriving as Priced (ByInvoice is not affected)",
+        "thrownBy": [
+          "GameSale"
+        ]
+      }
+    },
+    "retired": {
+      "ReferralHop": {
+        "op": "0x47510051",
+        "note": "a step of the three-level referral chain from profile to profile; removed 12.11.2026 with the chain: the buyer's profile pays the inviter and the curator on their wallets"
+      },
+      "NetworkShare": {
+        "op": "0x47510050",
+        "note": "the GameSale passed N to the buyer's profile, which paid the inviter, the curator and the seeders; removed 15.11.2026: a purchase no longer goes through the profile, the Receipt pays everyone itself"
+      },
+      "Upgrade": {
+        "op": "0x47510063",
+        "note": "the owner of the Treasury replaced its code and data; removed before mainnet (11.11.2026): the code of the Treasury never changes"
+      },
+      "BuyVip": {
+        "op": "0x47510080",
+        "note": "opened a 30-day VIP escrow period on PlayerProfile; retired 29.11.2026 when VIP moved to standalone VipPass"
+      },
+      "VipShare": {
+        "op": "0x47510081",
+        "note": "forwarded a free-game share from PlayerProfile through GameSale; retired 29.11.2026: VipPass sends Share (roles 6, 7, 8) directly"
+      },
+      "Played": {
+        "op": "0x47510082",
+        "note": "external playtime mark signed by a device key to PlayerProfile; retired 29.11.2026 in favour of VipPass.UpdatePlan (0x47510086)"
+      },
+      "Distribute": {
+        "op": "0x47510083",
+        "note": "external period-closing payout from PlayerProfile; retired 29.11.2026 in favour of VipPass.Distribute (0x47510087)"
+      },
+      "ActivateVip": {
+        "op": "0x47510084",
+        "note": "atomic single-transaction VIP fan-out draft on VipPass; retired 29.11.2026 in favour of 30-day escrow VipPass (BuyVip 0x47510085, UpdatePlan 0x47510086, Distribute 0x47510087)"
+      }
+    }
+  },
+  "tonUsdRate": {
+    "note": "UsdRate (contracts/src/usd-rate-contract.tolk): the rate of TON in USD₮ for prices in dollars from three pools TON/USD₮ of three DEX (slots: 0 DeDust v2, 1 STON.fi v2, 2 TONCO), a contract beside the family with no owner and no keys; written by contracts/scripts/export-family.mjs from its ABI. One per network, its address and sources in `usdRate` of spec/families/dodged-open-1/<network>.json; vectors in spec/vectors/ton/usd-rate.json. The rate: rateOfVotes(v0, v1, v2) — of the good votes (> 0) in ascending order V, V[1] when there are three, or two with V[1] × 10^4 ≤ V[0] × (10^4 + AGREE_BPS); else 0. The price: usdToGram(priceUsd, priceGram, rate) = priceGram when rate = 0 or priceUsd = 0, else clamp(⌈priceUsd × rate / 10^6⌉, ⌊priceGram / 2⌋, 2 × priceGram). `sameAs: \"ton\"`: the op or the meaning of the family.",
+    "contract": "UsdRate",
+    "opcodes": {
+      "StonReply": {
+        "op": "0x26df39fc",
+        "receivedBy": [
+          "UsdRate"
+        ],
+        "sentBy": [
+          "the STON.fi v2 pool"
+        ],
+        "body": "the STON.fi v2 pool → UsdRate: getter_pool_data, query_id, is_locked: bool, reserve0: coins (USD₮), reserve1: coins (TON), the rest not read; vote 0 when locked, else ⌈reserve1 × 10^6 / reserve0⌉"
+      },
+      "StonRequest": {
+        "op": "0x26df39fc",
+        "receivedBy": [
+          "the STON.fi v2 pool"
+        ],
+        "sentBy": [
+          "UsdRate"
+        ],
+        "body": "UsdRate → the STON.fi v2 pool (slot 1): getter_pool_data, query_id = the id of the request; 96 bits; value queryValue(1). The same op as its answer"
+      },
+      "Refund": {
+        "op": "0x47510041",
+        "receivedBy": [],
+        "sentBy": [
+          "UsdRate"
+        ],
+        "sameAs": "ton",
+        "body": "UsdRate → the payer: queryId = the id of the request; all that came back when the target refused Priced"
+      },
+      "Quote": {
+        "op": "0x47510090",
+        "receivedBy": [
+          "UsdRate"
+        ],
+        "sentBy": [],
+        "body": "anyone → UsdRate: target: address (chain 0, a GameSale or the Board), body: ^cell (the Purchase or Propose as it would be sent directly); value ≥ rateFees() + the forwarding of the Quote. The request gets id = asked + 1 and a random nonce"
+      },
+      "Priced": {
+        "op": "0x47510091",
+        "receivedBy": [
+          "GameSale",
+          "Board"
+        ],
+        "sentBy": [
+          "UsdRate"
+        ],
+        "sameAs": "ton",
+        "body": "UsdRate → the target: queryId: uint64 (the id of the request), payer: address (who sent the Quote: the change, the license, a Refund), rate: coins (nanograms per 1 USD₮, rateOfVotes of the three votes; 0 = no rate: the fallback price), body: ^cell"
+      },
+      "Flush": {
+        "op": "0x47510092",
+        "receivedBy": [
+          "UsdRate"
+        ],
+        "sentBy": [],
+        "external": true,
+        "body": "external, anyone → UsdRate: id: uint64; once PENDING_TTL has passed since its Quote (EARLY_TTL when its votes already give a rate), and when the balance of UsdRate covers the request, closes the request with rateOfVotes of the votes it has (a source that has not voted: 0)"
+      },
+      "DedustRequest": {
+        "op": "0x6e24728d",
+        "receivedBy": [
+          "the DeDust v2 pool"
+        ],
+        "sentBy": [
+          "UsdRate"
+        ],
+        "body": "UsdRate → the DeDust v2 pool (slot 0): provide_pool_state, query_id = the id of the request, include_assets = 0; exactly 97 bits; value queryValue(0)"
+      },
+      "DedustReply": {
+        "op": "0xbddd4954",
+        "receivedBy": [
+          "UsdRate"
+        ],
+        "sentBy": [
+          "the DeDust v2 pool"
+        ],
+        "body": "the DeDust v2 pool → UsdRate: take_pool_state, query_id, reserve0: coins (TON), reserve1: coins (USD₮), the rest not read; vote ⌈reserve0 × 10^6 / reserve1⌉"
+      },
+      "ToncoRequest": {
+        "op": "0xc0c52e3b",
+        "receivedBy": [
+          "the TONCO pool"
+        ],
+        "sentBy": [
+          "UsdRate"
+        ],
+        "body": "UsdRate → the TONCO pool (slot 2): pool_get_data, query_id = the id of the request, reply_address = UsdRate, forward_payload = ^RateNonce {nonce: uint32} of the request; 364 bits + ref; value queryValue(2)"
+      },
+      "ToncoReply": {
+        "op": "0xdedf1e98",
+        "receivedBy": [
+          "UsdRate"
+        ],
+        "sentBy": [
+          "the TONCO pool"
+        ],
+        "body": "the TONCO pool → reply_address: pool_report_data, query_id, price_x96: uint160 (√(USD₮ / TON) × 2^96), tick: int24, liquidity: uint128, forward_payload: Maybe ^cell, the rest not read; counted only with the RateNonce of the request (compared by its hash), else taken silently; vote 0 when ⌊liquidity × price_x96 / 2^96⌋ < minDepth, else ⌈⌈10^6 × 2^192 / price_x96⌉ / price_x96⌉"
+      }
+    },
+    "errors": {
+      "9": {
+        "meaning": "cell underflow: a truncated Quote, or an answer of a source truncated before its query_id (standard TVM code)",
+        "sameAs": "ton"
+      },
+      "63": {
+        "meaning": "not a message of UsdRate: an unknown op with bounce = 1 (rule B; standard Tolk code)",
+        "sameAs": "ton"
+      },
+      "401": {
+        "meaning": "an answer with the op of a source (take_pool_state, getter_pool_data, pool_report_data) not from the address of that source; also when it comes non-bounceable (its value stays on UsdRate)",
+        "sameAs": "ton"
+      },
+      "406": {
+        "meaning": "the target of a Quote is not in chain 0",
+        "sameAs": "ton"
+      },
+      "408": {
+        "meaning": "the value of a Quote is below rateFees() + its own forwarding + the rent debt of UsdRate, or its body has more than QUOTE_CELLS distinct cells or QUOTE_BITS bits (the longest honest body)",
+        "sameAs": "ton"
+      },
+      "440": {
+        "meaning": "Flush of an unknown id, before its wait (PENDING_TTL; EARLY_TTL when the votes already give a rate) or that the balance of UsdRate cannot pay (an external message refused before accept: no transaction, nothing paid)"
+      }
+    },
+    "getMethods": [
+      "params",
+      "lastRate",
+      "pendingCount",
+      "toGram",
+      "votesRate",
+      "voteOfReserves",
+      "voteOfPrice"
+    ],
+    "storage": "sources: ^{dedust: address, ston: address, tonco: address}, minDepth: coins, asked: uint64, waiting: uint32, lastRate: coins, lastAt: uint32, pending: dict uint64 (the id) → {payer: address, target: address, value: coins, at: uint32, nonce: uint32, got: uint3 (bit i: source i voted), v0: uint64, v1: uint64, v2: uint64 (the votes, 0 = none), body: ^cell}",
+    "testnet": {
+      "note": "TESTNET ONLY: MockDedust, MockSton and MockTonco (contracts/src/testnet/) stand in for the three pools; never in a mainnet description.",
+      "contracts": [
+        {
+          "contract": "MockDedust",
+          "opcodes": {
+            "SetDedust": {
+              "op": "0x475100f0",
+              "receivedBy": [
+                "MockDedust"
+              ],
+              "sentBy": [],
+              "body": "TESTNET ONLY, anyone → MockDedust: reserve0: coins (TON), reserve1: coins (USD₮), silent: bool"
+            }
+          },
+          "errors": {
+            "263": {
+              "meaning": "provide_pool_state with less than the pool demands: gasFee(DEDUST_GAS) + fwdFee(DEDUST_BITS, DEDUST_CELLS) (as the code of the DeDust v2 pool); the request bounces and UsdRate takes vote 0"
+            }
+          },
+          "storage": "reserve0: coins, reserve1: coins, silent: bool",
+          "getMethods": [
+            "reserves"
+          ]
+        },
+        {
+          "contract": "MockSton",
+          "opcodes": {
+            "SetSton": {
+              "op": "0x475100f1",
+              "receivedBy": [
+                "MockSton"
+              ],
+              "sentBy": [],
+              "body": "TESTNET ONLY, anyone → MockSton: locked: bool, reserve0: coins (USD₮), reserve1: coins (TON), silent: bool"
+            }
+          },
+          "errors": {},
+          "storage": "locked: bool, reserve0: coins, reserve1: coins, silent: bool",
+          "getMethods": [
+            "state"
+          ]
+        },
+        {
+          "contract": "MockTonco",
+          "opcodes": {
+            "SetTonco": {
+              "op": "0x475100f2",
+              "receivedBy": [
+                "MockTonco"
+              ],
+              "sentBy": [],
+              "body": "TESTNET ONLY, anyone → MockTonco: price_x96: uint160, liquidity: uint128, silent: bool"
+            }
+          },
+          "errors": {},
+          "storage": "priceX96: uint160, liquidity: uint128, silent: bool",
+          "getMethods": [
+            "state"
+          ]
+        }
+      ]
+    }
+  },
+  "tonVip": {
+    "note": "VipPass (contracts/src/vip-pass.tolk): standalone companion per-wallet 30-day escrow VIP pass decoupled from StoreRoot / codesHash; written by contracts/scripts/export-family.mjs from its ABI. BuyVip sends the launcher-chosen Treasury share (>= 15 % floor) immediately as Fee { gameId: escrow > 0 ? until : 0, key: walletHash } and locks escrow + gas reserve for VIP_TERM; UpdatePlan (external, signed by vipKey, <= 12/period) replaces the payout snapshot (<= 24 lines in bps, roles 6/7/8); Distribute (external permissionless or internal fallback, once now >= until) pays Share lines, sends any unallocated remainder to Treasury as plain top-up, pays keeperReward() after VIP_KEEPER_GRACE (24 h), returns unused gas reserve via Excess(surplus) to wallet and resets storage to initial StateInit.data.",
+    "contract": "VipPass",
+    "opcodes": {
+      "Share": {
+        "op": "0x47510045",
+        "receivedBy": [],
+        "sentBy": [
+          "VipPass"
+        ],
+        "sameAs": "ton"
+      },
+      "Fee": {
+        "op": "0x47510052",
+        "receivedBy": [
+          "Treasury"
+        ],
+        "sentBy": [
+          "VipPass"
+        ],
+        "sameAs": "ton"
+      },
+      "BuyVip": {
+        "op": "0x47510085",
+        "receivedBy": [
+          "VipPass"
+        ],
+        "sentBy": []
+      },
+      "UpdatePlan": {
+        "op": "0x47510086",
+        "receivedBy": [
+          "VipPass"
+        ],
+        "sentBy": [],
+        "external": true
+      },
+      "Distribute": {
+        "op": "0x47510087",
+        "receivedBy": [
+          "VipPass"
+        ],
+        "sentBy": [],
+        "external": true
+      },
+      "Excess": {
+        "op": "0xd53276db",
+        "receivedBy": [],
+        "sentBy": [
+          "VipPass"
+        ],
+        "sameAs": "ton"
+      }
+    },
+    "errors": {
+      "9": {
+        "meaning": "cell underflow or trailing data: a truncated or overlong BuyVip, UpdatePlan, PlanEntry, VipPlanLine or Distribute cell (standard TVM code)",
+        "sameAs": "ton"
+      },
+      "63": {
+        "meaning": "not a message of VipPass: an empty body, a text comment or an unknown op with bounce = 1 (rule B; standard Tolk code)",
+        "sameAs": "ton"
+      },
+      "401": {
+        "meaning": "sender of BuyVip is not the wallet of this VipPass",
+        "sameAs": "ton"
+      },
+      "406": {
+        "meaning": "the wallet of BuyVip or the keeper of Distribute is not in chain 0",
+        "sameAs": "ton"
+      },
+      "407": {
+        "meaning": "amount below vipMin(), treasuryBps outside 1500..=10000, non-zero escrow below minPayout(), a plan line with bps = 0 or sum(bps) > 10000",
+        "sameAs": "ton"
+      },
+      "408": {
+        "meaning": "internal value below amount + buyVipFees() + escrowReserve() + storage due (BuyVip), or balance below distributeExecFees() (internal Distribute)",
+        "sameAs": "ton"
+      },
+      "419": {
+        "meaning": "UpdatePlan with vipKey = 0 or a bad Ed25519 signature over hash(PlanEntry)",
+        "sameAs": "ton"
+      },
+      "427": {
+        "meaning": "a plan destination equals wallet, this VipPass or Treasury; or Distribute keeper equals this VipPass",
+        "sameAs": "ton"
+      },
+      "429": {
+        "meaning": "more than MAX_VIP_PAYOUTS (24) lines, oversized plan cell tree (> MAX_PLAN_BITS), or a payout role outside {6, 7, 8}",
+        "sameAs": "ton"
+      },
+      "435": {
+        "meaning": "BuyVip while an active period or undistributed escrow exists; UpdatePlan when no active escrow is open; Distribute when no escrow exists or before until"
+      },
+      "437": {
+        "meaning": "UpdatePlan entry has wrong until, out-of-order seq (> MAX_VIP_UPDATES or != seq + 1) or validUntil outside now..=now + VIP_PLAN_WINDOW"
+      },
+      "441": {
+        "meaning": "UpdatePlan entry.vipPass is not this VipPass"
+      },
+      "444": {
+        "meaning": "balance after import and storage is too low to keep escrow + distributeReserve + updatePlanExecFees() (UpdatePlan) or distributeExecFees() (external Distribute)"
+      }
+    },
+    "getMethods": [
+      "vipUntil",
+      "vipPeriod",
+      "params",
+      "minValues",
+      "budgetUnits"
+    ],
+    "storage": "network: int32, treasury: address, wallet: address, period: ^VipPeriod? { until: uint32, vipKey: uint256, escrow: coins, seq: uint32, planAt: uint32, totalBps: uint16, plan: ^VipPlanLine? }"
+  },
+  "tonBoard": {
+    "note": "The Board (contracts/src/board.tolk, docs/launcher-update-page-design.md §2, §7, §7а): a separate contract with no owner, beside the family and not one of its five contracts. Its prices are data set at deployment (`prices`, by network: ^BoardPrices {usdRate, floorUsd, floorGram} — the UsdRate it takes Priced from and the floor of a place in micro-USD₮ with its fallback in nanograms), so its address is the hash of its code and of (treasury, BoardPrices). Of the price of a place the Board keeps only what it lacks to its keep and NODES_FUND_WRITES SetNodes (nodesFees each), the fund that pays them; the rest goes to the Treasury. Propose priced in dollars comes only as the body of a Quote to that UsdRate and reaches the Board as Priced: the floor = usdToGram(floorUsd, floorGram, rate) (tonUsdRate); the change and a Refund go to the payer of the Quote. A place is priced by the market: never taken — the floor; run out — twice what was paid for it, halved every PLACE_STEP since it ran out, never below the floor. SetNodes (external, no wallet): the node key of a live place, named by Propose, writes the list of up to NODES_PER_PLACE Mainline DHT addresses of the place at most once per NODES_INTERVAL; the Board pays its gas and import out of its balance and takes it only while that leaves its keep. Written by hand: export-family.mjs does not write this key; contracts/tests/board.test.mjs checks it against the compiler ABI. The Board of each network (address, code, prices, terms, places, budgets) is the `board` field of spec/families/dodged-open-1/<network>.json, written by export-family.mjs; its state vector is spec/vectors/ton/board.json. `deployed` says, by network, whether a Board is deployed there; its address is in the family description of the network.",
+    "contract": "Board",
+    "deployed": {
+      "testnet": false,
+      "mainnet": false
+    },
+    "opcodes": {
+      "Propose": {
+        "op": "0x47510070",
+        "receivedBy": [
+          "Board"
+        ],
+        "sentBy": [],
+        "body": "queryId: uint64, record: uint256 (the GameKey), nodeKey: uint256 (ed25519, signs SetNodes of the place; 0 = none); the record takes its own place that ran out (its nodesSeq goes on, the nodes are cleared, the key may change), else an empty place, else the cheapest place that ran out. As the body of a Quote (Priced) when floorUsd > 0"
+      },
+      "SetNodes": {
+        "op": "0x47510072",
+        "receivedBy": [
+          "Board"
+        ],
+        "sentBy": [],
+        "body": "EXTERNAL, from anyone: signature: bits512, entry: ^NodesEntry {board: address (this Board), place: uint256 (the record of the place), seq: uint32 (= nodesSeq + 1), validUntil: uint32 (now ≤ validUntil ≤ now + NODES_WINDOW), nodes: ^NodeList}; signature = Ed25519(nodeKey of the place, hash(NodesEntry)). NodeList: 0 to NODES_PER_PLACE addresses one after another in one cell and nothing else, each $0 ip:uint32 port:uint16 (IPv4) or $1 ip:bits128 port:uint16 (IPv6); the addresses are not checked. Every check before the accept: a refused one costs the Board nothing"
+      }
+    },
+    "sends": {
+      "Excess": "the change to the payer of the Quote (to the sender of a direct message), as in the family (ton.opcodes.Excess)",
+      "plain transfer": "an empty body with the price of the place taken less what the Board keeps of it for its fund (none when the fund takes the whole price), non-bounceable, to the Treasury: a top-up there, not a Fee"
+    },
+    "errors": {
+      "9": {
+        "meaning": "cell underflow: a truncated Propose; a SetNodes, its entry or its list with a cut field or more bits than its fields (standard TVM code)",
+        "sameAs": "ton"
+      },
+      "63": {
+        "meaning": "not a message of the Board: an empty body, a text comment or an unknown op with bounce = 1 (rule B; standard Tolk code); SetNodes as an internal message; a list of nodes with a ref and no bits left",
+        "sameAs": "ton"
+      },
+      "401": {
+        "meaning": "Priced not from the UsdRate of its BoardPrices",
+        "sameAs": "ton"
+      },
+      "408": {
+        "meaning": "the value is too small: the price of the place at the rate of Priced + propose budget + what the Board lacks of its keep",
+        "sameAs": "ton"
+      },
+      "419": {
+        "meaning": "SetNodes not signed by the node key of the place",
+        "sameAs": "ton"
+      },
+      "433": {
+        "meaning": "Propose of a new record when all MAX_PROPOSALS places are live"
+      },
+      "438": {
+        "meaning": "Propose of a record whose place is live: a place is not extended past the auction"
+      },
+      "439": {
+        "meaning": "Propose sent directly while the floor is in dollars (floorUsd > 0): only as the body of a Quote to UsdRate",
+        "sameAs": "ton"
+      },
+      "441": {
+        "meaning": "SetNodes for another Board, or for a record with no live place on this one"
+      },
+      "442": {
+        "meaning": "SetNodes out of turn: seq is not nodesSeq + 1, validUntil is past or more than NODES_WINDOW ahead, or NODES_INTERVAL has not passed since nodesAt"
+      },
+      "443": {
+        "meaning": "SetNodes with more than NODES_PER_PLACE addresses"
+      },
+      "444": {
+        "meaning": "SetNodes the Board cannot pay: after the import its balance is below rentAhead + its rent debt + nodesFees()"
+      }
+    },
+    "constants": {
+      "PROPOSAL_TERM": 1209600,
+      "PLACE_STEP": 86400,
+      "MAX_PROPOSALS": 10,
+      "NODES_PER_PLACE": 4,
+      "NODES_INTERVAL": 86400,
+      "NODES_WINDOW": 3600,
+      "NODES_FUND_WRITES": 100
+    },
+    "prices": {
+      "mainnet": {
+        "usdRate": "0:530d2b763acf8195df060028f76c98fcb254d01c1c86b4636384c06b2071ebaf",
+        "floorUsd": "10000000",
+        "floorGram": "9565513780"
+      },
+      "testnet": {
+        "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+        "floorUsd": "100000",
+        "floorGram": "95655138"
+      }
+    },
+    "storage": "treasury: address, prices: ^BoardPrices {usdRate: address, floorUsd: coins, floorGram: coins}, proposalCount: uint8, proposals: dict uint256 (the record) → Place {expiresAt: uint32, paid: coins, nodeKey: uint256, nodesSeq: uint32, nodesAt: uint32, nodes: ^NodeList?}",
+    "getMethods": [
+      "params",
+      "minValues",
+      "proposals"
+    ],
+    "getMethodsNote": "params() = (treasury, usdRate, floorUsd, floorGram, PROPOSAL_TERM, MAX_PROPOSALS, NODES_PER_PLACE, NODES_INTERVAL, NODES_WINDOW, NODES_FUND_WRITES); minValues() = (propose budget, rentAhead, nodesFees) in GRAM: the price at the rate and rateFees of UsdRate come on top of a Propose; nodesFees is the worst of one SetNodes — its gas and the import with the StateInit of the Board beside it — and the Board holds it above rentAhead and its debt, after the import, to take one; proposals() = the places with their nodes",
+    "retired": {
+      "Announce": {
+        "op": "0x47510071",
+        "note": "an open node as a paid backup entry into the network (128 places, 7 days, 0.1 $ each, the place of a wallet); removed before mainnet (17.11.2026) with those places, their prices (nodeUsd, nodeGram), the refusals 406 and 434 and the get method nodes. The nodes of the Board are now the lists of the curator places, written by SetNodes"
+      }
+    }
+  },
+  "tonReserved41": {
+    "note": "Codes of the family of store edition 4.1, reserved forever (§2). All lie in 0x4750xxxx; new message codes of dodged-open-1 use 0x4751xxxx. The Invoice tag 0x47504932 of dodged-open-1 also lies in 0x4750xxxx and is none of these codes.",
+    "codes": {
+      "Approve": "0x47500001",
+      "DeployPlatform": "0x47500002",
+      "Hide": "0x47500003",
+      "RootSetConfig": "0x47500004",
+      "SetCatalog": "0x47500005",
+      "SetRewardTerms": "0x47500006",
+      "Points": "0x47500007",
+      "ConfigureGame": "0x47500010",
+      "SetHidden": "0x47500011",
+      "SetFees": "0x47500012",
+      "Purchase": "0x47500022",
+      "Publish": "0x47500030",
+      "SetTerms": "0x47500036",
+      "SetFrozen": "0x47500038",
+      "SetKeys": "0x47500039",
+      "Grant": "0x47500040",
+      "AlreadyPaid": "0x47500041",
+      "PurchaseRefund": "0x47500042",
+      "ProveReceipt": "0x47500043",
+      "ReceiptProof": "0x47500044",
+      "PaymentShare": "0x47500045",
+      "ReferralBind": "0x47500050",
+      "ReferralHop": "0x47500051",
+      "ReferralShare": "0x47500052",
+      "AddDeviceKey": "0x47500054",
+      "PlayedSigned": "0x47500055",
+      "Distribute": "0x47500056",
+      "RemoveDeviceKey": "0x47500057",
+      "ServedSigned": "0x47500058",
+      "RewardShare": "0x47500059",
+      "RegPublish": "0x47500060",
+      "RegRevoke": "0x47500061",
+      "SubShare": "0x47500070",
+      "Invoice (GPIV)": "0x47504956",
+      "Played (GPPL)": "0x4750504c",
+      "Served (GPSV)": "0x47505356"
+    }
+  },
+  "alpn": {
+    "dodged/blobs/1": "a subset of the iroh-blobs 0.104 wire: Get with ranges and Observe; other requests are refused (§5.1)",
+    "dodged/outboard/1": "SHOULD: request = 32-byte hash; reply = len u64 LE ‖ bao tree pre-order (16 KiB groups), or a stream reset with a code below (§5.1)",
+    "dodged/peers/1": "the directory of seeders on open nodes: one request and one response per stream, each len u16 LE ‖ canonical CBOR; Register, Find, Probe (§5.4)",
+    "dodged/changes/1": "change offers of a game: request = GameKey 32 bytes; response = len u16 LE ‖ canonical CBOR [offer] 0 to 32, at most 32 911 bytes; reset codes as peers/1 (§5.5)"
+  },
+  "outboardResetCodes": {
+    "1": "no object",
+    "2": "busy"
+  },
+  "datagrams": {
+    "demux": {
+      "d": "first byte: KRPC of Mainline DHT (BEP 5)",
+      "DGWHO1": "first six bytes: the who-are-you datagram on the shared DHT port",
+      "DGSRV1": "first six bytes: the game server beacon, on a server that answers it on its DHT port"
+    },
+    "magics": {
+      "DGWHO1": "who-are-you: request = magic ‖ nonce 16 ‖ zeros up to 1100 bytes (≤ 1200); reply = magic ‖ len u16 LE ‖ record ‖ sig 64, not longer than the request (§5.3)",
+      "DGSRV1": "game server beacon: request = magic ‖ nonce 16 ‖ zeros (≤ 1200); reply = magic ‖ nonce 16 ‖ key 32 ‖ info_len u16 LE ‖ info (I-JSON) ‖ sig 64, not longer than the request (§9)"
+    }
+  },
+  "labels": {
+    "dodged/content/2\u0000": "contentKey(R) = SHA-1(label ‖ R), R = manifestHash (§5.2)",
+    "dodged/servers/2\u0000": "serverKey(G) = SHA-1(label ‖ G), G = GameKey (§5.2)",
+    "dodged/whoami/2\u0000": "DGWHO1: sig = Ed25519(node key, label ‖ record) (§5.3)",
+    "dodged/open/1\u0000": "openKey = SHA-1(label): the DHT key every open node announces (§5.4)",
+    "dodged/peers/1\u0000": "peers/1: sig = Ed25519(node key, label ‖ record) of a seeder's record (§5.4)",
+    "dodged/peers-order/1\u0000": "SHA-256(label ‖ root ‖ endpointId): the order of the open nodes of a release root, the smaller value first (§5.4)",
+    "dodged/beacon/1\u0000": "DGSRV1: sig = Ed25519(key, label ‖ all reply bytes before sig) (§9)",
+    "dodged/server-key/2\u0000": "server key fingerprint = SHA-256(label ‖ key) (§9)",
+    "dodged/server-hello/1\u0000": "server_hello = key 32 ‖ Ed25519(key, label ‖ client_nonce 32): the server proves to the game that it holds the key of the fingerprint, before the game asks for a ticket (§9)",
+    "dodged/ticket/3\u0000": "ticket/3: the signed part starts with it (§8)",
+    "dodged/change/1\u0000": "change offer: sig = Ed25519(device key of the delegation, label ‖ record) (§5.5)",
+    "dodged/changes/1\u0000": "changesRoot(G) = BLAKE3(label ‖ G), G = GameKey: announced and looked up as a release root (§5.5)",
+    "dodged/v1/account-id\u0000": "playerId = dg_ ‖ first 29 hex of SHA-256(label ‖ wallet key) (§2); a formula of an earlier version, unchanged",
+    "dodged/v1/deleg": "Delegation record cell: BLAKE3(label ‖ wallet key ‖ seq BE), no zero byte (docs/identity-and-signatures.md); unchanged"
+  },
+  "link": "dodged://<network>/<GameKey hex>",
+  "manifestFormat": 3,
+  "kind": {
+    "game": "a game: payload.entrypoint, payload.content (§4)",
+    "curator-list": "a curator list: payload.list, payload.objects; price 0, invoiceKey 0 (§4, §6)",
+    "launcher": "the launcher: payload as for a game (§4)"
+  },
+  "requires": {
+    "native-windows-x64/1": "the developer's EXE, the only executable kind of v1 (§7.1)",
+    "byoa/1": "original assets: original-assets.json version 1, prepare ABI 1, read-only handles (§4)",
+    "blocks/1": "content.json (and payload.source) in blocks: files, blocks, packs; a block is stored by a codec of blockCodecs (§4)",
+    "deps/1": "record dependencies: a data-only game package without entrypoint, or a game mounting installed files of up to 4 records named in payload.uses read-only (§4, §7.2)"
+  },
+  "blockCodecs": {
+    "raw": "the block as it is: stored = size (§4)",
+    "zstd": "one zstd frame (RFC 8878) of exactly size bytes: no dictionary, no checksum, window at most 16 MiB (§4)"
+  },
+  "permissions": {
+    "internet": "internet access (§7.1)",
+    "lan": "local network access (§7.1)",
+    "clipboard": "clipboard access (§7.1)"
+  },
+  "curatorLabels": {
+    "unacceptable": "unacceptable content: the record goes to the end of the showcase with the mark; nothing is hidden or blocked",
+    "approve": "a launcher release: built from payload.source, matched payload.content (a PE by its Authenticode digest), the changes were read; only with rel (its manifestHash) and release (its releaseId), else an unknown label",
+    "object": "an objection to a launcher release; only with rel and exactly one of built (the BLAKE3 digest of the curator's own build) or at (1 to 8 file line ranges), with no free text, else an unknown label"
+  },
+  "contextSchema": 1,
+  "sdk": {
+    "frameVersion": 1,
+    "maxFrameBytes": 65536,
+    "frameKinds": {
+      "1": "Hello",
+      "2": "Welcome",
+      "3": "call",
+      "4": "reply"
+    },
+    "methods": {
+      "1": "get_persona",
+      "2": "get_auth_ticket",
+      "3": "pay_invoice",
+      "4": "check_receipt",
+      "5": "get_vip"
+    },
+    "featureBits": {
+      "0": "get_persona",
+      "1": "get_auth_ticket",
+      "2": "pay_invoice",
+      "3": "check_receipt",
+      "4": "get_vip"
+    },
+    "errors": {
+      "1": "NO_ACCESS",
+      "2": "NO_CONSENT",
+      "3": "RATE_LIMITED",
+      "4": "NOT_FRIEND: reserved for the friends services (docs/sdk-services-design.md); no method of v1 answers it",
+      "5": "UNAVAILABLE",
+      "6": "BAD_ARGS",
+      "7": "UNSUPPORTED",
+      "8": "NO_ACCOUNT"
+    },
+    "helloKeys": {
+      "1": "version: the frame version the game speaks"
+    },
+    "welcomeKeys": {
+      "1": "version: the frame version of the launcher; when it is not the game's, the launcher closes the channel after Welcome",
+      "2": "features",
+      "3": "limits",
+      "4": "gameKey (32 bytes)"
+    },
+    "limitsKeys": {
+      "1": "calls at once",
+      "2": "calls per second",
+      "3": "tickets per minute"
+    },
+    "receiptKey": "of a repeatable invoice: SHA-256(0x00 ‖ 0x50 ‖ item 32 bytes BE ‖ nonce u64 BE), the hash of the TON cell {item: uint256, queryId: uint64}; of a one-time invoice: item (§7.3)",
+    "receiptPollSeconds": 5
+  },
+  "delegation": {
+    "signData": "cell",
+    "domain": "dodged",
+    "cellTag": "0x64670101",
+    "rights": {
+      "0": "reserved (social layer)",
+      "1": "reserved (social layer)",
+      "2": "reserved (social layer)",
+      "3": "reserved (social layer)",
+      "4": "GAME_LOGIN",
+      "6": "PROPOSE: the device key signs change offers (§5.5); bit 5 is reserved"
+    },
+    "encKey": "reserved for the friends services (docs/sdk-services-design.md): zero in v1, signed and carried in the ticket all the same",
+    "maxRevoked": 16,
+    "maxLifetimeSeconds": 2592000
+  },
+  "ticket": {
+    "version": 3,
+    "firstByte": "0x03",
+    "clockToleranceSeconds": 86400,
+    "serverNonceSeconds": 60
+  },
+  "whoami": {
+    "recordKeys": {
+      "1": "endpointId (32 bytes)",
+      "2": "nonce (16 bytes)",
+      "3": "[addr], 1 to 8",
+      "4": "tipWallet (32 bytes, chain 0), optional",
+      "5": "relayUrl (text, at most 255 bytes, http or https), optional"
+    },
+    "addressFamilies": {
+      "4": "IPv4: af u8 ‖ ip 4 ‖ port u16 BE",
+      "6": "IPv6: af u8 ‖ ip 16 ‖ port u16 BE"
+    }
+  },
+  "peers": {
+    "recordKeys": {
+      "1": "endpointId (32 bytes)",
+      "2": "expires (unix seconds)",
+      "4": "tipWallet (32 bytes, chain 0), optional",
+      "5": "relayUrl (text, at most 255 bytes, http or https), optional"
+    },
+    "requests": {
+      "1": "Register { 2: [root 32 bytes] 1 to 64, 3: signed record }",
+      "2": "Find { 2: root 32 bytes }",
+      "3": "Probe { 2: dhtPort }"
+    },
+    "responses": {
+      "1": "Registered { 2: ok bool }",
+      "2": "Peers { 2: [signed record] 0 to 32 }",
+      "3": "Probed { 2: ok bool }"
+    },
+    "resetCodes": {
+      "1": "not a request of peers/1",
+      "2": "busy: a limit of the open node"
+    }
+  },
+  "changes": {
+    "recordKeys": {
+      "1": "gameKey (32 bytes)",
+      "2": "slot (0 to 7)",
+      "3": "signedAt (unix seconds)",
+      "4": "delegation (bytes of §8)",
+      "5": "parent (32 bytes), optional",
+      "6": "source { 1: blake3 (32 bytes), 2: size }, optional; without 5 and 6 the offer is a revocation"
+    },
+    "maxOfferBytes": 1024,
+    "maxOffers": 32,
+    "maxResponseBytes": 32911,
+    "slots": 8,
+    "maxAgeSeconds": 2592000,
+    "resetCodes": {
+      "1": "not a request of changes/1",
+      "2": "busy"
+    }
+  },
+  "beaconInfoRequired": [
+    "gameKey",
+    "gamePort",
+    "name",
+    "players",
+    "maxPlayers"
+  ],
+  "reserved": {
+    "note": "Kept for the SDK services of docs/sdk-services-design.md §7: a design, not implemented. A reserved value is used for nothing else; whoever meets one treats it as unknown (§1).",
+    "sdkMethods": {
+      "6": "list_servers",
+      "7": "mark_server",
+      "8": "get_friends",
+      "9": "set_presence",
+      "10": "invite",
+      "11": "next_events",
+      "12": "host_start",
+      "13": "host_stop"
+    },
+    "sdkFeatureBits": "bits 5–12 (list_servers … host_stop): bit i is method i + 1; bit 4 is get_vip",
+    "sdkFrameKinds": {
+      "5": "kept unused: events are polled (next_events)"
+    },
+    "sdkWelcomeKeys": {
+      "5": "consents",
+      "6": "client",
+      "7–15": "kept"
+    },
+    "sdkLimitsKeys": {
+      "4": "invites per minute",
+      "5": "seconds between server queries"
+    },
+    "delegationRights": {
+      "2": "FRIEND",
+      "5": "PUBLIC_RECORD",
+      "0, 1, 3": "never granted"
+    },
+    "labels": [
+      "dodged/record/1\u0000",
+      "dodged/record-cell/1\u0000",
+      "dodged/slot/1\u0000",
+      "dodged/friend-code/1\u0000"
+    ],
+    "alpn": [
+      "dodged/records/1",
+      "dodged/game/1"
+    ],
+    "link": "dodged://<network>/friend/<code>: a second path segment that is not a GameKey",
+    "recordKinds": {
+      "1": "friend",
+      "2": "presence",
+      "3": "poll",
+      "4–15": "kept"
+    },
+    "contextKeys": [
+      "connectSession",
+      "joinFrom"
+    ],
+    "manifest": [
+      "page.presence",
+      "permissions.host",
+      "page.achievements",
+      "page.polls"
+    ],
+    "beaconInfo": [
+      "map",
+      "version",
+      "tags",
+      "password",
+      "host",
+      "tickets"
+    ]
+  },
+  "retired": {
+    "note": "Values of the launcher before protocol v1 (replaced in steps N1–N3, L3). Never reused with another meaning.",
+    "GPWHO1": "replaced by GPWHO2",
+    "GPWHO2": "replaced by DGWHO1",
+    "gp_delegation#67700101": "the delegation schema, replaced by dodged_delegation#64670101",
+    "GPSRV1": "replaced by GPSRV2",
+    "GPSRV2": "replaced by DGSRV1",
+    "dodged/gpsrv/2\u0000": "replaced by dodged/beacon/1\u0000",
+    "dodged/v1/content": "replaced by dodged/content/2\u0000",
+    "dodged/v1/servers": "replaced by dodged/servers/2\u0000",
+    "dodged/ticket/2\u0000": "replaced by dodged/ticket/3\u0000",
+    "dodged/swarm-ctl/1": "replaced by dodged/outboard/1"
+  }
+}

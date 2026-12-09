@@ -1,0 +1,83 @@
+{
+  "case": "в возражении 9 мест",
+  "verdict": "bad",
+  "reason": "§6: мест в одном возражении — от 1 до 8",
+  "error": "a label names more than 8 places",
+  "manifest": {
+    "format": 3,
+    "kind": "curator-list",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "2026-11-10",
+    "requires": [],
+    "permissions": {},
+    "page": {
+      "title": "Список куратора"
+    },
+    "payload": {
+      "list": "$list",
+      "objects": [
+        {
+          "blake3": "2828282828282828282828282828282828282828282828282828282828282828",
+          "size": 2048
+        }
+      ]
+    }
+  },
+  "list": {
+    "picks": [],
+    "labels": [
+      {
+        "target": "4444444444444444444444444444444444444444444444444444444444444444",
+        "rel": "5555555555555555555555555555555555555555555555555555555555555555",
+        "val": "object",
+        "at": [
+          {
+            "path": "launcher/src/file0.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file1.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file2.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file3.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file4.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file5.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file6.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file7.rs",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "path": "launcher/src/file8.rs",
+            "from": 1,
+            "to": 2
+          }
+        ]
+      }
+    ]
+  }
+}

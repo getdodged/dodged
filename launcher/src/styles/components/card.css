@@ -1,0 +1,108 @@
+/*
+ * Карточка — матовое стекло, уровень 1 (материал в materials.css).
+ * Состав: шапка .card-head → тонкий светлый разделитель → строки (rows.css)
+ * или блоки. Блоки идут с шагом 16; карточка со своей сеткой выключает шаг:
+ * `--card-step: 0`.
+ * Карточка в карточке не поднимается: группы внутри разделяют подложкой
+ * (.group) и воздухом.
+ * Карточка может знать свою ширину: страница объявляет свои карточки
+ * контейнером `card` (`container: card / inline-size`) — тогда узкой
+ * карточке ряд кнопок встаёт во всю ширину (button.css), а свои складывания
+ * страница пишет `@container card (…)`. Сейчас так делает страница игры.
+ *   .card-head   шапка: заголовок (h2–h4 или strong; внутри него бывает значок
+ *                или чип), справа — уточнение .card-note, чип или кнопка.
+ *                Когда правой части тесно, она переходит под заголовок.
+ *   .group       группа на подложке
+ *   .w, .wh      панель со своей шапкой-полосой (строки списка без полей)
+ * Граница карточки одна — кромка --glass-edge; тень только снизу.
+ */
+/* Внутренний отступ — 24, в содержимом уже 520px — 16 (§3). */
+.detail-card,
+.w {
+  --card-pad: var(--s-24);
+}
+@container page (max-width: 520px) {
+  .detail-card,
+  .w {
+    --card-pad: var(--s-16);
+  }
+}
+.detail-card {
+  /* В потоке страницы карточки идут с шагом 24. */
+  margin-top: var(--s-24);
+  padding: var(--card-pad);
+  border-radius: var(--r-card);
+}
+.detail-card > * + * {
+  margin-top: var(--card-step, var(--s-16));
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-16);
+  margin-bottom: var(--s-4);
+  padding-bottom: var(--s-12);
+  border-bottom: 1px solid var(--strip-edge);
+}
+/* Шапка первой в карточке — полоса во всю ширину с разделителем до краёв.
+   В шапке — заголовок, справа не больше одной метки и одного действия. */
+.detail-card > .card-head:first-child {
+  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) var(--s-16);
+  padding: var(--s-16) var(--card-pad);
+  border-bottom: 1px solid var(--strip-edge);
+  border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0;
+  background: var(--sheen);
+}
+/* Текстовое уточнение стоит с заголовком на одной базовой линии. */
+.card-head:has(> .card-note) {
+  align-items: baseline;
+}
+/* Вид заголовка не зависит от его уровня: уровень задаёт структура экрана. */
+.card-head :is(h2, h3, h4, strong) {
+  margin: 0;
+  font: var(--type-card);
+}
+.card-head :is(h2, h3, h4) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+}
+/* Заголовок занимает свободную ширину. После знака он сжимается рядом с
+   ним (до 9em), а не уходит на новую строку. */
+.card-head > :is(h2, h3, h4, strong, .head-title) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.card-head > * + :is(h2, h3, h4, strong) {
+  flex-basis: 9em;
+}
+.group {
+  padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-item);
+  background: var(--row);
+}
+
+/* Панель (.w) — та же карточка-стекло другой формы: блоки внутри задают
+   свои поля, шапка .wh — полоса во всю ширину, как у первой .card-head.
+   Граница одна — кромка; тень снизу. */
+.w {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-card);
+  background: var(--glass);
+  box-shadow: var(--lift-1);
+}
+.wh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-16);
+  padding: var(--s-16) var(--card-pad);
+  border-bottom: 1px solid var(--strip-edge);
+  background: var(--sheen);
+}

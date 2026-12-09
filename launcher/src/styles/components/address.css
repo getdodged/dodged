@@ -1,0 +1,28 @@
+/*
+ * Адрес (Address.tsx, docs/design-system.md §7) — адрес TON или хеш:
+ * значение --mono 13 и за ним прозрачные кнопки-значки round-button.small
+ * (button.css): «скопировать» и «↗ в обозревателе». Мишень 32.
+ *   .hash          значение с кнопками, в строке текста
+ */
+.hash {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.hash > code,
+.hash > .text-button > code {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: var(--code-size);
+  font-weight: 400;
+}
+.hash > code {
+  margin-right: var(--s-4);
+}
+.hash > .round-button.small > svg {
+  width: 14px;
+  height: 14px;
+}

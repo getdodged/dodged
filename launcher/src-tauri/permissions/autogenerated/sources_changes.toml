@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-changes"
+description = "Enables the sources_changes command without any pre-configured scope."
+commands.allow = ["sources_changes"]
+
+[[permission]]
+identifier = "deny-sources-changes"
+description = "Denies the sources_changes command without any pre-configured scope."
+commands.deny = ["sources_changes"]

@@ -1,0 +1,26 @@
+# cargo fuzz targets of the L1 parsers (docs/ton-liteserver-proofs.md, §8 test 6).
+# Own workspace: not built by `cargo test --workspace`.
+[package]
+name = "dodged-ton-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+dodged-ton = { path = ".." }
+tonlib-core = "=0.26.11"
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "lite_answers"
+path = "fuzz_targets/lite_answers.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,190 @@
+/*
+ * Уведомление (docs/design-system.md, §7, §9) — одна плашка на все случаи:
+ * справка, итог действия, предупреждение, тревога, строка состояния.
+ * Защита пользователя, а не только оформление: тон состояния и значок.
+ *   .notice        справка (синяя, «i»)
+ *   .notice.good   готово, подтверждено (зелёная, «✓»)
+ *   .notice.warn   предупреждение: ждёт, требует внимания (жёлтая, «!»)
+ *   .notice.bad    тревога, ошибка, отказ (красная, «!»)
+ *   .small         только в плитке и строке: та же форма мельче
+ * Вид — «вдавлено внутрь»: приглушённая заливка тона, тень внутрь сверху и
+ * свет снизу (--sunken), обводки нет ни в одной теме.
+ * Раскладка одна: значок 24 слева по центру первой строки текста; поля
+ * 12 / 16, радиус --r-item. Первая фраза (<strong>, h2, h3) — 700 блоком
+ * над текстом. Действие — последний ребёнок (button или .actions): оно
+ * стоит справа на линии первой строки, текст — слева во всю оставшуюся
+ * ширину, длинное значение (путь, хеш) переносится под первой строкой.
+ * Подряд стоящие уведомления — через 8. Цвет текста закреплён
+ * (!important): правило страницы вида «.карточка p { color }» не должно
+ * сделать тревогу бледной.
+ */
+.notice {
+  --notice-text: var(--notice-info-ink);
+  --notice-soft: var(--notice-info-bg);
+  --notice-hi: var(--blue-hi);
+  --notice-lo: var(--blue-lo);
+  /* Высота первой строки: по ней центрируются значок и действие. */
+  --notice-line: 22px;
+  --notice-pad: var(--s-12);
+  --notice-icon: 24px;
+  position: relative;
+  display: block;
+  padding: var(--notice-pad) var(--s-16) var(--notice-pad)
+    calc(var(--s-16) + var(--notice-icon) + var(--s-12));
+  border: 0;
+  border-radius: var(--r-item);
+  background: var(--notice-soft);
+  box-shadow: var(--sunken);
+  color: var(--notice-text) !important;
+  font: var(--type-text);
+}
+.notice:not(.small) + .notice:not(.small) {
+  margin-top: var(--s-8);
+}
+.notice.good {
+  --notice-text: var(--notice-good-ink);
+  --notice-soft: var(--notice-good-bg);
+  --notice-hi: var(--green-hi);
+  --notice-lo: var(--green-lo);
+}
+.notice.warn {
+  --notice-text: var(--notice-warn-ink);
+  --notice-soft: var(--notice-warn-bg);
+  --notice-hi: var(--orange-hi);
+  --notice-lo: var(--orange-lo);
+}
+.notice.bad {
+  --notice-text: var(--notice-bad-ink);
+  --notice-soft: var(--notice-bad-bg);
+  --notice-hi: var(--bad-hi);
+  --notice-lo: var(--bad);
+}
+/* Сфера-значок: круг с градиентом и бликом сверху, без обводки; для
+   чтения с экрана пуст. Центр — на середине первой строки текста. */
+.notice::before {
+  content: "i" / "";
+  position: absolute;
+  top: calc(var(--notice-pad) + (var(--notice-line) - var(--notice-icon)) / 2);
+  left: var(--s-16);
+  display: grid;
+  place-items: center;
+  width: var(--notice-icon);
+  height: var(--notice-icon);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--w-78), transparent) 16% 8% / 68% 42% no-repeat,
+    linear-gradient(180deg, var(--notice-hi), var(--notice-lo));
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.notice.good::before {
+  content: "✓" / "";
+}
+.notice:is(.warn, .bad)::before {
+  content: "!" / "";
+}
+/* Малая плашка (плитка, строка списка): та же форма мельче; в несколько
+   строк она остаётся скруглённым прямоугольником, а не пилюлей. */
+.notice.small {
+  --notice-line: 18px;
+  --notice-pad: 3px;
+  --notice-icon: 18px;
+  display: inline-block;
+  padding: var(--notice-pad) var(--s-8) var(--notice-pad) 30px;
+  border-radius: var(--r-small);
+  font: var(--type-label);
+}
+.notice.small::before {
+  left: 6px;
+}
+.notice > :is(strong, h2, h3) {
+  display: block;
+  margin: 0;
+  font: var(--type-text);
+  font-weight: 700;
+}
+.notice.small > :is(strong, h2, h3) {
+  font: var(--type-label);
+  font-weight: 700;
+}
+.notice strong {
+  font-weight: 700;
+}
+.notice :is(p, li) {
+  color: inherit !important;
+}
+.notice > :is(strong, h2, h3, p) + p {
+  margin-top: var(--s-4);
+}
+.notice > * + :is(button, div),
+.notice .actions {
+  margin-top: var(--s-12);
+}
+.notice > ul {
+  margin: 0;
+  padding-left: var(--s-16);
+}
+/* Действие последним: справа, по центру высоты текста (в одну строку — на
+   её линии). Текст и значение — в левой колонке, по строке на ребёнка;
+   действие занимает все строки колонки справа (пустые строки сетки высоты
+   не имеют) и своей высотой плашку не раздвигает (отрицательные поля). */
+.notice:has(> :is(button, .actions):last-child) {
+  --notice-pull: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--s-16);
+}
+.notice.small:has(> :is(button, .actions):last-child) {
+  --notice-pull: 4px;
+  display: inline-grid;
+  column-gap: var(--s-8);
+}
+.notice:has(> :is(button, .actions):last-child) > :not(:last-child) {
+  grid-column: 1;
+}
+.notice > :is(button, .actions):last-child {
+  grid-row: 1 / span 8;
+  grid-column: 2;
+  align-self: center;
+  margin: calc(-1 * var(--notice-pull)) 0;
+}
+/* Текстовая кнопка в действии («Не сейчас», «Понятно») — кнопка, а не
+   ссылка: без подчёркивания; в ряду — левее главной. */
+.notice > .text-button:last-child,
+.notice .actions .text-button {
+  text-decoration: none;
+}
+/* Узкое окно: действие — своей строкой под текстом, у правого края. */
+@media (max-width: 560px) {
+  .notice:has(> :is(button, .actions):last-child) {
+    display: block;
+  }
+  .notice > :is(button, .actions):last-child {
+    display: flex;
+    width: fit-content;
+    margin: var(--s-8) 0 0 auto;
+  }
+}
+/* Ссылка-кнопка в уведомлении — цветом его текста, поэтому подчёркнута
+   (§4: исключение для уведомления). */
+.notice .text-button {
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: normal;
+}
+@media (forced-colors: active) {
+  .notice {
+    border: 2px solid CanvasText;
+  }
+  .notice::before {
+    border: 1px solid CanvasText;
+  }
+}

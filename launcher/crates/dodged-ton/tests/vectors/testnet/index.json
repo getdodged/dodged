@@ -1,0 +1,139 @@
+{
+  "entries": [
+    {
+      "at": 1794891085,
+      "bytes": 184,
+      "file": "masterchain-info.bin",
+      "method": "getMasterchainInfo",
+      "note": "head",
+      "request_hex": "2ee6b589",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891086,
+      "bytes": 76928,
+      "file": "block-proof-init-0.bin",
+      "method": "getBlockProof",
+      "note": "chain step 0 from init_block",
+      "request_hex": "449cea8a00000000ffffffff00000000000000802cc081038c711614c06a513e026dd1456f2f01a3b5b412f5a99ff1b050e23e9b103231d9898c25a4599a33bea0b442e80ec3877461eaac824b497ebbbc670f7d077925d7",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891087,
+      "bytes": 77028,
+      "file": "block-proof-init-1.bin",
+      "method": "getBlockProof",
+      "note": "chain step 1 from init_block",
+      "request_hex": "449cea8a00000000ffffffff0000000000000080c7d98203e4b45b298de9f5f40af3bf694b49505fb5df8cfae1d666d9a8c09741c43e9165e8d62a8bb43d26eace11bb24433db7373dbef2fdee8b2875fe4a9318789759ee",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891941,
+      "bytes": 64516,
+      "file": "block-proof-head.bin",
+      "method": "getBlockProof",
+      "note": "last chain step 559 from key block 98419611",
+      "request_hex": "449cea8a00000000ffffffff00000000000000809bc3dd05b9b1b86ccf4ecb339f355bee9e3e9da2d32cc6488896fda666672e36cd23443c86dcd0e7c49ed8b38ef658fde616db5ca11a2169d5c3450277a0e4d417e855da",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891942,
+      "bytes": 9496,
+      "file": "account-store-root.bin",
+      "method": "getAccountState",
+      "note": "StoreRoot (spec/families/dodged-open-1/testnet.json): EQAGpra-eSBTsA8TGb5SX5AQaFtNFAoJXYOLXfYHBq6Szc-_",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf5420000000006a6b6be792053b00f1319be525f9010685b4d140a095d838b5df60706ae92cd",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891942,
+      "bytes": 9400,
+      "file": "account-game-sale-1.bin",
+      "method": "getAccountState",
+      "note": "GameSale gameId 1 (pending price): EQAmhDglgJd7HDrBAWww-nwAG_-Sud9uOjCH90YnT7fW8xIg",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf542000000002684382580977b1c3ac1016c30fa7c001bff92b9df6e3a3087f746274fb7d6f3",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891942,
+      "bytes": 9344,
+      "file": "account-game-sale-2.bin",
+      "method": "getAccountState",
+      "note": "GameSale gameId 2: EQCj1BrdC1tsC3DQnAT7PB0wCZFB2wtl8CV17svxM78ahZpn",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf54200000000a3d41add0b5b6c0b70d09c04fb3c1d30099141db0b65f02575eecbf133bf1a85",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891943,
+      "bytes": 5264,
+      "file": "account-receipt-paid.bin",
+      "method": "getAccountState",
+      "note": "Receipt key 0 of gameId 1, deployer, paid: EQBNT_14xwUoEfQcyBa6IYFhNJaZP4m9P9KiVcUPnQY4N6M4",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf542000000004d4ffd78c7052811f41cc816ba2181613496993f89bd3fd2a255c50f9d063837",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891943,
+      "bytes": 4188,
+      "file": "account-receipt-none.bin",
+      "method": "getAccountState",
+      "note": "Receipt key 0 of gameId 2, deployer, never paid: EQCylWQ-b_lvVwn4JFe_3oCYAm75z8_cuMfBYhHxRarH-xCD",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf54200000000b295643e6ff96f5709f82457bfde8098026ef9cfcfdcb8c7c16211f145aac7fb",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891943,
+      "bytes": 5716,
+      "file": "account-profile.bin",
+      "method": "getAccountState",
+      "note": "PlayerProfile of the deployer, with VIP: EQAvfezoYSFE0cS9rnkKq1QdCzJlPQEeNINsxv5-UXHXTpu2",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf542000000002f7dece8612144d1c4bdae790aab541d0b32653d011e34836cc6fe7e5171d74e",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891943,
+      "bytes": 5240,
+      "file": "account-wallet-v4r2.bin",
+      "method": "getAccountState",
+      "note": "deployer wallet V4R2: EQCnN83Tg5-r-2oxrQlUR7bnmNy8rekwQGOTS2WA2MGkJfLS",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf54200000000a737cdd3839fabfb6a31ad095447b6e798dcbcade9304063934b6580d8c1a425",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891943,
+      "bytes": 5028,
+      "file": "account-wallet-v5r1.bin",
+      "method": "getAccountState",
+      "note": "public V5R1 wallet (TON Center v3 walletStates): EQA0xZAOkssePxRNpE8iJ_s-pMclB1SyxcCO22k8RQu3qOsD",
+      "request_hex": "250e896bffffffff000000000000008027afde056eb58330927c5768d4ed08d24753a829980d0a394aac0a00b63248421bcf0c55e8f8889ca394af2fc77dbc74bef586dbbbbf9352b779e16738676d49a88bf5420000000034c5900e92cb1e3f144da44f2227fb3ea4c7250754b2c5c08edb693c450bb7a8",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    },
+    {
+      "at": 1794891944,
+      "bytes": 10540,
+      "file": "transactions.bin",
+      "method": "getTransactions",
+      "note": "history of account-store-root",
+      "request_hex": "a1e7401c080000000000000006a6b6be792053b00f1319be525f9010685b4d140a095d838b5df60706ae92cd4375737949640000392ebf9bd19f0200e05645c3f8a0607430362732d47500a3ec3e1f1ea8f3b946",
+      "server": "185.100.234.132:34724",
+      "server_key": "ef2c1f19dfcaf03138dde059b8d7dc7801741590ea30b5ae027d9ef13d6c8cc7"
+    }
+  ],
+  "head_seqno": 98479911,
+  "init_block_seqno": 58834988,
+  "network": "testnet",
+  "proof_chain_calls": 559,
+  "tool": "cargo run -p dodged-ton --example record_lite_vectors"
+}

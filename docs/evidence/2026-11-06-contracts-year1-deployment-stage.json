@@ -1,0 +1,80 @@
+{
+  "network": "testnet",
+  "family": "rev4.2-year1",
+  "observedAt": "2026-11-05T21:54:09.807Z",
+  "root": "0:ed3a6bd2bf88818a8b7e473f26ef9e907286a4cfbaed84306b4953ae05d6594b",
+  "nextGameId": 1,
+  "rewardTerms": {
+    "rewardBps": 0,
+    "pointsPerTon": 0,
+    "tMin": "50000000",
+    "pool": null
+  },
+  "addresses": {
+    "0": {
+      "address": "0:4aedf53d4531d827e6a3c26925898582006e5cfeb761e7602a24b8f52b1ba543",
+      "state": "active"
+    },
+    "1": {
+      "address": "0:50f1ff82a842ce8f3ada53b3025204fa89742c244fcf4007f4800984f64d0d1c",
+      "state": "uninitialized"
+    },
+    "2": {
+      "address": "0:f3f8c0c4fa1e5306fd09ddb231ade690b840fafc19fd571ced40ed9cc2c3408c",
+      "state": "uninitialized"
+    }
+  },
+  "codes": {
+    "storeRoot": {
+      "address": "0:ed3a6bd2bf88818a8b7e473f26ef9e907286a4cfbaed84306b4953ae05d6594b",
+      "state": "active",
+      "expected": "518e3090ba5a7bd9deffd26e35487477da209055e97b6ed48fa6d7687aa8fc0a",
+      "actual": "518e3090ba5a7bd9deffd26e35487477da209055e97b6ed48fa6d7687aa8fc0a",
+      "matches": true
+    },
+    "updateRegistry": {
+      "address": "0:093f81def1600ac6280292d363c3af2df09ab110c7ae90f63d9de0cef07f7dcb",
+      "state": "active",
+      "expected": "bf8dec2c6f2c099c1ba976d4fe5fe6f87353f2f515a69258b12a00f40db12b7b",
+      "actual": "bf8dec2c6f2c099c1ba976d4fe5fe6f87353f2f515a69258b12a00f40db12b7b",
+      "matches": true
+    }
+  },
+  "userWalletTransactionsSent": 0,
+  "gamePublicationPending": true,
+  "deployerBalance": "4943949911",
+  "recentRootTransactions": [
+    {
+      "hash": "13d8d5324cf20423eb148d65fdaa2733663f4745fc101e1064333e5cda74cc4b",
+      "time": 1793915420,
+      "opcode": "47500001",
+      "aborted": true,
+      "exitCode": 9,
+      "fees": "96966"
+    },
+    {
+      "hash": "faa655d32197e3abc4bbc094bdfe43f426aee13bc71863f46a119fb46731f5ce",
+      "time": 1793915382,
+      "opcode": null,
+      "aborted": false,
+      "exitCode": 0,
+      "fees": "197555"
+    },
+    {
+      "hash": "e5105d352e9f3a503c9d490dd21dd58d59b5b7d18754ec10ea3290a63394d7ea",
+      "time": 1793915382,
+      "opcode": "47500002",
+      "aborted": false,
+      "exitCode": 0,
+      "fees": "2215983"
+    },
+    {
+      "hash": "b9dc7f7a9677b3face525af0a8cd0e568d01fe1c0701336e51fe2023a9a31ccf",
+      "time": 1793915367,
+      "opcode": null,
+      "aborted": false,
+      "exitCode": 0,
+      "fees": "175334"
+    }
+  ]
+}

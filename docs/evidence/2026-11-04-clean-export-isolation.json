@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-04T15:10:18+00:00",
+  "fixture": "player-isolation",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_binary": {
+    "file": "Godot_v4.7.2-stable_win64.exe",
+    "size": 180858888,
+    "sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+  },
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 5032,
+    "sha256": "1e6c9aed1307095fdf70165944ca02dd5fb6d24d9589db7eae88840a130ed1e0"
+  },
+  "probe": {
+    "file": "sandbox_probe.exe",
+    "sha256": "18cb7d514943b639d72c61ca54ede83a2bddb59af9ca3d07d89bd7801b763ed9"
+  },
+  "runs": {
+    "headless": {
+      "checks": {
+        "config_loaded": true,
+        "dynamic_script": true,
+        "outside_list_denied": true,
+        "outside_read_denied": true,
+        "outside_write_denied": true,
+        "readonly_write_denied": true,
+        "resource_roundtrip": true,
+        "save_roundtrip": true,
+        "sibling_list_denied": true,
+        "sibling_read_denied": true,
+        "sibling_write_denied": true,
+        "temp_roundtrip": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-isolation-20261104T151007849696Z/sandbox-headless/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382786180771636,
+        "elapsedMs": 200,
+        "exitCode": 0,
+        "fixture": "player-isolation",
+        "pid": 40232,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "headless",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-isolation-20261104T151007849696Z\\sandbox-headless"
+    }
+  },
+  "passed": true
+}

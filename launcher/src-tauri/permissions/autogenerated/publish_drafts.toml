@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-drafts"
+description = "Enables the publish_drafts command without any pre-configured scope."
+commands.allow = ["publish_drafts"]
+
+[[permission]]
+identifier = "deny-publish-drafts"
+description = "Denies the publish_drafts command without any pre-configured scope."
+commands.deny = ["publish_drafts"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-seeder-wallet"
+description = "Enables the set_seeder_wallet command without any pre-configured scope."
+commands.allow = ["set_seeder_wallet"]
+
+[[permission]]
+identifier = "deny-set-seeder-wallet"
+description = "Denies the set_seeder_wallet command without any pre-configured scope."
+commands.deny = ["set_seeder_wallet"]

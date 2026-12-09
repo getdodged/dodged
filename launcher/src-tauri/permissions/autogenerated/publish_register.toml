@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-register"
+description = "Enables the publish_register command without any pre-configured scope."
+commands.allow = ["publish_register"]
+
+[[permission]]
+identifier = "deny-publish-register"
+description = "Denies the publish_register command without any pre-configured scope."
+commands.deny = ["publish_register"]

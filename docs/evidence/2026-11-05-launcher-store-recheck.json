@@ -1,0 +1,114 @@
+﻿{
+    "date":  "2026-11-05",
+    "scope":  "Store working-tree source review; no installer build or deployment",
+    "sources":  [
+                    {
+                        "path":  "launcher/src/App.tsx",
+                        "sha256":  "9e85ab48eb4a2e49f5a641630ed00c9450b2b25147b6663ae13697155788051c"
+                    },
+                    {
+                        "path":  "launcher/src/Wallet.tsx",
+                        "sha256":  "a3c93cc7b7c362b4628bf07c69ff4fcf6e142e7be9c978dd79f93f7a72b10d6c"
+                    },
+                    {
+                        "path":  "launcher/src/TonTestnet.tsx",
+                        "sha256":  "76cb88b2bfb33de40b7024ecc218d71d6caa97492c6e990bd70bb504faf839e8"
+                    },
+                    {
+                        "path":  "launcher/src/RemoveGameDialog.tsx",
+                        "sha256":  "d1a59c5fc7d5c88a021a5d6b03112c5b99003914719e796be12a74437e648649"
+                    },
+                    {
+                        "path":  "launcher/src/GameDetails.tsx",
+                        "sha256":  "e74f272b20170cf4ea4aaef8089557a3f499b19b073a652796681780e741e058"
+                    },
+                    {
+                        "path":  "launcher/crates/dodged-core/src/lib.rs",
+                        "sha256":  "80d2100db7447ca85576dce4f9057edc0683c98f8c1b274399210ac61ea6c0b6"
+                    },
+                    {
+                        "path":  "launcher/crates/dodged-core/src/library.rs",
+                        "sha256":  "71d8737a5b9a61a07c982f2acd801d6d96e8090bf22f2d12ea278391cfbbaf25"
+                    },
+                    {
+                        "path":  "launcher/crates/dodged-roles/src/lib.rs",
+                        "sha256":  "e64ce4ef6fb287449ad9d5da6fc1e75195a08a6144eefcc1ca28336176f86b14"
+                    },
+                    {
+                        "path":  "launcher/src-tauri/src/sharing_commands.rs",
+                        "sha256":  "661a6e3532c33c1f1b8a14cc5826bb625aed8caaf8bfbbf34ca5ea63616031c9"
+                    },
+                    {
+                        "path":  "launcher/src-tauri/src/sharing_commands/games.rs",
+                        "sha256":  "1c2deb986bf8b680d72ed42612eeb258b90621ea739b48c560a571993d6d274a"
+                    },
+                    {
+                        "path":  "launcher/src-tauri/src/sharing_commands/v2_tests.rs",
+                        "sha256":  "04f414c61636777f2c7156483a1e670229e9775b55250d3ab44943cb28d55dbd"
+                    },
+                    {
+                        "path":  "launcher/src-tauri/src/sharing_commands/catalog.rs",
+                        "sha256":  "7afe6b5b615f086a28db54dd22bfeb6e8f158f7c9a0059b4845948a851c3ee21"
+                    },
+                    {
+                        "path":  "launcher/src-tauri/tauri.conf.json",
+                        "sha256":  "cc77a03072c5962d5a3eb184e4ee1a74bd36ac1492fde4e51b377861e400d0dc"
+                    },
+                    {
+                        "path":  "launcher/src-tauri/windows/nsis/Russian.nsh",
+                        "sha256":  "eed1b12c0a9d31b60bc686e8879823585f65ec49492d76b921ce9451b0137f93"
+                    },
+                    {
+                        "path":  "launcher/src-tauri/windows/nsis/English.nsh",
+                        "sha256":  "6812c2115a2855c6c0fa344e74639923d492f73b846dc11de88bb1130f42255f"
+                    },
+                    {
+                        "path":  "launcher/tests/ui/launcher.spec.ts",
+                        "sha256":  "9436211db297af49fdd5847018f3b6621b621f201e2fb8062aa18bdd62655a2b"
+                    },
+                    {
+                        "path":  "launcher/tests/ui/native-install.spec.ts",
+                        "sha256":  "22e5d3c7f8303096ee0bd7300c4c0acdff7844e0efbbdc97096e45072505c4d3"
+                    },
+                    {
+                        "path":  "launcher/tests/ui/audit-regressions.spec.ts",
+                        "sha256":  "13ad1b0157f6f11f1afc10f88cbf04ca01fcf3306897e38bd5adf7b33eb81822"
+                    }
+                ],
+    "checks":  {
+                   "workspace_baseline":  {
+                                              "ignored":  14,
+                                              "passed":  363
+                                          },
+                   "tauri_final":  {
+                                       "ignored":  6,
+                                       "passed":  80
+                                   },
+                   "core_final":  {
+                                      "ignored":  2,
+                                      "passed":  77
+                                  },
+                   "roles_final":  {
+                                       "ignored":  0,
+                                       "passed":  16
+                                   },
+                   "own_native_e2e":  {
+                                          "passed":  2
+                                      },
+                   "playwright_full":  {
+                                           "passed":  60
+                                       },
+                   "playwright_profile_after_last_fix":  {
+                                                             "passed":  12,
+                                                             "new_cases":  2
+                                                         },
+                   "contracts_local":  {
+                                           "passed":  68
+                                       },
+                   "packaging_python":  {
+                                            "passed":  8
+                                        },
+                   "frontend_build":  "passed",
+                   "existing_dist_check":  "rejected: packaged launcher does not embed current runtime manifest"
+               }
+}

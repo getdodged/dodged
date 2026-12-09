@@ -1,0 +1,53 @@
+{
+  "warning": "PUBLIC TEST PHRASES. NEVER FUND. No user secret is used.",
+  "reference": {
+    "crypto": "@ton/crypto@3.3.0",
+    "ton": "@ton/ton@16.3.0",
+    "bip39": "BIP39 PBKDF2-HMAC-SHA512, empty passphrase, SLIP0010 path m/44'/607'/0'"
+  },
+  "vectors": [
+    {
+      "name": "public-bip39-12-zero-entropy",
+      "scheme": "bip39",
+      "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "publicKey": "7952e94118f34607c75e23258dd9220d66ccac5a3ee074125c25068e8107bfbf",
+      "v4r2": {
+        "address": "UQAzWZa6nM5mJev91wGc7VCSfBoIsYRqKJpV78N8Add9-RKY",
+        "rawAddress": "0:335996ba9cce6625ebfdd7019ced50927c1a08b1846a289a55efc37c01d77df9"
+      },
+      "v5r1": {
+        "address": "UQBHyu-oZVDHRYQ1-rKlGqpHy5yAqanPBirEQNMNOmfHLtaT",
+        "rawAddress": "0:47caefa86550c7458435fab2a51aaa47cb9c80a9a9cf062ac440d30d3a67c72e"
+      }
+    },
+    {
+      "name": "public-bip39-24-zero-entropy",
+      "scheme": "bip39",
+      "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "publicKey": "c6d2c947e552974c9f739fd7a02652519b8eef8cb9eef7867ac2e8f85777f244",
+      "v4r2": {
+        "address": "UQDOTGWodYYyrTkfGPECR7I9_B1-3BbF6Wzvgp0FIomdctqZ",
+        "rawAddress": "0:ce4c65a8758632ad391f18f10247b23dfc1d7edc16c5e96cef829d0522899d72"
+      },
+      "v5r1": {
+        "address": "UQC020bHeiUqqyw8BB4EttblmRidKkT_hnINJ-8rZCP0L1Dw",
+        "rawAddress": "0:b4db46c77a252aab2c3c041e04b6d6e599189d2a44ff86720d27ef2b6423f42f"
+      }
+    },
+    {
+      "name": "public-ton-crypto-vector",
+      "scheme": "ton",
+      "phrase": "dose ice enrich trigger test dove century still betray gas diet dune use other base gym mad law immense village world example praise game",
+      "publicKey": "c04ad1885c127fe863abb00752fa844e6439bb04f264d70de7cea580b32637ab",
+      "v4r2": {
+        "address": "UQDwzJzZsH2rII9Sv4krAGIhIn12pEhCj4LYcKa8jdXTdwhQ",
+        "rawAddress": "0:f0cc9cd9b07dab208f52bf892b006221227d76a448428f82d870a6bc8dd5d377"
+      },
+      "v5r1": {
+        "address": "UQDbuUzGbucJ6xkeLjr5O5s7A2u8xp-3DlxCbO8Lm3kwoXLR",
+        "rawAddress": "0:dbb94cc66ee709eb191e2e3af93b9b3b036bbcc69fb70e5c426cef0b9b7930a1"
+      }
+    }
+  ],
+  "ambiguousPhrase": "witness anchor convince weather warfare word song essence used park identify water roast become present orient agent ocean magic sister wall ridge forget coast"
+}

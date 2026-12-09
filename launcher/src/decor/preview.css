@@ -1,0 +1,76 @@
+/* Стили страницы предпросмотра. В приложение не подключаются.
+   Основа, материалы, кнопка и карточка — настоящие, из src/styles. */
+
+.preview {
+  display: grid;
+  gap: 48px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 24px 96px;
+}
+
+.preview-header,
+.preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.preview-row + .preview-row,
+.preview-card > .preview-row {
+  margin-top: 24px;
+}
+
+.preview-row--orbs {
+  gap: 72px;
+  padding: 32px 24px 48px;
+}
+
+.preview-section > h2,
+.preview-empty h1 {
+  margin: 0 0 24px;
+  font: var(--type-screen);
+  font-weight: 300;
+}
+
+.preview b {
+  font-weight: 700;
+}
+
+.preview-label {
+  margin: 0;
+  color: var(--ink-3);
+  font: var(--type-label);
+  letter-spacing: var(--label-tracking);
+}
+
+.preview-text {
+  max-width: 62ch;
+  margin: 0 0 12px;
+}
+
+.preview-text--2 {
+  color: var(--d-ink-2);
+}
+
+.preview-card {
+  max-width: 560px;
+}
+
+.preview-empty {
+  display: grid;
+  justify-items: center;
+  padding: 72px 24px 80px;
+  text-align: center;
+}
+
+.preview-empty h1 {
+  margin: 56px 0 12px;
+}
+
+.preview-empty p {
+  max-width: 44ch;
+  margin: 0 0 32px;
+  color: var(--d-ink-2);
+}

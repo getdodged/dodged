@@ -1,0 +1,315 @@
+/*
+ * Страница «Лаунчер» — защитный экран: «Работает сейчас» и карточка «Исходники»
+ * канонической записи — та же, что у игры (Sources.tsx); во вкладке «История» —
+ * шаги и открытый шаг (components/repository.css: строки-коммиты .repo-commit,
+ * открытый коммит .repo-commit-view, вкладки .repo-tabs, DiffView —
+ * components/diff.css). Здесь только то, что лаунчер добавляет в те же места:
+ *   .step-checks      отметки правила (✓ / ✗ / ◷ и фраза) списком в рамке
+ *   .step-more        «Хеши и адреса» в раскрытии: таблица подпись — значение
+ *   .step-deps        «Зависимости»: пакет · было → стало · что за изменение
+ *   .build-*          «Сборка»: два шага сверки воспроизводимой сборки (BuildPanel)
+ * Линии — --line, подложки — --surface и --panel. Строка в подвале —
+ * shell.css.
+ */
+
+.launcher-page {
+  --line: var(--strip-edge);
+  display: grid;
+  gap: var(--s-24);
+}
+.launcher-page > .detail-card {
+  margin-top: 0;
+}
+.launcher-page .strong {
+  font-weight: 800;
+}
+.launcher-page .thin {
+  font-weight: 300;
+}
+.launcher-page .row p {
+  max-width: 85ch;
+}
+
+/* Заголовок страницы «Лаунчер»: общий кегль h1, кнопка «Обновить список» справа. */
+.launcher-head .page-title > p {
+  max-width: 78ch;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--on-sky);
+}
+.launcher-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-12) var(--s-16);
+}
+
+/* Сфера (.orb — nav.css) на этой странице — плоская точка цвета состояния. */
+.l-orb {
+  color: var(--on-accent);
+}
+.l-neutral {
+  background: var(--gray-lo);
+}
+.l-accent {
+  background: var(--accent);
+}
+.l-hot {
+  background: var(--pink);
+}
+.l-good {
+  background: var(--green-lo);
+}
+.l-warn {
+  background: var(--orange-lo);
+}
+.l-bad {
+  background: var(--bad);
+}
+.launcher-page .l-orb {
+  width: 12px !important;
+  height: 12px !important;
+  margin: 6px 2px 0;
+  box-shadow: none;
+}
+.launcher-page .l-orb::after,
+.launcher-page .l-orb > * {
+  display: none;
+}
+
+/* «Работает сейчас»: строки без заливки; заголовок строки — 15 жирным. */
+.launcher-page .detail-card .row {
+  border-radius: 0;
+  background: none;
+}
+.launcher-page .detail-card .row h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+.launcher-page .detail-card .row h3.notice {
+  width: fit-content;
+}
+
+/* Тихое раскрытие: «Хеши и адреса» и технические детали запущенной версии. */
+.step-more > summary,
+.launcher-tech > summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.launcher-tech {
+  margin-top: var(--s-8);
+  padding-top: var(--s-12);
+  border-top: 1px solid var(--line);
+}
+.launcher-tech-body {
+  display: grid;
+  gap: var(--s-12);
+  margin-top: var(--s-12);
+}
+
+/* Отметки правила — как Checks у GitHub: ✓ / ✗ / ◷ и одна фраза. */
+.step-checks {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-small);
+  background: var(--surface);
+}
+.step-checks > h3 {
+  padding: var(--s-8) var(--s-16);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+/* Под строкой истории — в ряд; в открытом шаге — списком в рамке. */
+.launcher-rule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.launcher-rule > .check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.step-checks > .launcher-rule {
+  display: grid;
+  gap: 0;
+}
+.step-checks > .launcher-rule > .check {
+  padding: var(--s-8) var(--s-16);
+}
+.step-checks > .launcher-rule > .check + .check {
+  border-top: 1px solid var(--line);
+}
+.launcher-rule > .check > [role="img"] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--row-solid);
+  color: var(--ink-3);
+}
+.launcher-rule > .check.good > [role="img"] {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.launcher-rule > .check.bad > [role="img"] {
+  background: var(--bad-soft);
+  color: var(--bad-ink);
+}
+.launcher-rule > .check.bad {
+  color: var(--ink);
+  font-weight: 600;
+}
+.launcher-rule > .check.warn > [role="img"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* «Хеши и адреса»: таблица «подпись — значение» в рамке. */
+.step-facts {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-small);
+  background: var(--surface);
+}
+.step-facts > .row {
+  margin: 0;
+  padding: 8px var(--s-16);
+}
+.step-facts > .row + .row {
+  border-top: 1px solid var(--line);
+}
+.step-facts dt {
+  flex: 0 0 11em;
+  font: var(--type-label);
+  letter-spacing: var(--label-tracking);
+  color: var(--ink-3);
+}
+.step-facts dd {
+  flex: 1 1 16em;
+  min-width: 0;
+  color: var(--ink-deep);
+}
+
+/* «Зависимости» — таблица с линиями: пакет, было → стало, что за изменение. */
+.step-deps {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-small);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+}
+.step-deps th {
+  padding: var(--s-8) var(--s-12);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  font: var(--type-label);
+  letter-spacing: var(--label-tracking);
+  color: var(--ink-3);
+  text-align: left;
+}
+.step-deps td {
+  padding: var(--s-8) var(--s-12);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.step-deps tbody tr + tr > td {
+  border-top: 1px solid var(--line);
+}
+.step-deps .text-button {
+  text-align: left;
+}
+.deps-versions .was {
+  color: var(--ink-3);
+}
+.deps-versions .now {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* «Сборка»: два шага с состоянием (номер, ✓ или ✗). */
+.build-steps {
+  margin: var(--s-16) 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-small);
+  background: var(--surface);
+  list-style: none;
+}
+.build-steps > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-12);
+  padding: var(--s-16);
+}
+.build-steps > li + li {
+  border-top: 1px solid var(--line);
+}
+.build-steps > li > div {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.build-steps > li > div > p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.build-steps > li > div > :is(.step-deps, .build-extra, .notice) {
+  justify-self: stretch;
+}
+.build-steps strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.build-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--row-solid);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 800;
+}
+.build-steps > .done > .build-mark {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.build-steps > .bad > .build-mark {
+  background: var(--bad-soft);
+  color: var(--bad-ink);
+}
+.step-build > .notice {
+  margin-top: var(--s-12);
+}
+.build-extra ul {
+  margin: 0;
+  padding-left: var(--s-16);
+  color: var(--ink-2);
+}
+.repo-commit-more > .launcher-rule {
+  flex-basis: 100%;
+}

@@ -1,0 +1,12 @@
+# Концы строк — LF (решение 16.11); .bat/.cmd — CRLF для cmd.exe.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Двоичные — явно, чтобы git не принял за текст.
+*.png binary
+*.ico binary
+*.woff2 binary
+*.bin binary
+*.exe binary
+*.boc binary

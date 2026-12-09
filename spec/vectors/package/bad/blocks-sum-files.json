@@ -1,0 +1,52 @@
+{
+  "case": "сумма размеров файлов не равна сумме размеров блоков",
+  "verdict": "bad",
+  "reason": "байты файлов подряд — это распакованные блоки подряд",
+  "error": "files and blocks differ in size",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 999,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "pack": 0,
+        "codec": "raw",
+        "stored": 999
+      }
+    ],
+    "packs": [
+      {
+        "size": 999,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+      }
+    ]
+  }
+}

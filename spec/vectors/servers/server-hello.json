@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "accepted": true,
+      "case": "ok",
+      "clientNonce": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "serverHello": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c2ba658a5ffad86490864cac139db892e239d0244dcf8aed530c1608787c03f3baee9e4be09771fe8a5660513afff4761e653bac223bd7a4744dd6311dc49340f"
+    },
+    {
+      "accepted": false,
+      "case": "another nonce",
+      "clientNonce": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "serverHello": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c2ba658a5ffad86490864cac139db892e239d0244dcf8aed530c1608787c03f3baee9e4be09771fe8a5660513afff4761e653bac223bd7a4744dd6311dc49340f"
+    },
+    {
+      "accepted": false,
+      "case": "the key of another server",
+      "clientNonce": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "serverHello": "1398f62c6d1a457c51ba6a4b5f3dbd2f69fca93216218dc8997e416bd17d93ca73093ea646b02706ad83c218ee173a85874155d20eba09c137d6dca88197978c1b8731a5940300f03a71ddbe60979591771eba3a8dfaa8df16edc81ce497e703"
+    },
+    {
+      "accepted": false,
+      "case": "signature changed",
+      "clientNonce": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "serverHello": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c2ba658a5ffad86490864cac139db892e239d0244dcf8aed530c1608787c03f3baee9e4be09771fe8a5660513afff4761e653bac223bd7a4744dd6311dc49340e"
+    },
+    {
+      "accepted": false,
+      "case": "a byte after the signature",
+      "clientNonce": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "serverHello": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c2ba658a5ffad86490864cac139db892e239d0244dcf8aed530c1608787c03f3baee9e4be09771fe8a5660513afff4761e653bac223bd7a4744dd6311dc49340f00"
+    },
+    {
+      "accepted": false,
+      "case": "cut short",
+      "clientNonce": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "serverHello": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c2ba658a5ffad86490864cac139db892e239d0244dcf8aed530c1608787c03f3baee9e4be09771fe8a5660513afff4761e653bac223bd7a4744dd6311dc4934"
+    }
+  ],
+  "key": {
+    "fingerprint": "d6d31e3f6340c4258caa12c6b8523ddab61da539638c493e49d8bb8524488d95",
+    "public": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+    "seed": "0707070707070707070707070707070707070707070707070707070707070707"
+  },
+  "spec": "docs/open-protocol-v1.md §9: server_hello = key: 32 ‖ Ed25519(key, \"dodged/server-hello/1\\0\" ‖ client_nonce: 32); accepted when the signature holds and SHA-256(\"dodged/server-key/2\\0\" ‖ key) is the fingerprint the client was given"
+}

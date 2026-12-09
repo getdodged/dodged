@@ -1,0 +1,47 @@
+{
+  "case": "prepare без byoa/1",
+  "verdict": "bad",
+  "reason": "ABI подготовки — часть byoa/1",
+  "error": "prepare requires byoa/1",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "prepare": {
+        "directory": "prepare",
+        "entrypoint": "prepare/convert.exe",
+        "abi": 1
+      }
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "prepare/convert.exe",
+        "size": 2000,
+        "blake3": "3434343434343434343434343434343434343434343434343434343434343434"
+      }
+    ],
+    "packs": []
+  }
+}

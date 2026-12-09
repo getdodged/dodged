@@ -1,0 +1,28 @@
+{
+  "case": "метка порядка байтов перед JSON",
+  "verdict": "bad",
+  "reason": "RFC 8259: BOM не часть JSON",
+  "error": "parse manifest",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "manifestText": "\ufeff{\"format\":3,\"kind\":\"game\",\"gameKey\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"version\":\"1.0.0\",\"requires\":[\"native-windows-x64/1\"],\"permissions\":{\"internet\":false,\"lan\":false,\"clipboard\":false},\"page\":{\"title\":\"Corpus game\"},\"payload\":{\"entrypoint\":\"Game.exe\",\"content\":{\"blake3\":\"3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d\",\"size\":100}}}"
+}

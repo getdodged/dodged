@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-image-data"
+description = "Enables the publish_image_data command without any pre-configured scope."
+commands.allow = ["publish_image_data"]
+
+[[permission]]
+identifier = "deny-publish-image-data"
+description = "Denies the publish_image_data command without any pre-configured scope."
+commands.deny = ["publish_image_data"]

@@ -1,0 +1,52 @@
+{
+  "case": "блок zstd со stored больше 16 MiB",
+  "verdict": "bad",
+  "reason": "блок в паке — не больше 16 MiB",
+  "error": "a block is stored in more than 16777216 bytes",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "pack": 0,
+        "codec": "zstd",
+        "stored": 16777217
+      }
+    ],
+    "packs": [
+      {
+        "size": 16777217,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+      }
+    ]
+  }
+}

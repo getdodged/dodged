@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-support-pay"
+description = "Enables the support_pay command without any pre-configured scope."
+commands.allow = ["support_pay"]
+
+[[permission]]
+identifier = "deny-support-pay"
+description = "Denies the support_pay command without any pre-configured scope."
+commands.deny = ["support_pay"]

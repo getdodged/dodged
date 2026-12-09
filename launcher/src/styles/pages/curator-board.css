@@ -1,0 +1,232 @@
+/*
+ * «Доска кураторов» на Главной (docs/design-system.md, «Главная»): панель
+ * (.w) с шапкой — заголовок, строка места и «Занять место»; ниже сетка
+ * карточек кураторов той же формы, что плитка игры: подложка --row, угол
+ * --r-item, тень, без обводок. В карточке — полоса из четырёх обложек 2:3
+ * его подборки, имя, тихие факты, «Что в подборке» и «Подписаться».
+ * Раскрытая подборка — сетка плиток витрины под карточками. У подписанного
+ * куратора вместо «Подписаться» — «Подписан» нажатой кнопкой.
+ */
+.curator-board {
+  margin-top: var(--s-24);
+}
+.curator-board.needs-curator {
+  border-color: var(--warn-edge);
+  box-shadow:
+    0 0 0 1px var(--warn-edge),
+    0 0 28px var(--warn-soft),
+    var(--lift-2);
+}
+.curator-board > .wh > :is(h2, .head-title) {
+  margin-right: auto;
+}
+.board-place-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+  color: var(--ink-3);
+  font: var(--type-small);
+}
+
+.board-intro {
+  margin: var(--s-16) var(--card-pad) 0;
+}
+
+.board-groups {
+  display: grid;
+  gap: var(--s-24);
+  padding-top: var(--s-24);
+}
+.board-group {
+  display: grid;
+  gap: var(--s-12);
+}
+.board-group + .board-group {
+  padding-top: var(--s-24);
+  border-top: 1px solid var(--strip-edge);
+}
+.board-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  padding: 0 var(--card-pad);
+}
+.board-group-head > h3 {
+  font: var(--type-card);
+  color: var(--ink-2);
+}
+.board-group > .curator-cards {
+  padding-top: 0;
+}
+
+.curator-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: var(--s-24);
+  padding: var(--s-24) var(--card-pad) 0;
+}
+.curator-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--tile-edge);
+  border-radius: var(--r-item);
+  background: var(--row);
+  box-shadow: var(--lift-2);
+  transition:
+    transform var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+.curator-card:hover {
+  border-color: var(--tile-edge-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .curator-card:hover {
+    transform: translateY(-2px);
+  }
+}
+.curator-covers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+.curator-covers > span {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+}
+.curator-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-16) var(--s-16) 0;
+}
+.curator-card-text > h3 {
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--type-card);
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.curator-card-text .record-tag,
+.board-facts {
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+.curator-card-text > .text-button {
+  margin-top: auto;
+  padding: var(--s-8) 0 var(--s-4);
+}
+.curator-card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  padding: var(--s-12) var(--s-16) var(--s-16);
+}
+.curator-card-foot > .accent-button {
+  flex: 1;
+}
+.curator-card > .notice {
+  margin: 0 var(--s-16) var(--s-16);
+}
+
+/* Раскрытая подборка: заголовок и сетка тех же плиток, что на полке. */
+.board-picks {
+  margin-top: var(--s-24);
+  padding: var(--s-24) var(--card-pad) 0;
+  border-top: 1px solid var(--strip-edge);
+}
+.board-picks > h3 {
+  font: var(--type-card);
+  color: var(--ink);
+}
+
+/* Низ панели: куратор сборки и «По ссылке…» — тихие строки. */
+.board-more {
+  display: grid;
+  gap: var(--s-8);
+  margin-top: var(--s-24);
+  padding: var(--s-16) var(--card-pad) var(--card-pad);
+  border-top: 1px solid var(--strip-edge);
+}
+.board-more.compact {
+  margin-top: var(--s-16);
+  padding-top: var(--s-12);
+}
+.board-note {
+  color: var(--ink-2);
+  font: var(--type-text);
+}
+.curator-board > .board-note {
+  padding: var(--s-16) var(--card-pad) 0;
+}
+.curator-board > .board-intro + .board-note {
+  padding-top: var(--s-4);
+  color: var(--ink-3);
+  font: var(--type-small);
+}
+.board-link > summary {
+  width: fit-content;
+  color: var(--accent-ink);
+  font: var(--type-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.board-link[open] {
+  display: grid;
+  gap: var(--s-8);
+}
+.board-link-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+}
+.board-link-bar > textarea {
+  flex: 1 1 280px;
+  min-width: 0;
+  height: var(--control-h);
+  min-height: var(--control-h);
+  padding: 9px var(--s-12);
+  line-height: 20px;
+  resize: none;
+  overflow-y: hidden;
+}
+.board-link-bar > .board-file,
+.board-link-bar > .accent-button {
+  flex: none;
+}
+.board-file input {
+  display: none;
+}
+
+/* «Подписан»: та же ширина, что у «Подписаться»; при поддержке отписки — кликабельна. */
+.curator-card-foot > [aria-pressed="true"] {
+  flex: 1;
+  cursor: pointer;
+}
+.curator-card-foot > [aria-pressed="true"][aria-disabled="true"] {
+  cursor: default;
+}
+
+/* Полоса «Кураторы»: куратор, чей список не обновился, — одна тихая строка
+   со значком; причина — в подсказке. */
+.curator-trouble {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin: 0;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.curator-trouble > svg {
+  flex: none;
+  color: var(--warn);
+}
+.curator-list > .curator-trouble {
+  padding: var(--s-12) var(--card-pad);
+}

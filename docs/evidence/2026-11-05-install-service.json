@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "recordedAtUtc": "2026-11-04T18:00:44.719745+00:00",
+  "scope": "Store installation service and local development-preview packaging; own fixtures only",
+  "build": {
+    "product": "DODGED",
+    "version": "0.1.6",
+    "channel": "development-preview",
+    "paymentsEnabled": false,
+    "runtimeSandboxReady": false,
+    "sourceSha256": "c545ef87eea9fe6588473067981ee5759b67c36839cb75aa6ca3f3dd5ec3fdf1",
+    "executable": {
+      "file": "DODGED/dodged.exe",
+      "bytes": 48417280,
+      "sha256": "3c2ade74a1dbdee5140d467c4c8d055a9f873a87fdfd6d2740d569e5f7377f33"
+    },
+    "installer": {
+      "file": "DODGED-0.1.6-setup.exe",
+      "bytes": 34164852,
+      "sha256": "631eeb09d57e50fe22e7393e964c59e64b5be1751020323123c29898939e09bb"
+    }
+  },
+  "runtimeReleaseId": "dodged-godot-4.7.2-dev.2-windows-x64",
+  "runtimeRebuilt": false,
+  "tests": {
+    "affectedRust": {
+      "passed": 293,
+      "ignored": 14,
+      "failed": 0,
+      "command": "cargo test -p dodged-core -p dodged-roles -p dodged-net -p dodged --lib --bins --tests --locked"
+    },
+    "explicitByoaE2E": {
+      "passed": 2,
+      "failed": 0
+    },
+    "explicitNetworkAppContainerE2E": {
+      "passed": 3,
+      "failed": 0
+    },
+    "uiFull": {
+      "passed": 63,
+      "failed": 0
+    },
+    "uiFinalAffected": {
+      "passed": 10,
+      "failed": 0
+    },
+    "pythonByoaAssembler": {
+      "passed": 3,
+      "skipped": 0
+    },
+    "pythonPackaging": {
+      "passed": 8
+    },
+    "shippedExecutableNetworkHarness": "PASS",
+    "packageReadOnlyCheck": "PASS"
+  },
+  "countingNote": "The five explicit E2E tests are among the fourteen ignored tests in the consolidated run. Final affected UI cases repeat cases in the full suite. CLI7 and roles/sandbox are included in293. One parallel UI retry lost its reused Vite server; isolated retry passed10/10.",
+  "ownPackage": {
+    "manifestHash": "7630cba4e485a7309a73c932dcd471bc84d3eb8857ee87bb849cbbd1cfcb0f05",
+    "catalogHash": "b93941b0343c9436d250fbbb0f76d5db730a53e9f90d8b9da3691b625a07c559",
+    "networkObjects": [
+      "6e97fc10bc3212fa4cfd5b3cc903a8530e7ac83256172db12901ba49221a6e02",
+      "7630cba4e485a7309a73c932dcd471bc84d3eb8857ee87bb849cbbd1cfcb0f05",
+      "b93941b0343c9436d250fbbb0f76d5db730a53e9f90d8b9da3691b625a07c559",
+      "b9b64aae983b9362b4d2eeb891699c8034b065cc2adbd03ee97fd5cc57db075c"
+    ]
+  },
+  "limits": [
+    "production native whitelist empty; real Unity/Dzmp integration not accepted",
+    "fresh Windows installation/upgrade/uninstall and real Program Files standard-user smoke not executed",
+    "new external QUIC download/LAN/NAT/IPv6/throughput not executed",
+    "mainnet and product updater outside this result",
+    "known third-party notice review entries remain in development preview"
+  ],
+  "sourceFilesSha256": {
+    "launcher/crates/dodged-core/src/library.rs": "7c8e61312ec3e6221a480afd493ff62a4c94c3166a2ba76b792a50cdfad3db6d",
+    "launcher/crates/dodged-core/src/paths.rs": "297c297936fe86ee1a1ea07e62047898dc136cfe501fefafd9500c431cd4164f",
+    "launcher/crates/dodged-core/src/game.rs": "53029f5d9960cbd41e831101999a2268c532d491cffad804f13667ae8902d67e",
+    "launcher/crates/dodged-core/tests/net_sandbox.rs": "d79e93f8abdda67362960e22edebe2ce6b0a4e7166db1428c14ddbe1d7f95f94",
+    "launcher/crates/dodged-roles/src/lib.rs": "a4122c2fdf696a9bb299f8094378c7843a8be42971f83fe50923a80d6a286fa2",
+    "launcher/crates/dodged-roles/src/sandbox.rs": "d19186544047937e64e63df2062f6c9e06aa4a9021702c6b1b44e535c419a7bb",
+    "launcher/crates/dodged-roles/src/sandbox/acl.rs": "48db77ddb277cae2d422275534f0bacbbb173148b45c6efe9c0969c2d899bd30",
+    "launcher/crates/dodged-roles/examples/net_role_harness.rs": "9476d728bd42c65c230d4f3baed4b49c4e1579a5995f32014d5be6f2188358ac",
+    "launcher/crates/dodged-roles/tests/fixtures/byoa_fixture.rs": "005b400ffc5327c39278625e2999ad3f51bd18e5cc7096dc5a4e6ea7fa0b7739",
+    "launcher/crates/dodged-net/src/net_role.rs": "ce4742c30e2d87e2e8ddb9589155f6c216e00ec26ed9e62f6ef4636f4353b3e7",
+    "launcher/crates/dodged-net/src/packstore.rs": "588b3d368e240062b76ed73cd2450d333ad758a934fee7a5f7b9cfabe118759e",
+    "launcher/crates/dodged-net/src/bin/dodged_net_peer.rs": "504e369009f7fb27dcb9c77e65fa77da6455855891e096cf5f4ec4f62f7466e1",
+    "launcher/src-tauri/src/sharing_commands.rs": "5582aff42d437c24c1f4e6657a738faa2e159dbc1e1447cdb7520dd577a7795b",
+    "launcher/src-tauri/src/sharing_commands/handoff_tests.rs": "eabd2d2318d45c2afa611eb52250c2ccb076382e40910927649b3c44ee5a4c82",
+    "launcher/src-tauri/src/sharing_commands/games.rs": "baf585d9497fc7f5ecb98bb13e89ae158afa64a51aa903bde4d18a1b8a2862d4",
+    "launcher/src/App.tsx": "b0a1151f3a9b8c76d6b09c1c86306a6f5ac01c606d806c08240ab9299ff6635e",
+    "launcher/src/api.ts": "c5438db0c8adf1e565413d63ba4782b085f581d49b52d520b5bfddd39095c9f8",
+    "launcher/tests/ui/audit-regressions.spec.ts": "291dff6a104732a61aa1d8cb8a8ac8fa00f4c5ae0899924f0214bf427d1a402e",
+    "tools/build_byoa_fixture.py": "386e52aa3c4dc800a31a39ac1c79899cf3cb743254e86ce14a3e533b78db14e3",
+    "tools/tests/test_build_byoa_fixture.py": "fb3dabfe79c8fa501bfc514e03d73796c90071154c8a3c718e28b0bac9ff0627",
+    "launcher/src-tauri/src/sharing_commands/catalog.rs": "125b3024fed9303b0d24d3f278b5dba5621b97bb624cc28212f27d1d30f566f9"
+  }
+}

@@ -1,0 +1,10 @@
+{
+    "comparison":  "Mono.Cecil read-only metadata inspection; game assemblies never loaded for execution",
+    "methodBodiesCompared":  12385,
+    "changedMethodTokens":  [
+                                100675888
+                            ],
+    "beforeIl":  "IL_0000: call System.Void __JobReflectionRegistrationOutput__7059393238032370635::EarlyInit()\nIL_0005: ret",
+    "afterIl":  "IL_0000: call System.Void __JobReflectionRegistrationOutput__7059393238032370635::CreateJobReflectionData()\nIL_0005: ret",
+    "unchangedTargetBody":  true
+}

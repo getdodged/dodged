@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-01T14:06:53+00:00",
+  "editor": "Godot_v4.7.2-stable_win64.exe.zip",
+  "player_binary": "godot.windows.template_release.x86_64.dodged_dev.exe",
+  "data": {
+    "big_files_mib": [
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      2560
+    ],
+    "small_files": 20000,
+    "generate_seconds": 15.8
+  },
+  "pck_size_bytes": 6443843284,
+  "import": {
+    "exit_code": 0,
+    "seconds": 113.5,
+    "peak_memory_mb": 804
+  },
+  "export": {
+    "exit_code": 0,
+    "seconds": 195.2,
+    "peak_memory_mb": 3303
+  },
+  "export_errors": [],
+  "player": {
+    "exit_code": 0,
+    "seconds": 0.4,
+    "peak_memory_mb": 71
+  },
+  "player_errors": [],
+  "player_result": {
+    "all_ok": true,
+    "big_files": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "read_ms": 2,
+    "small_files_ok": true,
+    "static_memory_mb": 0
+  }
+}

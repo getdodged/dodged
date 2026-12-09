@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-record-status"
+description = "Enables the publish_record_status command without any pre-configured scope."
+commands.allow = ["publish_record_status"]
+
+[[permission]]
+identifier = "deny-publish-record-status"
+description = "Denies the publish_record_status command without any pre-configured scope."
+commands.deny = ["publish_record_status"]

@@ -1,0 +1,403 @@
+{
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "upstream_commit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+  "fixture": "tests\\fixtures\\export-core-smoke",
+  "scope": "Own fixture, upstream editor; not Store runtime or sandbox verification",
+  "runtime_checks": {
+    "autoload": true,
+    "dynamic_scene": true,
+    "global_class": true,
+    "raw_json": true,
+    "raw_text": true,
+    "runtime_addon": true,
+    "shader": true,
+    "texture": true
+  },
+  "same_workspace_repeat_identical": true,
+  "same_workspace_entry_contents_identical": true,
+  "only_in_all_resources": [
+    ".godot/exported/133200997/export-d0707a58eb37731e446fc605fe4e5f4e-bonus.scn",
+    "addons/runtime_helper/helper.gd.remap",
+    "addons/runtime_helper/helper.gdc",
+    "levels/bonus.tscn.remap",
+    "scripts/item.gd.remap",
+    "scripts/item.gdc"
+  ],
+  "packs": {
+    "all-1": {
+      "file": "all-1.pck",
+      "size": 6644,
+      "format": 4,
+      "godot": "4.7.2",
+      "flags": 2,
+      "sha256": "70c301751af4a0e38b74adf47fe4f0a8141d9609596564cf4b377c4878419de8",
+      "entries": [
+        {
+          "path": ".godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn",
+          "size": 818,
+          "offset": 2896,
+          "sha256": "6e96ef2bf242d4adb2ddd9eedc427e7280e5d1d3d4851beafec38c94af8fe080"
+        },
+        {
+          "path": ".godot/exported/133200997/export-d0707a58eb37731e446fc605fe4e5f4e-bonus.scn",
+          "size": 602,
+          "offset": 624,
+          "sha256": "312e84eb4bbdd6fd60805277fe48ea132d39c3d6a2dc1a884dbfc770cdd3bad9"
+        },
+        {
+          "path": ".godot/global_script_class_cache.cfg",
+          "size": 164,
+          "offset": 4176,
+          "sha256": "50830ff6166251da063bba41b473e7c23df75d1bc368c47958bd477c599e39e3",
+          "metadata_text": "list=[{\n\"base\": &\"Resource\",\n\"class\": &\"SmokeItem\",\n\"icon\": \"\",\n\"is_abstract\": false,\n\"is_tool\": false,\n\"language\": &\"GDScript\",\n\"path\": \"res://scripts/item.gd\"\n}]\n"
+        },
+        {
+          "path": ".godot/imported/icon.svg-56083ea2a1f1a4f1e49773bdc6d7826c.ctex",
+          "size": 114,
+          "offset": 288,
+          "sha256": "555cbb414edea337b10a9f1c90c03b378402196bd2cce444d55c983270fc9756"
+        },
+        {
+          "path": ".godot/uid_cache.bin",
+          "size": 225,
+          "offset": 4352,
+          "sha256": "e6b922d66001107f503663e0e4fadf32d94839813e51a17b7b9415f944feac9c"
+        },
+        {
+          "path": "addons/runtime_helper/helper.gd.remap",
+          "size": 55,
+          "offset": 3744,
+          "sha256": "dcffc5388e9f8b3adc20b7ee35635a0836f631214079bf985a1fe262d069829c",
+          "metadata_text": "[remap]\n\npath=\"res://addons/runtime_helper/helper.gdc\"\n"
+        },
+        {
+          "path": "addons/runtime_helper/helper.gdc",
+          "size": 165,
+          "offset": 112,
+          "sha256": "4191ce725b1f913da21fece4da1d7e25e2d040eeba4555cc7ae2d491f5aa02f0"
+        },
+        {
+          "path": "assets/icon.svg.import",
+          "size": 192,
+          "offset": 416,
+          "sha256": "e102ce55ae27bf2ee725e6af178efdc5e6e94aba95f026f938445480fc49ba5c",
+          "metadata_text": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://edgbuw7xr03p\"\npath=\"res://.godot/imported/icon.svg-56083ea2a1f1a4f1e49773bdc6d7826c.ctex\"\nmetadata={\n\"vram_texture\": false\n}\n"
+        },
+        {
+          "path": "data/balance.json",
+          "size": 13,
+          "offset": 608,
+          "sha256": "3604b4fb58efba8646f6f0b812b4d17293c094065e734ba29d3eaa11d03d7ffe"
+        },
+        {
+          "path": "data/readme.txt",
+          "size": 13,
+          "offset": 3728,
+          "sha256": "bb93ce36cc01a5b719efea94110c7cc69ec5b5cbfe689614bd02b378952700f6"
+        },
+        {
+          "path": "levels/bonus.tscn.remap",
+          "size": 98,
+          "offset": 3808,
+          "sha256": "b02b9918490dae380748e4db3cfd93ec452b6cd3378d23ec943eb277b6a484a8",
+          "metadata_text": "[remap]\n\npath=\"res://.godot/exported/133200997/export-d0707a58eb37731e446fc605fe4e5f4e-bonus.scn\"\n"
+        },
+        {
+          "path": "main.tscn.remap",
+          "size": 97,
+          "offset": 4064,
+          "sha256": "d9c97331527c6a3b9104e4fa99f521a20116b428cb40fad052d76a8c7ffd0500",
+          "metadata_text": "[remap]\n\npath=\"res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn\"\n"
+        },
+        {
+          "path": "project.binary",
+          "size": 636,
+          "offset": 4592,
+          "sha256": "8167009590b48a028986cab1c550373150664a627dba380be44cd9b73e12c6cb"
+        },
+        {
+          "path": "scripts/item.gd.remap",
+          "size": 39,
+          "offset": 3920,
+          "sha256": "85251a66fca65a19a914100c31892bd889c71e98e8e55462ff69611f19a7f500",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/item.gdc\"\n"
+        },
+        {
+          "path": "scripts/item.gdc",
+          "size": 182,
+          "offset": 1232,
+          "sha256": "c82e75a545b1e4cdee8eda004281d4fbe3085049ee13cbb12afa10646692e6da"
+        },
+        {
+          "path": "scripts/main.gd.remap",
+          "size": 39,
+          "offset": 3968,
+          "sha256": "49fa76d6d4c786bc0ffa6e2674ce7fadcd33649ece61eadbd4c2784a6d2e75c9",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/main.gdc\"\n"
+        },
+        {
+          "path": "scripts/main.gdc",
+          "size": 1194,
+          "offset": 1424,
+          "sha256": "ae136f46fd202fef2470b7ad2a6c3436179c5fe2e9baaf224acd3cfb087fa576"
+        },
+        {
+          "path": "scripts/state.gd.remap",
+          "size": 40,
+          "offset": 4016,
+          "sha256": "6e28421b40bc9005eeea4b410cf92ddf56b110c43ecd719e2e294c1197ac85e1",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/state.gdc\"\n"
+        },
+        {
+          "path": "scripts/state.gdc",
+          "size": 177,
+          "offset": 2624,
+          "sha256": "6390d48133a303312fc939f4cd33a7eed28c51f84835ee8c0e6a03cbd77c2283"
+        },
+        {
+          "path": "shaders/tint.gdshader",
+          "size": 77,
+          "offset": 2816,
+          "sha256": "5de92119fb103a4c2734315b8d8f810a0559b0777e2080e5cf4fbb4731fc1c7a"
+        }
+      ]
+    },
+    "all-2": {
+      "file": "all-2.pck",
+      "size": 6644,
+      "format": 4,
+      "godot": "4.7.2",
+      "flags": 2,
+      "sha256": "70c301751af4a0e38b74adf47fe4f0a8141d9609596564cf4b377c4878419de8",
+      "entries": [
+        {
+          "path": ".godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn",
+          "size": 818,
+          "offset": 2896,
+          "sha256": "6e96ef2bf242d4adb2ddd9eedc427e7280e5d1d3d4851beafec38c94af8fe080"
+        },
+        {
+          "path": ".godot/exported/133200997/export-d0707a58eb37731e446fc605fe4e5f4e-bonus.scn",
+          "size": 602,
+          "offset": 624,
+          "sha256": "312e84eb4bbdd6fd60805277fe48ea132d39c3d6a2dc1a884dbfc770cdd3bad9"
+        },
+        {
+          "path": ".godot/global_script_class_cache.cfg",
+          "size": 164,
+          "offset": 4176,
+          "sha256": "50830ff6166251da063bba41b473e7c23df75d1bc368c47958bd477c599e39e3",
+          "metadata_text": "list=[{\n\"base\": &\"Resource\",\n\"class\": &\"SmokeItem\",\n\"icon\": \"\",\n\"is_abstract\": false,\n\"is_tool\": false,\n\"language\": &\"GDScript\",\n\"path\": \"res://scripts/item.gd\"\n}]\n"
+        },
+        {
+          "path": ".godot/imported/icon.svg-56083ea2a1f1a4f1e49773bdc6d7826c.ctex",
+          "size": 114,
+          "offset": 288,
+          "sha256": "555cbb414edea337b10a9f1c90c03b378402196bd2cce444d55c983270fc9756"
+        },
+        {
+          "path": ".godot/uid_cache.bin",
+          "size": 225,
+          "offset": 4352,
+          "sha256": "e6b922d66001107f503663e0e4fadf32d94839813e51a17b7b9415f944feac9c"
+        },
+        {
+          "path": "addons/runtime_helper/helper.gd.remap",
+          "size": 55,
+          "offset": 3744,
+          "sha256": "dcffc5388e9f8b3adc20b7ee35635a0836f631214079bf985a1fe262d069829c",
+          "metadata_text": "[remap]\n\npath=\"res://addons/runtime_helper/helper.gdc\"\n"
+        },
+        {
+          "path": "addons/runtime_helper/helper.gdc",
+          "size": 165,
+          "offset": 112,
+          "sha256": "4191ce725b1f913da21fece4da1d7e25e2d040eeba4555cc7ae2d491f5aa02f0"
+        },
+        {
+          "path": "assets/icon.svg.import",
+          "size": 192,
+          "offset": 416,
+          "sha256": "e102ce55ae27bf2ee725e6af178efdc5e6e94aba95f026f938445480fc49ba5c",
+          "metadata_text": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://edgbuw7xr03p\"\npath=\"res://.godot/imported/icon.svg-56083ea2a1f1a4f1e49773bdc6d7826c.ctex\"\nmetadata={\n\"vram_texture\": false\n}\n"
+        },
+        {
+          "path": "data/balance.json",
+          "size": 13,
+          "offset": 608,
+          "sha256": "3604b4fb58efba8646f6f0b812b4d17293c094065e734ba29d3eaa11d03d7ffe"
+        },
+        {
+          "path": "data/readme.txt",
+          "size": 13,
+          "offset": 3728,
+          "sha256": "bb93ce36cc01a5b719efea94110c7cc69ec5b5cbfe689614bd02b378952700f6"
+        },
+        {
+          "path": "levels/bonus.tscn.remap",
+          "size": 98,
+          "offset": 3808,
+          "sha256": "b02b9918490dae380748e4db3cfd93ec452b6cd3378d23ec943eb277b6a484a8",
+          "metadata_text": "[remap]\n\npath=\"res://.godot/exported/133200997/export-d0707a58eb37731e446fc605fe4e5f4e-bonus.scn\"\n"
+        },
+        {
+          "path": "main.tscn.remap",
+          "size": 97,
+          "offset": 4064,
+          "sha256": "d9c97331527c6a3b9104e4fa99f521a20116b428cb40fad052d76a8c7ffd0500",
+          "metadata_text": "[remap]\n\npath=\"res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn\"\n"
+        },
+        {
+          "path": "project.binary",
+          "size": 636,
+          "offset": 4592,
+          "sha256": "8167009590b48a028986cab1c550373150664a627dba380be44cd9b73e12c6cb"
+        },
+        {
+          "path": "scripts/item.gd.remap",
+          "size": 39,
+          "offset": 3920,
+          "sha256": "85251a66fca65a19a914100c31892bd889c71e98e8e55462ff69611f19a7f500",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/item.gdc\"\n"
+        },
+        {
+          "path": "scripts/item.gdc",
+          "size": 182,
+          "offset": 1232,
+          "sha256": "c82e75a545b1e4cdee8eda004281d4fbe3085049ee13cbb12afa10646692e6da"
+        },
+        {
+          "path": "scripts/main.gd.remap",
+          "size": 39,
+          "offset": 3968,
+          "sha256": "49fa76d6d4c786bc0ffa6e2674ce7fadcd33649ece61eadbd4c2784a6d2e75c9",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/main.gdc\"\n"
+        },
+        {
+          "path": "scripts/main.gdc",
+          "size": 1194,
+          "offset": 1424,
+          "sha256": "ae136f46fd202fef2470b7ad2a6c3436179c5fe2e9baaf224acd3cfb087fa576"
+        },
+        {
+          "path": "scripts/state.gd.remap",
+          "size": 40,
+          "offset": 4016,
+          "sha256": "6e28421b40bc9005eeea4b410cf92ddf56b110c43ecd719e2e294c1197ac85e1",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/state.gdc\"\n"
+        },
+        {
+          "path": "scripts/state.gdc",
+          "size": 177,
+          "offset": 2624,
+          "sha256": "6390d48133a303312fc939f4cd33a7eed28c51f84835ee8c0e6a03cbd77c2283"
+        },
+        {
+          "path": "shaders/tint.gdshader",
+          "size": 77,
+          "offset": 2816,
+          "sha256": "5de92119fb103a4c2734315b8d8f810a0559b0777e2080e5cf4fbb4731fc1c7a"
+        }
+      ]
+    },
+    "selected": {
+      "file": "selected.pck",
+      "size": 4736,
+      "format": 4,
+      "godot": "4.7.2",
+      "flags": 2,
+      "sha256": "3cb1e63dd7d6a8ac93dbf846a4951d6a5065f84fccabfadae249e1d938024a75",
+      "entries": [
+        {
+          "path": ".godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn",
+          "size": 818,
+          "offset": 112,
+          "sha256": "6e96ef2bf242d4adb2ddd9eedc427e7280e5d1d3d4851beafec38c94af8fe080"
+        },
+        {
+          "path": ".godot/global_script_class_cache.cfg",
+          "size": 8,
+          "offset": 2976,
+          "sha256": "f61aa7ad3097022d6a9d110ca3f73fa7bb348ec2cf9a6e7c9523574dc75f5a16",
+          "metadata_text": "list=[]\n"
+        },
+        {
+          "path": ".godot/imported/icon.svg-56083ea2a1f1a4f1e49773bdc6d7826c.ctex",
+          "size": 114,
+          "offset": 2144,
+          "sha256": "555cbb414edea337b10a9f1c90c03b378402196bd2cce444d55c983270fc9756"
+        },
+        {
+          "path": ".godot/uid_cache.bin",
+          "size": 143,
+          "offset": 2992,
+          "sha256": "e25c7542cadad70fb8086dba0baef200b96ec47f2d5d5692ae4264708d95a236"
+        },
+        {
+          "path": "assets/icon.svg.import",
+          "size": 192,
+          "offset": 2272,
+          "sha256": "e102ce55ae27bf2ee725e6af178efdc5e6e94aba95f026f938445480fc49ba5c",
+          "metadata_text": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://edgbuw7xr03p\"\npath=\"res://.godot/imported/icon.svg-56083ea2a1f1a4f1e49773bdc6d7826c.ctex\"\nmetadata={\n\"vram_texture\": false\n}\n"
+        },
+        {
+          "path": "data/balance.json",
+          "size": 13,
+          "offset": 2736,
+          "sha256": "3604b4fb58efba8646f6f0b812b4d17293c094065e734ba29d3eaa11d03d7ffe"
+        },
+        {
+          "path": "data/readme.txt",
+          "size": 13,
+          "offset": 2752,
+          "sha256": "bb93ce36cc01a5b719efea94110c7cc69ec5b5cbfe689614bd02b378952700f6"
+        },
+        {
+          "path": "main.tscn.remap",
+          "size": 97,
+          "offset": 2768,
+          "sha256": "d9c97331527c6a3b9104e4fa99f521a20116b428cb40fad052d76a8c7ffd0500",
+          "metadata_text": "[remap]\n\npath=\"res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn\"\n"
+        },
+        {
+          "path": "project.binary",
+          "size": 636,
+          "offset": 3136,
+          "sha256": "8167009590b48a028986cab1c550373150664a627dba380be44cd9b73e12c6cb"
+        },
+        {
+          "path": "scripts/main.gd.remap",
+          "size": 39,
+          "offset": 2880,
+          "sha256": "49fa76d6d4c786bc0ffa6e2674ce7fadcd33649ece61eadbd4c2784a6d2e75c9",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/main.gdc\"\n"
+        },
+        {
+          "path": "scripts/main.gdc",
+          "size": 1194,
+          "offset": 944,
+          "sha256": "ae136f46fd202fef2470b7ad2a6c3436179c5fe2e9baaf224acd3cfb087fa576"
+        },
+        {
+          "path": "scripts/state.gd.remap",
+          "size": 40,
+          "offset": 2928,
+          "sha256": "6e28421b40bc9005eeea4b410cf92ddf56b110c43ecd719e2e294c1197ac85e1",
+          "metadata_text": "[remap]\n\npath=\"res://scripts/state.gdc\"\n"
+        },
+        {
+          "path": "scripts/state.gdc",
+          "size": 177,
+          "offset": 2544,
+          "sha256": "6390d48133a303312fc939f4cd33a7eed28c51f84835ee8c0e6a03cbd77c2283"
+        },
+        {
+          "path": "shaders/tint.gdshader",
+          "size": 77,
+          "offset": 2464,
+          "sha256": "5de92119fb103a4c2734315b8d8f810a0559b0777e2080e5cf4fbb4731fc1c7a"
+        }
+      ]
+    }
+  }
+}

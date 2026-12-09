@@ -1,0 +1,47 @@
+{
+  "case": "\u00df и \u1e9e",
+  "verdict": "bad",
+  "reason": "статус S: \u1e9e \u2192 \u00df",
+  "error": "two paths with one key",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "\u00df.txt",
+        "size": 10,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      {
+        "path": "\u1e9e.txt",
+        "size": 10,
+        "blake3": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    ],
+    "packs": []
+  }
+}

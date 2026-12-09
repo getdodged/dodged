@@ -1,0 +1,79 @@
+{
+  "case": "результаты подготовки без preparer",
+  "verdict": "bad",
+  "reason": "результаты делает только подготовка",
+  "error": "declared outputs require a native preparer",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "byoa/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "originalAssets": "$originalAssets"
+    }
+  },
+  "originalAssets": {
+    "schema": 1,
+    "profile": "corpus-v1",
+    "sources": [
+      {
+        "id": "orig",
+        "product": {
+          "provider": "steam",
+          "appId": 480
+        },
+        "variants": [
+          {
+            "id": "v1",
+            "files": [
+              {
+                "path": "Addons/data.pbo",
+                "size": 4096,
+                "blake3": "3232323232323232323232323232323232323232323232323232323232323232"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "assets": [
+      {
+        "id": "tree",
+        "source": "orig",
+        "path": "Addons/data.pbo",
+        "usage": "prepared"
+      }
+    ],
+    "outputs": [
+      {
+        "path": "textures/tree.bin",
+        "size": 100,
+        "blake3": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ]
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  }
+}

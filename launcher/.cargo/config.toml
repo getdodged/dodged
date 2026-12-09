@@ -1,0 +1,31 @@
+[build]
+jobs = 2
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# The release target (tools/build_launcher.py): Rust and llvm-mingw of
+# tools/launcher-toolchain.json, no MSVC and no Windows SDK.
+# - crt-static: libunwind goes into the EXE instead of libunwind.dll;
+# - --no-insert-timestamp: no build time in the PE header;
+# - --exclude-all-symbols: the cdylib of iroh would export every symbol
+#   (more than a PE can hold in the test profile);
+# - --delayload: WebView2Loader.dll is loaded at the first WebView2 call, so
+#   the role `net` starts in its AppContainer without it;
+# - --dependent-load-flag=0x800: the imports of the EXE come from System32
+#   only, never from its folder (Downloads at the first start); `main` holds
+#   the later loads by name to System32 as well (`runtime::system_dlls_only`).
+[target.x86_64-pc-windows-gnullvm]
+linker = "x86_64-w64-mingw32-clang"
+rustflags = [
+    "-C", "target-feature=+crt-static",
+    "-C", "link-arg=-Wl,--no-insert-timestamp",
+    "-C", "link-arg=-Wl,--exclude-all-symbols",
+    "-C", "link-arg=-Wl,--delayload=WebView2Loader.dll",
+    "-C", "link-arg=-Wl,--dependent-load-flag=0x800",
+]
+
+[env]
+CC_x86_64_pc_windows_gnullvm = "x86_64-w64-mingw32-clang"
+CXX_x86_64_pc_windows_gnullvm = "x86_64-w64-mingw32-clang++"
+AR_x86_64_pc_windows_gnullvm = "llvm-ar"

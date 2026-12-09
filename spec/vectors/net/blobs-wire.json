@@ -1,0 +1,87 @@
+{
+  "alpn": "dodged/blobs/1",
+  "base": "iroh-blobs 0.104: one bidirectional stream per request; request = type u8 ‖ postcard(request), then the stream ends (Push: type ‖ varint length ‖ postcard ‖ data). Get answer = size u64 LE ‖ bao pre-order parents and leaves of the requested ranges, chunk groups of 16 KiB. Observe answer = items varint length ‖ postcard(ObserveItem {size, ranges}); the first is the whole bitfield, later ones the changes; an unknown hash gets an empty bitfield and a reset (the reset may discard the bitfield)",
+  "cases": [
+    {
+      "case": "get ranges: the last group of a 49169-byte object",
+      "request": "00ff548041914a0c9dcafd6633376cd9134e819af240c5202f36307ca962e92122020001300100",
+      "result": {
+        "response": "11c00000000000001e03bf3657c5076623059f21d92f2ec634dd276b07e3760625c73416f343d857a73221f5034559514462f8b9445ae769d9b45538a17edc4c3b5b937386ee6e52bccbba6c1168012dc733c21a85cc8500576e28489a119e848307770260b3c87f7a3dd7e594cef47bbf07f3b3c46b1caae64f86a3b6e06988c62008dc8e822aeecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf"
+      }
+    },
+    {
+      "case": "get a whole object of 1000 bytes",
+      "request": "00b43670a52d1af24abdac5d2c3ed19ff4e62b60a618e823ad555888b1b0b91cff020001000100",
+      "result": {
+        "response": "e803000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6"
+      }
+    },
+    {
+      "case": "get an object the node does not have",
+      "request": "005555555555555555555555555555555555555555555555555555555555555555020001000100",
+      "result": {
+        "reset": 3
+      }
+    },
+    {
+      "case": "refused: get of a hash sequence",
+      "request": "00ff548041914a0c9dcafd6633376cd9134e819af240c5202f36307ca962e9212201000100",
+      "result": {
+        "reset": 1
+      }
+    },
+    {
+      "case": "refused: GetMany",
+      "request": "0901b43670a52d1af24abdac5d2c3ed19ff4e62b60a618e823ad555888b1b0b91cff020001000100",
+      "result": {
+        "reset": 1
+      }
+    },
+    {
+      "case": "refused: Push",
+      "request": "0826b43670a52d1af24abdac5d2c3ed19ff4e62b60a618e823ad555888b1b0b91cff020001000100",
+      "result": {
+        "reset": 1
+      }
+    },
+    {
+      "case": "refused: unused request type 2",
+      "request": "02",
+      "result": {
+        "response": ""
+      }
+    },
+    {
+      "case": "observe an object",
+      "request": "01ff548041914a0c9dcafd6633376cd9134e819af240c5202f36307ca962e921220100",
+      "result": {
+        "first": "059180030100",
+        "then": "open"
+      }
+    },
+    {
+      "case": "observe an unknown hash",
+      "request": "0155555555555555555555555555555555555555555555555555555555555555550100",
+      "result": {
+        "reset": 3
+      }
+    }
+  ],
+  "data": "byte i of an object is i mod 251",
+  "objects": [
+    {
+      "blake3": "ff548041914a0c9dcafd6633376cd9134e819af240c5202f36307ca962e92122",
+      "size": 49169
+    },
+    {
+      "blake3": "b43670a52d1af24abdac5d2c3ed19ff4e62b60a618e823ad555888b1b0b91cff",
+      "size": 1000
+    }
+  ],
+  "resetCodes": {
+    "1": "permission (refused request)",
+    "2": "limit (busy)",
+    "3": "internal (no such object)"
+  },
+  "spec": "docs/open-protocol-v1.md §5.1"
+}

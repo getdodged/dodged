@@ -1,0 +1,21 @@
+/*
+ * Заголовок экрана (docs/design-system.md, §6) — на фоне, вне карточек.
+ *   .page-title         h1 (жирное + тонкое .thin) и строка-факт под ним
+ *                       Тонкая часть может стоять рядом с h1 отдельным
+ *                       элементом .thin
+ * Кегль и цвет h1 — base.css, один на всех экранах; тонкая часть — 300
+ * --accent-ink. Строка под заголовком — --ink-2 400: она стоит прямо на
+ * фоне. Надстрочных меток нет.
+ */
+.page-title {
+  margin-bottom: var(--s-24);
+}
+.page-title > p {
+  max-width: 72ch;
+  margin-top: var(--s-8);
+  font: var(--type-text);
+  color: var(--ink-2);
+}
+.page-title .thin {
+  color: var(--accent-ink);
+}

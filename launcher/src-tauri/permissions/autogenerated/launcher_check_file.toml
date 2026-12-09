@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-launcher-check-file"
+description = "Enables the launcher_check_file command without any pre-configured scope."
+commands.allow = ["launcher_check_file"]
+
+[[permission]]
+identifier = "deny-launcher-check-file"
+description = "Denies the launcher_check_file command without any pre-configured scope."
+commands.deny = ["launcher_check_file"]

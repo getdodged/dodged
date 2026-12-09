@@ -1,0 +1,52 @@
+{
+  "host": "x86_64-pc-windows-gnullvm",
+  "target": "x86_64-pc-windows-gnullvm",
+  "parts": {
+    "rust": {
+      "version": "1.92.0",
+      "strip": 2,
+      "bin": "bin",
+      "archives": [
+        {
+          "url": "https://static.rust-lang.org/dist/2025-12-11/rustc-1.92.0-x86_64-pc-windows-gnullvm.tar.xz",
+          "sha256": "e67ec11b4c6e04e95effa7b4063ae8327c2861c6d08a7c692d69a0f1adcd8ecb",
+          "size": 86007304
+        },
+        {
+          "url": "https://static.rust-lang.org/dist/2025-12-11/cargo-1.92.0-x86_64-pc-windows-gnullvm.tar.xz",
+          "sha256": "c27d5936e1c11feb33f3221b85741c33f783c8723fca84552e7c2a5a73959352",
+          "size": 8889820
+        },
+        {
+          "url": "https://static.rust-lang.org/dist/2025-12-11/rust-std-1.92.0-x86_64-pc-windows-gnullvm.tar.xz",
+          "sha256": "6169605b3073a7c2d6960bc1c74cb9cd6b65f45ee34e7ede02368e07ce4564cf",
+          "size": 26696052
+        }
+      ]
+    },
+    "llvm-mingw": {
+      "version": "20261104",
+      "strip": 1,
+      "bin": "bin",
+      "archives": [
+        {
+          "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261104/llvm-mingw-20261104-ucrt-x86_64.zip",
+          "sha256": "552191b5754c49a5a20723276a6fc56541ea1922c4c50b7b669022333fc1b40f",
+          "size": 191037046
+        }
+      ]
+    },
+    "node": {
+      "version": "24.22.2",
+      "strip": 1,
+      "bin": "",
+      "archives": [
+        {
+          "url": "https://nodejs.org/dist/v24.22.2/node-v24.22.2-win-x64.zip",
+          "sha256": "ca1bff5d8ead13c9f2ea404a176db46bd430704d5b5113734049fa365e7799e2",
+          "size": 37754834
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+/*
+ * Ненавязчивая кнопка-вопросик (HelpTip.tsx): открывает пояснение в
+ * стеклянной карточке поверх контента и исчезает после двух нажатий.
+ */
+.head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.head-title > :is(h2, h3, h4) {
+  margin: 0;
+}
+.help-tip-btn {
+  width: 28px;
+  min-height: 28px;
+  color: var(--ink-3);
+}
+.help-tip-btn:enabled:hover,
+.help-tip-btn[aria-expanded="true"] {
+  background: var(--row);
+  color: var(--accent-ink);
+}
+.help-tip-pop {
+  position: fixed;
+  z-index: 60;
+  width: min(360px, calc(100vw - 24px));
+  padding: var(--s-16);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-item);
+  background: var(--dialog);
+  box-shadow: var(--lift-1);
+  backdrop-filter: blur(22px) saturate(1.4);
+  color: var(--ink);
+  animation: arrive var(--fast) var(--ease);
+}
+.help-tip-pop > strong {
+  display: block;
+  margin-bottom: var(--s-4);
+  font: var(--type-text);
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+.help-tip-pop > p {
+  margin: 0;
+  font: var(--type-small);
+  line-height: 1.55;
+  color: var(--ink-2);
+}

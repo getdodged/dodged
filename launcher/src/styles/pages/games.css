@@ -1,0 +1,1064 @@
+/*
+ * «Главная» и «Библиотека» (docs/design-system.md, §1 «Плитка игры»,
+ * «Строка списка», §7, §11). Главная — витрина: шапка экрана, категории,
+ * полоса кураторов, доска, баннер одной игры, полка «Выбор кураторов»,
+ * «Отборочные» и «Моя библиотека». Библиотека и поиск — сетка тех же плиток.
+ * Здесь раскладка и предметы, которых нет в components/: плитка игры,
+ * строка игры в списке, баннер. Карточка, метка, кнопка, уведомление,
+ * шапка экрана — общие.
+ */
+
+/* Строка каталога TON — предмет .notice; кнопка повтора — его действие. */
+.catalog-status {
+  margin-top: var(--s-24);
+}
+
+/* Категории: ряд глянцевых шаров без подложки (§1: сферы — категории
+   главной) по центру страницы — шаров столько, сколько жанров с играми;
+   под шаром отражение и подпись. Цвет шара — --c1 (верх) и --c2 (низ) из
+   categories.ts. */
+.categories {
+  --category-w: 148px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-8) var(--s-16);
+}
+.category {
+  flex: none;
+  width: var(--category-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-8) var(--s-4) var(--s-4);
+  border: 0;
+  border-radius: var(--r-item);
+  background: none;
+  color: var(--ink);
+  text-align: center;
+}
+.category:focus-visible {
+  box-shadow: var(--ring);
+}
+.category.selected .orb {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 10px 22px color-mix(in srgb, var(--c2) 60%, transparent),
+    0 1px 0 var(--w-78) inset;
+}
+.category.selected .category-label {
+  color: var(--accent-ink);
+}
+.category .orb {
+  width: 64px;
+  height: 64px;
+  background:
+    radial-gradient(
+      circle at 50% 120%,
+      color-mix(in srgb, var(--c1) 70%, var(--white)) 0,
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      var(--c1) 0%,
+      color-mix(in srgb, var(--c1) 40%, var(--c2)) 55%,
+      var(--c2) 100%
+    );
+  box-shadow:
+    0 8px 18px color-mix(in srgb, var(--c2) 50%, transparent),
+    0 1px 0 var(--w-78) inset;
+  color: var(--on-accent);
+  transition: transform var(--fast) var(--ease);
+}
+.category .orb svg {
+  width: 28px;
+  height: 28px;
+}
+.category .orb::after {
+  top: 5%;
+  left: 12%;
+  width: 76%;
+  height: 46%;
+  background: linear-gradient(var(--w-88), var(--w-50));
+}
+.category .ref {
+  width: 64px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 0,
+    color-mix(in srgb, var(--c1) 40%, transparent),
+    transparent 70%
+  );
+}
+.category-label {
+  font: var(--type-text);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .category:hover .orb {
+    transform: translateY(-1px);
+  }
+}
+@container page (max-width: 760px) {
+  .categories {
+    --category-w: calc((100% - 2 * var(--s-8)) / 3);
+    gap: var(--s-8);
+  }
+}
+
+/* Кураторы — полоса-раскрытие (.w): шапка во всю ширину, внутри строки
+   списка (rows.css) с полями 24. Имена в шапке видны, пока полоса закрыта;
+   открытая показывает их строками. Доска кураторов — curator-board.css. */
+.curator-bar {
+  margin-top: var(--s-24);
+}
+.curator-bar > * + * {
+  margin-top: var(--s-24);
+}
+.curator-list summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-12) var(--card-pad);
+  border-radius: 0;
+  background: var(--sheen);
+  list-style: none;
+}
+.curator-list summary::-webkit-details-marker {
+  display: none;
+}
+.curator-list summary::marker {
+  content: "";
+}
+.curator-list summary > strong {
+  font: var(--type-card);
+  color: var(--ink);
+}
+.curator-list summary > .card-note {
+  margin-right: auto;
+  font: var(--type-text);
+  color: var(--ink-2);
+}
+.curator-list summary > .chip {
+  margin: 0;
+}
+.curator-list details[open] > summary {
+  border-bottom: 1px solid var(--strip-edge);
+}
+.curator-list details[open] > summary > .chip {
+  display: none;
+}
+@container page (max-width: 520px) {
+  .curator-list summary > .chip {
+    display: none;
+  }
+}
+/* Шеврон справа. */
+.curator-list summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 var(--s-4) var(--s-4) var(--s-8);
+  border-right: 2px solid var(--ink-3);
+  border-bottom: 2px solid var(--ink-3);
+  rotate: 45deg;
+}
+.curator-list details[open] > summary::after {
+  margin-bottom: 0;
+  rotate: -135deg;
+}
+.curator-list details > * + * {
+  margin-top: 0;
+}
+.curator-list .rows {
+  padding: var(--s-4) var(--card-pad) var(--s-8);
+}
+.curator-list .row .row-value {
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+.curator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+}
+@container page (max-width: 640px) {
+  .curator-list .row > :is(div, .row-value) {
+    flex-basis: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
+/* «Поделиться» — своей строкой под строкой куратора: QR слева, ссылка и
+   действия справа; подложка без кромки (§2: блок внутри карточки).
+   `.row >` — сильнее общего `.row > div` (flex: 1 1 12em, rows.css). */
+.row > .curator-share {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-16);
+  order: 9;
+  padding: var(--s-12);
+  border-radius: var(--r-item);
+  background: var(--row);
+}
+/* Фигура — шириной кода, подпись переносится под ним, а не растягивает её. */
+.curator-share .address-qr {
+  width: min-content;
+  margin: 0;
+}
+.curator-share-link {
+  display: grid;
+  flex: 1 1 260px;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.curator-share-link code {
+  overflow-wrap: anywhere;
+  font: var(--type-small);
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+/* Баннер (§11): картинка Header Capsule 920×430 слева на 920 долей; нет
+   её — обложка 2:3 узкой колонкой, без кадрирования. Под всем баннером —
+   та же картинка, размытая и притушенная к тексту. Справа название, жанры,
+   знаки, внизу цена, состояние и «Подробнее» в одну строку. */
+.showcase-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 920fr) minmax(0, 640fr);
+  isolation: isolate;
+  margin-top: var(--s-24);
+}
+.showcase-banner.portrait {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+.banner-backdrop,
+.showcase-banner::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.banner-backdrop {
+  z-index: -2;
+  object-fit: cover;
+  filter: blur(36px) saturate(1.2);
+  opacity: 0.6;
+  transform: scale(1.2);
+}
+.showcase-banner::before {
+  content: "";
+  background: linear-gradient(90deg, transparent 28%, var(--panel-lo) 56%);
+}
+.banner-cover {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--row);
+}
+.banner-cover:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+.wide > .banner-cover {
+  aspect-ratio: 920 / 430;
+}
+.portrait > .banner-cover {
+  align-self: start;
+  aspect-ratio: 2 / 3;
+  margin: var(--s-24) 0 var(--s-24) var(--s-24);
+  border-radius: var(--r-item);
+  box-shadow: var(--lift-1);
+}
+.banner-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--s-8);
+  min-width: 0;
+  padding: var(--s-24) var(--s-32);
+}
+.banner-text > h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: var(--type-screen);
+  font-size: 36px;
+  line-height: 40px;
+  color: var(--ink);
+}
+.banner-text > .tile-meta {
+  font: var(--type-text);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.banner-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 52ch;
+  margin: var(--s-4) 0 0;
+  overflow: hidden;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.banner-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-12) var(--s-16);
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--s-16);
+}
+.banner-foot .game-price-tag {
+  font-size: 22px;
+}
+.banner-foot > button {
+  margin-left: auto;
+}
+@container page (max-width: 760px) {
+  .showcase-banner.wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .showcase-banner.portrait {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+  .portrait > .banner-cover {
+    margin: var(--s-16) 0 var(--s-16) var(--s-16);
+  }
+  .banner-text {
+    padding: var(--s-16);
+  }
+  .banner-text > h2 {
+    font: var(--type-card);
+  }
+  .showcase-banner::before {
+    background: linear-gradient(180deg, transparent 45%, var(--panel-lo) 55%);
+  }
+}
+
+/* Полка «Выбор кураторов» — панель с шапкой; плитки — внутри с полями 24. */
+.posters {
+  margin-top: var(--s-24);
+  padding-bottom: var(--card-pad);
+}
+.posters > .subtle-copy {
+  padding: var(--s-16) var(--card-pad) 0;
+}
+.posters > .game-grid,
+.posters > details {
+  padding-inline: var(--card-pad);
+}
+.posters > details {
+  margin-top: var(--s-24);
+}
+
+/* Сетка плиток. Колонки поровну; плитка не уже 232px (владелец 15.11:
+   «чуть побольше карточки»; в полке 1200 — по четыре-пять), в тесном окне —
+   половина ширины. Части плитки стоят в общих рядах сетки (subgrid): низы
+   плиток одного ряда — на одной линии. */
+.game-grid {
+  --tile-step: var(--s-24);
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(232px, calc(50% - var(--tile-step) / 2)), 1fr)
+  );
+  gap: 0 var(--tile-step);
+  margin-top: calc(var(--s-24) - var(--tile-step));
+}
+.library-page > .game-grid {
+  margin-top: 0;
+}
+@container page (max-width: 520px) {
+  .game-grid {
+    --tile-step: var(--s-16);
+  }
+}
+
+/* Плитка игры — одна форма: обложка 2:3 во всю ширину сверху, под ней
+   тело на подложке --row с полями 12. Три ряда сетки (subgrid): обложка,
+   название (до двух строк), остальное. Названия ряда плиток — на одной
+   линии; под ними строки, которые у игры есть (жанры, знаки,
+   предупреждения), и цена сразу под ними; запас ряда — под ценой. Так же
+   устроена плитка Библиотеки: обложка, название, действие. */
+.game-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+  min-width: 0;
+  margin-top: var(--tile-step);
+  overflow: hidden;
+  border: 1px solid var(--tile-edge);
+  border-radius: var(--r-item);
+  background: var(--row);
+  box-shadow: var(--lift-2);
+  transition:
+    transform var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+.game-tile:not(.skeleton):hover {
+  border-color: var(--tile-edge-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game-tile:not(.skeleton):hover {
+    transform: translateY(-2px);
+  }
+}
+.cover-wrap {
+  position: relative;
+}
+.cover-button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--row);
+}
+.cover-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+/* Картинка обложки (GameArt.tsx): ею же пользуются баннер, списки и
+   страница игры. Нет картинки — тихая подложка --row с названием игры,
+   набранным снизу слева (не буква и не узор). */
+.game-illustration {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.game-illustration.blank {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  container-type: inline-size;
+  padding: 9%;
+  background: var(--cover-blank);
+}
+.game-illustration.blank::after {
+  content: attr(data-title);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  font: var(--type-card);
+  font-size: clamp(15px, 11cqi, 30px);
+  line-height: 1.1;
+  text-align: left;
+}
+/* Закладка — значок в углу обложки без подложки и без обводки, с мягкой
+   тенью; видна под курсором, в фокусе и когда игра в избранном (залита
+   акцентом). */
+.favorite-button {
+  position: absolute;
+  top: var(--s-8);
+  right: var(--s-8);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-small);
+  background: none;
+  color: var(--on-accent);
+  filter: drop-shadow(0 1px 3px var(--shade-26));
+  opacity: 0;
+}
+.game-tile:hover .favorite-button,
+.favorite-button:is(:focus-visible, .selected) {
+  opacity: 1;
+}
+.favorite-button:focus-visible {
+  box-shadow: var(--ring);
+}
+.favorite-button.selected {
+  color: var(--accent);
+}
+.favorite-button.selected svg {
+  fill: currentColor;
+}
+
+.game-tile > .tile-title {
+  margin: var(--s-12) var(--s-16) 0;
+}
+.tile-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-text);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 21px;
+  text-align: left;
+}
+.tile-title:hover {
+  color: var(--accent-ink);
+}
+.tile-body {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-4) var(--s-16) var(--s-16);
+}
+.tile-body > .game-price-tag {
+  margin-top: var(--s-4);
+}
+.tile-meta,
+.tile-warning,
+.tile-signs {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink-2);
+  font: var(--type-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Жанры и знаки — строка целых слов: что не влезло, уходит на скрытую
+   вторую строку (слово не режется); весь список — в подсказке. Один
+   длинный жанр или имя сжимается многоточием. */
+.tile-meta,
+.tile-signs {
+  display: flex;
+  flex-wrap: wrap;
+  height: calc(1lh + 2px);
+}
+.tile-meta {
+  column-gap: 0.4em;
+}
+.tile-meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile-meta > span + span::before {
+  content: "· ";
+}
+.tile-signs,
+.tile-picks,
+.tile-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4) var(--s-8);
+}
+.tile-picks {
+  min-width: 0;
+}
+.tile-picks > span,
+.tile-warning > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile-picks > svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+.tile-picks > b {
+  flex: none;
+}
+/* На странице игры (`all`) — все имена, строка переносится целыми словами. */
+.tile-signs.all {
+  height: auto;
+  white-space: normal;
+}
+.tile-signs.all > .tile-picks {
+  align-items: start;
+}
+.tile-signs.all > .tile-picks > svg {
+  margin-top: 3px;
+}
+/* «Open source» — короткая метка с заливкой, без обводки. */
+.tile-open {
+  flex: none;
+  padding: 1px var(--s-8);
+  border-radius: var(--r-pill);
+  background: var(--row);
+  color: var(--ink);
+  font-weight: 600;
+}
+.tile-warning {
+  color: var(--ink);
+}
+.tile-warning > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+.tile-warning.warn > svg,
+.tile-warning > b {
+  color: var(--warn);
+}
+.tile-warning > b {
+  flex: none;
+}
+
+.game-price-tag {
+  color: var(--ink);
+  font-size: 16px;
+}
+.game-price-tag.free {
+  font: var(--type-text);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--good);
+}
+
+/* Состояние игры — значок 28 в углу обложки под закладкой: диск цвета
+   состояния без обводки, подпись — в подсказке и aria-label. Загрузка —
+   кольцо прогресса. Тот же значок — у цены баннера и в строке «Моей
+   библиотеки». */
+.state-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 1px 4px var(--shade-26);
+}
+.cover-wrap > .state-badge {
+  position: absolute;
+  top: 46px;
+  right: 10px;
+}
+.state-badge.installed {
+  background: var(--good);
+}
+.state-badge.failed {
+  background: var(--warn);
+}
+.state-badge.paused {
+  background: var(--ink-2);
+}
+.state-badge.state-action {
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.state-badge.state-action:hover {
+  filter: brightness(1.1);
+}
+.state-badge > svg:not([class]) {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.state-badge > svg > .track {
+  stroke-opacity: 0.35;
+}
+/* В баннере место есть: рядом со значком — его слово. */
+.state-word {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+  color: var(--ink-2);
+  font: var(--type-small);
+}
+
+/* Плитка Библиотеки — короче витринной (игра уже ваша): обложка, название
+   одной строкой с тихим «Удалить» под курсором и в фокусе, одно действие
+   во всю ширину низа. Цены, жанров и кураторов нет. */
+.lib-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-12) var(--s-12) 0 var(--s-16);
+}
+.lib-title > .tile-title {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* В тесном окне названию — две строки, чтобы не обрезать слова. */
+@container page (max-width: 520px) {
+  .lib-title > .tile-title {
+    display: -webkit-box;
+    white-space: normal;
+  }
+}
+.lib-remove {
+  flex: none;
+  opacity: 0;
+}
+.lib-tile:hover .lib-remove,
+.lib-remove:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .lib-remove {
+    opacity: 1;
+  }
+}
+.lib-foot {
+  display: grid;
+  padding: var(--s-8) var(--s-16) var(--s-16);
+}
+.lib-foot:empty {
+  padding: 0 0 var(--s-4);
+}
+.lib-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.lib-progress > .progress-track {
+  flex: 1;
+  height: 8px;
+}
+
+/* Скелетон: форма плитки, пока витрина читается; без движения, если
+   система просит меньше анимации. */
+.game-tile.skeleton > .cover-wrap {
+  aspect-ratio: 2 / 3;
+  background: var(--row);
+}
+.game-tile.skeleton span {
+  display: block;
+  height: 14px;
+  margin: var(--s-12) var(--s-12) 0;
+  border-radius: var(--r-pill);
+  background: var(--row);
+}
+.game-tile.skeleton > span {
+  width: 80%;
+  height: 18px;
+}
+.game-tile.skeleton > div > span {
+  width: 55%;
+  margin-top: var(--s-8);
+}
+.game-tile.skeleton > div > span:last-child {
+  width: 40%;
+  margin-bottom: var(--s-12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game-tile.skeleton {
+    animation: tile-wait 1.6s var(--ease) infinite alternate;
+  }
+}
+@keyframes tile-wait {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* Главная, нижний ряд: «Отборочные» слева, «Моя библиотека» справа. */
+.home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--s-24);
+  align-items: stretch;
+  margin-top: var(--s-24);
+}
+@container page (max-width: 900px) {
+  .home-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.home-split .wh > h2 {
+  font: var(--type-card);
+}
+.fresh-section.wide {
+  margin-top: var(--s-24);
+  padding-bottom: var(--card-pad);
+}
+.fresh-section > .subtle-copy {
+  margin: var(--s-16) var(--card-pad) 0;
+}
+.fresh-section > .text-button {
+  margin: var(--s-12) var(--card-pad) 0;
+}
+.fresh-section,
+.mine {
+  padding-bottom: var(--s-16);
+}
+.mine > .subtle-copy {
+  margin: var(--s-16) var(--card-pad) 0;
+}
+
+/* «Отборочные» во всю ширину: сетка тактильных карточек игр (без чужих
+   картинок, policy §6) с встроенным значком жанра, жанрами-метками и ценой. */
+.fresh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: var(--s-12);
+  margin: var(--s-16) 0 0;
+  padding: 0 var(--card-pad);
+  list-style: none;
+}
+.fresh-grid.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fresh-grid > li {
+  display: flex;
+}
+.fresh-grid .fresh-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  width: 100%;
+  height: 100%;
+  min-height: 76px;
+  padding: var(--s-16);
+  border: 1px solid var(--tile-edge);
+  border-radius: var(--r-item);
+  background: var(--row);
+  box-shadow: var(--lift-2);
+  color: var(--ink);
+  text-align: left;
+  transition:
+    transform var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+.fresh-grid .fresh-tile:hover {
+  border-color: var(--tile-edge-hover);
+  background: var(--surface);
+}
+.fresh-grid .fresh-tile:focus-visible {
+  box-shadow: var(--ring);
+}
+.fresh-grid .fresh-tile .list-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 22px;
+}
+.fresh-grid .fresh-tile:hover .list-title {
+  color: var(--accent-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fresh-grid .fresh-tile:hover {
+    transform: translateY(-2px);
+  }
+}
+.fresh-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--r-item);
+  background:
+    radial-gradient(
+      circle at 50% 120%,
+      color-mix(in srgb, var(--c1) 68%, var(--white)) 0,
+      transparent 58%
+    ),
+    linear-gradient(
+      180deg,
+      var(--c1) 0%,
+      color-mix(in srgb, var(--c1) 38%, var(--c2)) 56%,
+      var(--c2) 100%
+    );
+  box-shadow:
+    0 6px 14px color-mix(in srgb, var(--c2) 38%, transparent),
+    0 1px 0 var(--w-78) inset;
+  color: var(--on-accent);
+}
+.fresh-icon::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 10%;
+  width: 80%;
+  height: 44%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--w-88), var(--w-50));
+  opacity: 0.42;
+  pointer-events: none;
+}
+.fresh-icon > svg {
+  position: relative;
+  z-index: 1;
+}
+.game-list .fresh-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-small);
+}
+.fresh-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+}
+.fresh-grid .fresh-tags .tag {
+  background: var(--panel);
+}
+.fresh-tags .tile-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font: var(--type-label);
+}
+.fresh-grid .fresh-tags .tile-open {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.fresh-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-12);
+  margin-left: auto;
+}
+.fresh-chevron {
+  color: var(--ink-3);
+  font-size: 20px;
+  line-height: 1;
+  transition:
+    transform var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.fresh-tile:hover .fresh-chevron {
+  color: var(--accent-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fresh-tile:hover .fresh-chevron {
+    transform: translateX(2px);
+  }
+}
+@media (forced-colors: active) {
+  .fresh-icon {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+}
+@container page (max-width: 520px) {
+  .fresh-grid .fresh-tile {
+    flex-wrap: wrap;
+    gap: var(--s-12);
+    padding: var(--s-12);
+  }
+  .fresh-grid .fresh-end {
+    width: 100%;
+    justify-content: space-between;
+    padding-left: calc(44px + var(--s-12));
+  }
+}
+
+/* Строка игры в списке: [миниатюра 2:3] название и мета — справа цена или
+   состояние. Строки разделены линией, без своей плашки. */
+.game-list {
+  margin: var(--s-8) 0 0;
+  padding: 0 var(--card-pad);
+  list-style: none;
+}
+.game-list > li + li {
+  border-top: 1px solid var(--strip-edge);
+}
+.game-list button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12) var(--s-16);
+  width: calc(100% + 2 * var(--s-8));
+  min-height: 56px;
+  margin-inline: calc(-1 * var(--s-8));
+  padding: var(--s-12) var(--s-8);
+  border: 0;
+  border-radius: var(--r-small);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+.game-list button:hover {
+  background: var(--row);
+}
+.game-list button:focus-visible {
+  border-radius: var(--r-small);
+  box-shadow: var(--ring);
+}
+.list-thumb {
+  flex: none;
+  width: 32px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: calc(var(--r-small) / 2);
+  background: var(--row);
+}
+.list-text {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.list-title {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--type-text);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game-list button:hover .list-title {
+  color: var(--accent-ink);
+}
+.game-list .price,
+.game-list .game-price-tag {
+  flex: none;
+  margin-left: auto;
+}
+.game-list .state-badge {
+  margin-left: auto;
+}
+/* The page of one game: its builds, a bigger cover and the seeders. */
+.game-builds .game-list {
+  margin: 0;
+}
+.game-builds .list-thumb {
+  width: 48px;
+}
+.list-seeders {
+  flex: none;
+  color: var(--ink-2);
+  font: var(--type-small);
+}

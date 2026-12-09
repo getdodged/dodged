@@ -1,0 +1,48 @@
+/*
+ * Метрика (docs/design-system.md, §7): цифра и подпись 12. Цвет --ink;
+ * значок-сфера у метрики не ставится.
+ *   <div class="metric"><strong>12</strong><span>игр</span></div>
+ *                ключевая цифра 40 / 700 — одна на экран
+ *   .small       малая: 24 / 700, подпись под цифрой
+ *   .bad         счёт ошибок больше нуля: цифра --bad-ink
+ *   .metrics     ряд малых метрик колонками равной ширины
+ * Сумма — Price (price.css); подпись регистр не меняет: в ней бывает тикер.
+ */
+.metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-4) var(--s-8);
+}
+.metric > strong {
+  min-width: 0;
+  font: var(--type-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.metric > span {
+  font: var(--type-label);
+  color: var(--ink-3);
+}
+.metric.small {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.metric.small > strong {
+  font: 700 24px/28px var(--font);
+  letter-spacing: 0;
+}
+.metric.bad > strong {
+  color: var(--bad-ink);
+}
+.metric > strong.mono {
+  font-family: var(--mono);
+}
+.metrics {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--s-16);
+}

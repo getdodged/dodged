@@ -1,0 +1,96 @@
+/*
+ * Строки (docs/design-system.md, §7) — два вида.
+ *
+ * Строка списка (объект: загрузка, сервер, куратор, запись, настройка):
+ *   <ul class="rows"><li class="row">[значок] <div>h3 + p</div>
+ *   [.row-value | кнопка | поле]</li></ul>
+ *   Высота не меньше 56, поля 12 по вертикали; строки разделяет тонкая
+ *   линия --strip-edge, зебры и своей плашки нет. Когда названию тесно,
+ *   значение и управление переходят на следующую строку, к правому краю.
+ *   Действие строки — accent-button.small или secondary-button.small.
+ *
+ * Факты «подпись — значение»:
+ *   <dl class="rows"><div class="row"><dt>Версия</dt><dd>1.2</dd></div></dl>
+ *   Подпись — колонка minmax(140px, 200px) --ink-3, значение сразу за ней
+ *   слева; зебра --row через строку, радиус --r-item, без линий; подложка —
+ *   внутри отступа карточки, без отрицательных полей. Списку уже 400px —
+ *   подпись над значением (меряется сам список).
+ */
+/* Сброс полей списка — без веса (:where): шаг блоков карточки
+   (`.detail-card > * + *`, card.css) отделяет список от того, что над ним. */
+.rows {
+  display: grid;
+}
+:where(.rows) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-16);
+  min-height: 56px;
+  padding: var(--s-12) 0;
+}
+.row + .row {
+  border-top: 1px solid var(--strip-edge);
+}
+.row > div {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.row h3 {
+  font: var(--type-text);
+  font-weight: 700;
+}
+.row p {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+/* Уведомление в строке — во всю ширину колонки текста. */
+.row > div > .notice {
+  margin-block: var(--s-8) var(--s-4);
+}
+.row > .row-value,
+.row > div:not(.row-value) + :is(button, select, .select) {
+  margin-left: auto;
+}
+.row > .row-value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Факты: сетка «подпись — значение», зебра без линий. */
+dl.rows {
+  container: rows / inline-size;
+}
+dl.rows > .row {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-4) var(--s-16);
+  min-height: 40px;
+  padding: var(--s-8) var(--s-12);
+  border: 0;
+  border-radius: var(--r-item);
+}
+dl.rows > .row:nth-child(odd) {
+  background: var(--row);
+}
+dl.rows > .row > dt {
+  color: var(--ink-3);
+}
+dl.rows > .row > dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  text-align: left;
+}
+@container rows (max-width: 400px) {
+  dl.rows > .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

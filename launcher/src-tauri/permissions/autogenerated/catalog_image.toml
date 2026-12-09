@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-catalog-image"
+description = "Enables the catalog_image command without any pre-configured scope."
+commands.allow = ["catalog_image"]
+
+[[permission]]
+identifier = "deny-catalog-image"
+description = "Denies the catalog_image command without any pre-configured scope."
+commands.deny = ["catalog_image"]

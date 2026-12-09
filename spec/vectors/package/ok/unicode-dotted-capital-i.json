@@ -1,0 +1,52 @@
+{
+  "case": "\u0130 и i — разные пути",
+  "verdict": "ok",
+  "reason": "U+0130 имеет только статусы T и F, в ключе остаётся U+0130",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "\u0130.txt",
+        "size": 10,
+        "blake3": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      {
+        "path": "i.txt",
+        "size": 10,
+        "blake3": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    ],
+    "packs": []
+  },
+  "expect": {
+    "pathKeys": {
+      "\u0130": "\u0130",
+      "I\u0307": "\u0130"
+    }
+  }
+}

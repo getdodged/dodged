@@ -1,0 +1,47 @@
+{
+  "case": "\u03c2 и \u03a3",
+  "verdict": "bad",
+  "reason": "статус C: обе в \u03c3",
+  "error": "two paths with one key",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "\u03c2.txt",
+        "size": 10,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      {
+        "path": "\u03a3.txt",
+        "size": 10,
+        "blake3": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    ],
+    "packs": []
+  }
+}

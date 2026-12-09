@@ -1,0 +1,60 @@
+{
+  "case": "один блок на два файла",
+  "verdict": "ok",
+  "reason": "байты файлов подряд равны распакованным блокам подряд: границы блоков и файлов независимы",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "a.dll",
+        "size": 24,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 1024,
+        "blake3": "3030303030303030303030303030303030303030303030303030303030303030",
+        "pack": 0,
+        "codec": "zstd",
+        "stored": 300
+      }
+    ],
+    "packs": [
+      {
+        "size": 300,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+      }
+    ]
+  },
+  "expect": {
+    "files": 2,
+    "objects": 2
+  }
+}

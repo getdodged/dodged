@@ -1,0 +1,57 @@
+{
+  "case": "игра с исходниками",
+  "verdict": "ok",
+  "reason": "§4: payload.source необязателен у игры; content.json исходников — целые файлы",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "DODGED"
+    },
+    "payload": {
+      "entrypoint": "dodged.exe",
+      "content": "$content",
+      "source": "$source"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "dodged.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  },
+  "expect": {
+    "kind": "game",
+    "files": 1,
+    "sourceFiles": 2
+  },
+  "source": {
+    "files": [
+      {
+        "path": "project.godot",
+        "size": 900,
+        "blake3": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+      },
+      {
+        "path": "scripts/player.gd",
+        "size": 4000,
+        "blake3": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+      }
+    ],
+    "packs": []
+  }
+}

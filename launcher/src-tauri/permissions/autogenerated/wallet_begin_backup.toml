@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-wallet-begin-backup"
+description = "Enables the wallet_begin_backup command without any pre-configured scope."
+commands.allow = ["wallet_begin_backup"]
+
+[[permission]]
+identifier = "deny-wallet-begin-backup"
+description = "Denies the wallet_begin_backup command without any pre-configured scope."
+commands.deny = ["wallet_begin_backup"]

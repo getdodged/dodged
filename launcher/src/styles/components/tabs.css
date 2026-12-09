@@ -1,0 +1,52 @@
+/*
+ * Сегменты (docs/design-system.md, §4): выбор одного из 2–4 коротких
+ * вариантов. Дорожка-жёлоб --track высотой --control-h, в ней сегменты
+ * (материалы — materials.css). Выбранный (.current) — выпуклое серебро,
+ * текст 600; невыбранный — без тела, --ink-2; под курсором — подложка
+ * --row. Выбор переключается сразу, без переезда.
+ * Сегмент — скруглённый прямоугольник --r-small; радиус дорожки = радиус
+ * сегмента + отступ 4.
+ */
+.tabs {
+  display: inline-flex;
+  gap: var(--s-4);
+  min-height: var(--control-h);
+  padding: var(--s-4);
+  border-radius: calc(var(--r-small) + var(--s-4));
+}
+.tabs > button {
+  min-height: calc(var(--control-h) - 2 * var(--s-4));
+  padding: 0 var(--s-12);
+  border: 0;
+  border-radius: var(--r-small);
+  color: var(--ink-2);
+  font: var(--type-text);
+  background: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.tabs > button:not(.current):hover {
+  background: var(--row);
+  color: var(--ink);
+}
+.tabs > button:not(.current):active {
+  box-shadow: var(--press);
+}
+.tabs > .current {
+  font-weight: 600;
+}
+/* Счётчик во вкладке; на серебре выбранного сегмента — цвет его текста. */
+.tabs > button > span {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.tabs > .current > span {
+  color: inherit;
+}
+@media (forced-colors: active) {
+  .tabs > .current {
+    border-color: Highlight;
+  }
+}

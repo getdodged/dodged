@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-payment-status"
+description = "Enables the payment_status command without any pre-configured scope."
+commands.allow = ["payment_status"]
+
+[[permission]]
+identifier = "deny-payment-status"
+description = "Denies the payment_status command without any pre-configured scope."
+commands.deny = ["payment_status"]

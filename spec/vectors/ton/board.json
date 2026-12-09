@@ -1,0 +1,635 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "The Board of the testnet family (contracts/src/board.tolk): raw account data after real runs and its fields. The data names the Treasury and ^BoardPrices {usdRate, floorUsd, floorGram} (micro-USD₮ and the fallback in nanograms). proposals: record → {expiresAt, paid, nodeKey, nodesSeq, nodesAt, nodes: the list of the place or null}. setNodes: external messages to the Board — the entry {board, place, seq, validUntil, nodes}, the cells of the list and of NodesEntry, the hash the node key signs (signedHash = hash of the NodesEntry cell, keys from public test seeds), the body (op 0x47510072, signature: bits512, ^NodesEntry) and the exit code (a refusal comes before the accept: no transaction). A list: 0 to nodes.perPlace addresses in one cell, each $0 ip:uint32 port:uint16 or $1 ip:bits128 port:uint16. fund: of a price the Board keeps only what it lacks of fund.full — minValues.rentAhead and fund.writes × minValues.nodes (the worst of one SetNodes) — the rest goes to the Treasury. live: the records a reader keeps at the block time `at` — those with expiresAt > at. Propose comes only as the body of a Quote to `usdRate` (sent directly: 439) and reaches the Board as Priced with `rate` (here the rate of the three testnet mocks): floor = usdToGram(floorUsd, floorGram, rate). The Quote carries the price + minValues.propose (the gas budget) + what the Board lacks of its keep + rateFees and the forwarding of the Quote (fees.json, spec/README.md): a record never placed or a free slot costs the floor; a record whose place ran out takes it again at its price, a live one is refused (438); else the cheapest place that ran out; a refusal returns as Refund from UsdRate. prices: the price of a place that ran out at `now`: max(floor, (2 × paid) >> k), k = ⌊(now − expiresAt) / placeStep⌋, the floor from k = 128; it goes to the Treasury.",
+  "board": "0:f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+  "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+  "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+  "proposalTerm": 1209600,
+  "placeStep": 86400,
+  "rate": "956551378",
+  "floor": "95655138",
+  "fund": {
+    "writes": 100,
+    "full": "210581608"
+  },
+  "nodes": {
+    "perPlace": 4,
+    "interval": 86400,
+    "window": 3600
+  },
+  "minValues": {
+    "propose": "3000002",
+    "rentAhead": "3248108",
+    "nodes": "2073335"
+  },
+  "states": [
+    {
+      "case": "as deployed: the list empty",
+      "now": 1900000000,
+      "data": {
+        "boc": "te6cckEBAgEAUgABRYAVAM9qpp5KTZX0SWKBCndFJugJV5A+w188kGyqwUU4XoAIAQBTgB4eW8U6i/YQO0xzSfd2W/MTiTjgNWZRDeH7c1W58RIMRgMNQIC2cpxQXY0Bzw==",
+        "hash": "f529e9452ffa11b5aa8435fa84b8adea83c17d660ee2e6a29e4592c0f77fc204",
+        "bits": 276,
+        "refs": 1
+      },
+      "stateHash": "f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+      "fields": {
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "prices": {
+          "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+          "floorUsd": "100000",
+          "floorGram": "95655138"
+        },
+        "proposalCount": 0,
+        "proposals": []
+      },
+      "live": [
+        {
+          "at": 1900000000,
+          "proposals": []
+        }
+      ]
+    },
+    {
+      "case": "two proposals taken on two days",
+      "now": 1900259200,
+      "data": {
+        "boc": "te6cckECBQEAAQAAAkWAFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6AWAECAFOAHh5bxTqL9hA7THNJ93Zb8xOJOOA1ZlEN4ftzVbnxEgxGAw1AgLZynFACASADBACjv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQuKkUACAtnKcWqhA+0MpLvuejVt/2FeFzralq1FIQwn9v7gABJ4cfRtAAAAAAAAAAAgCjv///////////////////////////////////////////OKm8wCAtnKcSiOGlDRZakO+LXZI1xvRzzL5xGuPztZFR66gdEkDO7FAAAAAAAAAAAhHu7CY=",
+        "hash": "d106e0d9a8a990e911515cc943439e6dd1b125b5d9320aada17655ac5744941e",
+        "bits": 276,
+        "refs": 2
+      },
+      "stateHash": "4ae9ce8ba9fe3554101e4760665eba012d4c02b565f7281cf4c50d30b2a6f549",
+      "fields": {
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "prices": {
+          "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+          "floorUsd": "100000",
+          "floorGram": "95655138"
+        },
+        "proposalCount": 2,
+        "proposals": [
+          {
+            "record": "00000000000000000000000000000000000000000000000000000000000000a1",
+            "expiresAt": 1901209600,
+            "paid": "95655138",
+            "nodeKey": "d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da",
+            "nodesSeq": 0,
+            "nodesAt": 0,
+            "nodes": null
+          },
+          {
+            "record": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+            "expiresAt": 1901296000,
+            "paid": "95655138",
+            "nodeKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a",
+            "nodesSeq": 0,
+            "nodesAt": 0,
+            "nodes": null
+          }
+        ]
+      },
+      "live": [
+        {
+          "at": 1900259200,
+          "proposals": [
+            "00000000000000000000000000000000000000000000000000000000000000a1",
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+          ]
+        },
+        {
+          "at": 1901209599,
+          "proposals": [
+            "00000000000000000000000000000000000000000000000000000000000000a1",
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+          ]
+        },
+        {
+          "at": 1901209600,
+          "proposals": [
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+          ]
+        },
+        {
+          "at": 1901295999,
+          "proposals": [
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+          ]
+        },
+        {
+          "at": 1901296000,
+          "proposals": []
+        },
+        {
+          "at": 1901382400,
+          "proposals": []
+        }
+      ]
+    },
+    {
+      "case": "both places with their nodes",
+      "now": 1900259260,
+      "data": {
+        "boc": "te6cckECBwEAAWgAAkWAFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6AWAECAFOAHh5bxTqL9hA7THNJ93Zb8xOJOOA1ZlEN4ftzVbnxEgxGAw1AgLZynFACASADBQGjv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQuKkUACAtnKcWqhA+0MpLvuejVt/2FeFzralq1FIQwn9v7gABJ4cfRtAAAAALih095gQAMQCBAYINcMqAQT4AAAAAAAAAAAAAAAByNWABo7///////////////////////////////////////////zipvMAgLZynEojhpQ0WWpDvi12SNcb0c8y+cRrj87WRUeuoHRJAzuxQAAAAC4odPeYGAJGQAIbcAACAAAAAAAAAAAAAziBIAENuAACAAAAAAAAAAAAApxBkACG3AABgAAAAAAAAAAAAc4hSABDbgABAAAAAAAAAAAAAScQ4IWQ5/g==",
+        "hash": "4b7f33a4d41ac096f08d7dfee5d7df46cec4868c8bc50289cff718f488aaf1ce",
+        "bits": 276,
+        "refs": 2
+      },
+      "stateHash": "df8aa1b489609b834498cf237455057bc9404a27c63c723a4ce8953b311ba88f",
+      "fields": {
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "prices": {
+          "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+          "floorUsd": "100000",
+          "floorGram": "95655138"
+        },
+        "proposalCount": 2,
+        "proposals": [
+          {
+            "record": "00000000000000000000000000000000000000000000000000000000000000a1",
+            "expiresAt": 1901209600,
+            "paid": "95655138",
+            "nodeKey": "d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da",
+            "nodesSeq": 1,
+            "nodesAt": 1900259260,
+            "nodes": [
+              {
+                "ip": "1.2.3.4",
+                "port": 6881
+              },
+              {
+                "ip": "2a01:4f8:0:0:0:0:0:1",
+                "port": 51413
+              }
+            ]
+          },
+          {
+            "record": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+            "expiresAt": 1901296000,
+            "paid": "95655138",
+            "nodeKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a",
+            "nodesSeq": 1,
+            "nodesAt": 1900259260,
+            "nodes": [
+              {
+                "ip": "2001:db8:1:0:0:0:0:1",
+                "port": 40000
+              },
+              {
+                "ip": "2001:db8:2:0:0:0:0:2",
+                "port": 40001
+              },
+              {
+                "ip": "2001:db8:3:0:0:0:0:3",
+                "port": 40002
+              },
+              {
+                "ip": "2001:db8:4:0:0:0:0:4",
+                "port": 40003
+              }
+            ]
+          }
+        ]
+      },
+      "live": [
+        {
+          "at": 1900259260,
+          "proposals": [
+            "00000000000000000000000000000000000000000000000000000000000000a1",
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "a record takes its place again when the term ran out: paid = 2 × floor, another node key, the nodes cleared, nodesSeq kept",
+      "now": 1901209600,
+      "data": {
+        "boc": "te6cckECBgEAAUwAAkWAFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6AWAECAFOAHh5bxTqL9hA7THNJ93Zb8xOJOOA1ZlEN4ftzVbnxEgxGAw1AgLZynFACASADBACjv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQuLJOgCBbOU4iiOGlDRZakO+LXZI1xvRzzL5xGuPztZFR66gdEkDO7FAAAAAIAAAAAgGjv///////////////////////////////////////////OKm8wCAtnKcSiOGlDRZakO+LXZI1xvRzzL5xGuPztZFR66gdEkDO7FAAAAALih095gUAkZAAhtwAAIAAAAAAAAAAAADOIEgAQ24AAIAAAAAAAAAAAACnEGQAIbcAAGAAAAAAAAAAAABziFIAENuAAEAAAAAAAAAAAABJxDi55SqW",
+        "hash": "f872b352022adb66e20df23a3749a5688b7c6e2021919bb6d7c5d4137ab410fd",
+        "bits": 276,
+        "refs": 2
+      },
+      "stateHash": "b097c985a376050a1b206b582b51bd5e3df589b3f9ac5b1fde0f67f96f036123",
+      "fields": {
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "prices": {
+          "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+          "floorUsd": "100000",
+          "floorGram": "95655138"
+        },
+        "proposalCount": 2,
+        "proposals": [
+          {
+            "record": "00000000000000000000000000000000000000000000000000000000000000a1",
+            "expiresAt": 1902419200,
+            "paid": "191310276",
+            "nodeKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a",
+            "nodesSeq": 1,
+            "nodesAt": 0,
+            "nodes": null
+          },
+          {
+            "record": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+            "expiresAt": 1901296000,
+            "paid": "95655138",
+            "nodeKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a",
+            "nodesSeq": 1,
+            "nodesAt": 1900259260,
+            "nodes": [
+              {
+                "ip": "2001:db8:1:0:0:0:0:1",
+                "port": 40000
+              },
+              {
+                "ip": "2001:db8:2:0:0:0:0:2",
+                "port": 40001
+              },
+              {
+                "ip": "2001:db8:3:0:0:0:0:3",
+                "port": 40002
+              },
+              {
+                "ip": "2001:db8:4:0:0:0:0:4",
+                "port": 40003
+              }
+            ]
+          }
+        ]
+      },
+      "live": [
+        {
+          "at": 1901209600,
+          "proposals": [
+            "00000000000000000000000000000000000000000000000000000000000000a1",
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+          ]
+        },
+        {
+          "at": 1901295999,
+          "proposals": [
+            "00000000000000000000000000000000000000000000000000000000000000a1",
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe"
+          ]
+        },
+        {
+          "at": 1901296000,
+          "proposals": [
+            "00000000000000000000000000000000000000000000000000000000000000a1"
+          ]
+        },
+        {
+          "at": 1902419199,
+          "proposals": [
+            "00000000000000000000000000000000000000000000000000000000000000a1"
+          ]
+        },
+        {
+          "at": 1902419200,
+          "proposals": []
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "expiresAt": 1901209600,
+      "paid": "95655138",
+      "floor": "95655138",
+      "now": 1901209600,
+      "price": "191310276"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "191310276",
+      "floor": "95655138",
+      "now": 1901209600,
+      "price": "382620552"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "478275690",
+      "floor": "95655138",
+      "now": 1901209600,
+      "price": "956551380"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "478275690",
+      "floor": "95655138",
+      "now": 1901295999,
+      "price": "956551380"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "478275690",
+      "floor": "95655138",
+      "now": 1901296000,
+      "price": "478275690"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "478275690",
+      "floor": "95655138",
+      "now": 1901382401,
+      "price": "239137845"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "478275690",
+      "floor": "95655138",
+      "now": 1901468800,
+      "price": "119568922"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "95655138",
+      "floor": "95655138",
+      "now": 1901296000,
+      "price": "95655138"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "664613997892457936451903530140172287",
+      "floor": "95655138",
+      "now": 1912182400,
+      "price": "95655138"
+    },
+    {
+      "expiresAt": 1901209600,
+      "paid": "664613997892457936451903530140172287",
+      "floor": "95655138",
+      "now": 1912268800,
+      "price": "95655138"
+    }
+  ],
+  "nodeKeys": [
+    {
+      "seed": "1515151515151515151515151515151515151515151515151515151515151515",
+      "publicKey": "d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da"
+    },
+    {
+      "seed": "1616161616161616161616161616161616161616161616161616161616161616",
+      "publicKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a"
+    }
+  ],
+  "setNodes": [
+    {
+      "case": "the node key of a live place writes its list: accepted",
+      "now": 1900259260,
+      "nodeKey": "d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da",
+      "entry": {
+        "board": "0:f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+        "place": "00000000000000000000000000000000000000000000000000000000000000a1",
+        "seq": 1,
+        "validUntil": 1900262860,
+        "nodes": [
+          {
+            "ip": "1.2.3.4",
+            "port": 6881
+          },
+          {
+            "ip": "2a01:4f8::1",
+            "port": 51413
+          }
+        ]
+      },
+      "list": {
+        "boc": "te6cckEBAQEAGwAAMQCBAYINcMqAQT4AAAAAAAAAAAAAAAByNWCijxC2",
+        "hash": "0c692bc05c6a2bf3dd7d20d571bbec968a635c8d00a44ce79b2dea2977938607",
+        "bits": 194,
+        "refs": 0
+      },
+      "entryCell": {
+        "boc": "te6cckEBAgEAaAABk4AexnYgbDpYJyM28DKJbx9OpIrkDoYlrPTJxracEkfUL6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUIAAAAC4odrmQAQAxAIEBgg1wyoBBPgAAAAAAAAAAAAAAAHI1YNVArkU=",
+        "hash": "0ce22ec7735d9c89f9e0876522c652de468f8db77d609acd17c5f7bb73358599",
+        "bits": 587,
+        "refs": 1
+      },
+      "signedHash": "0ce22ec7735d9c89f9e0876522c652de468f8db77d609acd17c5f7bb73358599",
+      "body": {
+        "boc": "te6cckEBAwEArwABiEdRAHKbDK+ryrsfnVIo8IQ4ykmWCJjNeILHIYlxJfVMlCBuFVLswMaOdCdnAsgIvNlKHEeL1YVuWLornlRpJOLryGsFAQGTgB7GdiBsOlgnIzbwMolvH06kiuQOhiWs9MnGtpwSR9QvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQgAAAALih2uZACADEAgQGCDXDKgEE+AAAAAAAAAAAAAAAAcjVgykaHjA==",
+        "hash": "c00cbeada269159b0b7ce019d6c7a919c53dedb074b2c76e089e435868f7d6c8",
+        "bits": 544,
+        "refs": 1
+      },
+      "exitCode": 0
+    },
+    {
+      "case": "the same place again within NODES_INTERVAL: 442 before the accept",
+      "now": 1900259260,
+      "nodeKey": "d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da",
+      "entry": {
+        "board": "0:f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+        "place": "00000000000000000000000000000000000000000000000000000000000000a1",
+        "seq": 2,
+        "validUntil": 1900262860,
+        "nodes": [
+          {
+            "ip": "5.6.7.8",
+            "port": 1
+          }
+        ]
+      },
+      "list": {
+        "boc": "te6cckEBAQEACQAADQKDA4QAAMC4a+Sv",
+        "hash": "497d702a9aaaae6b0c7214a5224b959b9c71aa2312542ba9aaa9dd42e40464de",
+        "bits": 49,
+        "refs": 0
+      },
+      "entryCell": {
+        "boc": "te6cckEBAgEAVgABk4AexnYgbDpYJyM28DKJbx9OpIrkDoYlrPTJxracEkfUL6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUIAAAAE4odrmQAQANAoMDhAAAwIxi9j8=",
+        "hash": "7e7bc442c0419ab07584dac65e9c986a480ae3f8f571a0e34c9ed8a30f9b7f30",
+        "bits": 587,
+        "refs": 1
+      },
+      "signedHash": "7e7bc442c0419ab07584dac65e9c986a480ae3f8f571a0e34c9ed8a30f9b7f30",
+      "body": {
+        "boc": "te6cckEBAwEAnQABiEdRAHLphM3oYoTRh0rr2yW0XPHR/Z1HrP1qt2SE2N1wwaWVo6sYW2oacnDCR1snQByUs6l0/ToWjhhpZ+xBrz2BV2MCAQGTgB7GdiBsOlgnIzbwMolvH06kiuQOhiWs9MnGtpwSR9QvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQgAAAATih2uZACAA0CgwOEAADApFCWcA==",
+        "hash": "afd06682b5c0faae552e46305b6f63f8015bb7949c71139345a41c3688517901",
+        "bits": 544,
+        "refs": 1
+      },
+      "exitCode": 442
+    },
+    {
+      "case": "signed by the key of another place: 419 before the accept",
+      "now": 1900259260,
+      "nodeKey": "d54207da194977dcf46adbfec2bc2e75b52d5a8a42184fedfdc00024f0e3e8da",
+      "entry": {
+        "board": "0:f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+        "place": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+        "seq": 1,
+        "validUntil": 1900262860,
+        "nodes": [
+          {
+            "ip": "5.6.7.8",
+            "port": 1
+          }
+        ]
+      },
+      "list": {
+        "boc": "te6cckEBAQEACQAADQKDA4QAAMC4a+Sv",
+        "hash": "497d702a9aaaae6b0c7214a5224b959b9c71aa2312542ba9aaa9dd42e40464de",
+        "bits": 49,
+        "refs": 0
+      },
+      "entryCell": {
+        "boc": "te6cckEBAgEAVgABk4AexnYgbDpYJyM28DKJbx9OpIrkDoYlrPTJxracEkfUL7//////////////////////////////////////////wAAAAC4odrmQAQANAoMDhAAAwO9h7dc=",
+        "hash": "cec8ace81dab3387d4c57f3067c8f5b3cc93811fab019833deb3f43e8f4cde1e",
+        "bits": 587,
+        "refs": 1
+      },
+      "signedHash": "cec8ace81dab3387d4c57f3067c8f5b3cc93811fab019833deb3f43e8f4cde1e",
+      "body": {
+        "boc": "te6cckEBAwEAnQABiEdRAHITffMrgHHFeG6cU0hkQQr8qGZFzqrX31qoJZgwUNIi3x3HmEcZ3f8w3YY+6rFlPr0cgvgV8OxoPg1bGKtEEf4GAQGTgB7GdiBsOlgnIzbwMolvH06kiuQOhiWs9MnGtpwSR9Qvv//////////////////////////////////////////AAAAALih2uZACAA0CgwOEAADAr3eimw==",
+        "hash": "2c9072aa8d53ff7e9e8f69597753d7da168293d038173cb3c99a826c1ea77fe1",
+        "bits": 544,
+        "refs": 1
+      },
+      "exitCode": 419
+    },
+    {
+      "case": "five addresses: 443 before the accept",
+      "now": 1900259260,
+      "nodeKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a",
+      "entry": {
+        "board": "0:f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+        "place": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+        "seq": 1,
+        "validUntil": 1900262860,
+        "nodes": [
+          {
+            "ip": "198.51.100.1",
+            "port": 6881
+          },
+          {
+            "ip": "198.51.100.2",
+            "port": 6881
+          },
+          {
+            "ip": "198.51.100.3",
+            "port": 6881
+          },
+          {
+            "ip": "198.51.100.4",
+            "port": 6881
+          },
+          {
+            "ip": "198.51.100.5",
+            "port": 6881
+          }
+        ]
+      },
+      "list": {
+        "boc": "te6cckEBAQEAIQAAPWMZsgCNcLGM2QCGuFjGbIBjXCxjNkBBrhYxmyAo1wxCK988",
+        "hash": "d08597e46f574447d299935cfb198e83c341c310c88f9dd6a0ecfe75954a4e2d",
+        "bits": 245,
+        "refs": 0
+      },
+      "entryCell": {
+        "boc": "te6cckEBAgEAbgABk4AexnYgbDpYJyM28DKJbx9OpIrkDoYlrPTJxracEkfUL7//////////////////////////////////////////wAAAAC4odrmQAQA9YxmyAI1wsYzZAIa4WMZsgGNcLGM2QEGuFjGbICjXDIrZ4bk=",
+        "hash": "aa4f8fe1223c74effc13a330e7eb2f8617b3f55361ddc3dea6bce26a3064c1e8",
+        "bits": 587,
+        "refs": 1
+      },
+      "signedHash": "aa4f8fe1223c74effc13a330e7eb2f8617b3f55361ddc3dea6bce26a3064c1e8",
+      "body": {
+        "boc": "te6cckEBAwEAtQABiEdRAHKZ9rUWFrzgMjnfObUyvdSVIuzeJm97P+l6GePZK/d2h43YlFhoHlRsw6tRvQc6lRQtDf69O5Xq81VvsQ27u6EEAQGTgB7GdiBsOlgnIzbwMolvH06kiuQOhiWs9MnGtpwSR9Qvv//////////////////////////////////////////AAAAALih2uZACAD1jGbIAjXCxjNkAhrhYxmyAY1wsYzZAQa4WMZsgKNcMTaEuxg==",
+        "hash": "351f2e2945cc0767bc83b28d3c376ea678a12f605998581364ec3c6a781dd56d",
+        "bits": 544,
+        "refs": 1
+      },
+      "exitCode": 443
+    },
+    {
+      "case": "validUntil more than NODES_WINDOW ahead: 442 before the accept",
+      "now": 1900259260,
+      "nodeKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a",
+      "entry": {
+        "board": "0:f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+        "place": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+        "seq": 1,
+        "validUntil": 1900262861,
+        "nodes": [
+          {
+            "ip": "5.6.7.8",
+            "port": 1
+          }
+        ]
+      },
+      "list": {
+        "boc": "te6cckEBAQEACQAADQKDA4QAAMC4a+Sv",
+        "hash": "497d702a9aaaae6b0c7214a5224b959b9c71aa2312542ba9aaa9dd42e40464de",
+        "bits": 49,
+        "refs": 0
+      },
+      "entryCell": {
+        "boc": "te6cckEBAgEAVgABk4AexnYgbDpYJyM28DKJbx9OpIrkDoYlrPTJxracEkfUL7//////////////////////////////////////////wAAAAC4odrmwAQANAoMDhAAAwD0bzGw=",
+        "hash": "85e9034338a1a8c009963f0b52a1aaef6dd4a6479dc73188c2676118b88e03a7",
+        "bits": 587,
+        "refs": 1
+      },
+      "signedHash": "85e9034338a1a8c009963f0b52a1aaef6dd4a6479dc73188c2676118b88e03a7",
+      "body": {
+        "boc": "te6cckEBAwEAnQABiEdRAHIjlyG2ehQ9VK0yBliH+wRDcvjA3JJUYqrhm13TGQXnCusfIOukx2560MET7SqecmyjWhD+cQcLTDh2TyDMaOcLAQGTgB7GdiBsOlgnIzbwMolvH06kiuQOhiWs9MnGtpwSR9Qvv//////////////////////////////////////////AAAAALih2ubACAA0CgwOEAADAAQTwpA==",
+        "hash": "250fe5945048256d9ea317c3c45a57796a143e17a89382d9f22e172b5c40c54f",
+        "bits": 544,
+        "refs": 1
+      },
+      "exitCode": 442
+    },
+    {
+      "case": "four IPv6 addresses, the longest list: accepted",
+      "now": 1900259260,
+      "nodeKey": "511c34a1a2cb521df16bb246b8de8e7997ce235c7e76b22a3d7503a24819dd8a",
+      "entry": {
+        "board": "0:f633b10361d2c13919b781944b78fa7524572074312d67a64e35b4e0923ea17d",
+        "place": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe",
+        "seq": 1,
+        "validUntil": 1900262860,
+        "nodes": [
+          {
+            "ip": "2001:db8:1:0:0:0:0:1",
+            "port": 40000
+          },
+          {
+            "ip": "2001:db8:2:0:0:0:0:2",
+            "port": 40001
+          },
+          {
+            "ip": "2001:db8:3:0:0:0:0:3",
+            "port": 40002
+          },
+          {
+            "ip": "2001:db8:4:0:0:0:0:4",
+            "port": 40003
+          }
+        ]
+      },
+      "list": {
+        "boc": "te6cckEBAQEASwAAkZAAhtwAAIAAAAAAAAAAAADOIEgAQ24AAIAAAAAAAAAAAACnEGQAIbcAAGAAAAAAAAAAAABziFIAENuAAEAAAAAAAAAAAABJxDiaa8/c",
+        "hash": "c055848a8dd05b773acc0ab2a8edc0cb9195d09fb63d961a89fd288609b2af97",
+        "bits": 580,
+        "refs": 0
+      },
+      "entryCell": {
+        "boc": "te6cckEBAgEAmAABk4AexnYgbDpYJyM28DKJbx9OpIrkDoYlrPTJxracEkfUL7//////////////////////////////////////////wAAAAC4odrmQAQCRkACG3AAAgAAAAAAAAAAAAM4gSABDbgAAgAAAAAAAAAAAAKcQZAAhtwAAYAAAAAAAAAAAAHOIUgAQ24AAQAAAAAAAAAAAAEnEOJoIsuk=",
+        "hash": "8732c0aa804d81789067abf0c0243d2d7af6e037d2c3afa9c06ba0dc8c6ccdb3",
+        "bits": 587,
+        "refs": 1
+      },
+      "signedHash": "8732c0aa804d81789067abf0c0243d2d7af6e037d2c3afa9c06ba0dc8c6ccdb3",
+      "body": {
+        "boc": "te6cckEBAwEA3wABiEdRAHI6UXUpteFYbX9ISvqCzJMN7jgNpjvIGLd3AdJZkQFUcZ5mRO6pLtb7Stcpv/CadAF9GCq5r+EW1mHT1i6E3K8EAQGTgB7GdiBsOlgnIzbwMolvH06kiuQOhiWs9MnGtpwSR9Qvv//////////////////////////////////////////AAAAALih2uZACAJGQAIbcAACAAAAAAAAAAAAAziBIAENuAACAAAAAAAAAAAAApxBkACG3AABgAAAAAAAAAAAAc4hSABDbgABAAAAAAAAAAAAAScQ4eK8g+Q==",
+        "hash": "6a00a2bd3530cdcd13e487874642b3910bdeea8d81c012ea1283348036b268db",
+        "bits": 544,
+        "refs": 1
+      },
+      "exitCode": 0
+    }
+  ]
+}

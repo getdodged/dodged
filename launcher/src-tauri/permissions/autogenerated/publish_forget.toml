@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-forget"
+description = "Enables the publish_forget command without any pre-configured scope."
+commands.allow = ["publish_forget"]
+
+[[permission]]
+identifier = "deny-publish-forget"
+description = "Denies the publish_forget command without any pre-configured scope."
+commands.deny = ["publish_forget"]

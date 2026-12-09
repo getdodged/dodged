@@ -1,0 +1,106 @@
+{
+  "dateUtc": "2026-11-05T20:57:08.366Z",
+  "platform": "win32",
+  "node": "v24.22.2",
+  "queryOnly": true,
+  "direct": [
+    {
+      "host": "152.53.136.56",
+      "queryPort": 27017,
+      "verified": true,
+      "pingMs": 212,
+      "info": {
+        "serverFingerprint": "03a46788efe42c8b3df002f5b8fa5901dc9341eeb87f0a6f0955dea0767ce10a",
+        "name": "DODGED Dzmp Dedicated",
+        "map": "chernoPlus",
+        "version": "0.1.0",
+        "dataHash": "d11cc0b168c671492da8e7ba20242925f39155ff6fa44c944d24b83c0ed1df33",
+        "host": "127.0.0.1",
+        "gamePort": 27016,
+        "queryPort": 27017,
+        "players": 0,
+        "maxPlayers": 1000,
+        "updatedUnix": 1793912197,
+        "gameId": 2
+      }
+    },
+    {
+      "host": "152.53.136.56",
+      "queryPort": 27018,
+      "verified": true,
+      "pingMs": 212,
+      "info": {
+        "serverFingerprint": "03a46788efe42c8b3df002f5b8fa5901dc9341eeb87f0a6f0955dea0767ce10a",
+        "name": "DODGED Dzmp Dedicated",
+        "map": "chernoPlus",
+        "version": "0.1.0",
+        "dataHash": "d11cc0b168c671492da8e7ba20242925f39155ff6fa44c944d24b83c0ed1df33",
+        "host": "127.0.0.1",
+        "gamePort": 27016,
+        "queryPort": 27017,
+        "players": 0,
+        "maxPlayers": 1000,
+        "updatedUnix": 1793912197,
+        "gameId": 2
+      }
+    }
+  ],
+  "dht": {
+    "gameId": 2,
+    "infoHash": "4ecb3752c9ef6655b66ed45dfbf8829046e50f67",
+    "bootstrap": [
+      {
+        "name": "router.bittorrent.com",
+        "address": "67.215.246.10",
+        "port": 6881
+      },
+      {
+        "name": "router.utorrent.com",
+        "address": "82.221.103.244",
+        "port": 6881
+      },
+      {
+        "name": "dht.transmissionbt.com",
+        "address": "212.129.33.59",
+        "port": 6881
+      },
+      {
+        "name": "dht.libtorrent.org",
+        "address": "185.157.221.247",
+        "port": 25401
+      }
+    ],
+    "queried": 160,
+    "responded": 71,
+    "learnedNodes": 217,
+    "peers": [
+      {
+        "host": "152.53.136.56",
+        "port": 27018
+      }
+    ],
+    "verified": [
+      {
+        "host": "152.53.136.56",
+        "queryPort": 27018,
+        "verified": true,
+        "pingMs": 208,
+        "info": {
+          "serverFingerprint": "03a46788efe42c8b3df002f5b8fa5901dc9341eeb87f0a6f0955dea0767ce10a",
+          "name": "DODGED Dzmp Dedicated",
+          "map": "chernoPlus",
+          "version": "0.1.0",
+          "dataHash": "d11cc0b168c671492da8e7ba20242925f39155ff6fa44c944d24b83c0ed1df33",
+          "host": "127.0.0.1",
+          "gamePort": 27016,
+          "queryPort": 27017,
+          "players": 0,
+          "maxPlayers": 1000,
+          "updatedUnix": 1793912228,
+          "gameId": 2
+        }
+      }
+    ]
+  },
+  "ownServerDiscovered": true
+}

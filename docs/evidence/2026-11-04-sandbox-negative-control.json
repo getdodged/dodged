@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-04T14:19:31+00:00",
+  "fixture": "tests/fixtures/player-isolation",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 5032,
+    "sha256": "b26e7d476c9939c45ec9c866e35e79564789c185050c62bafe8081d5549c5847"
+  },
+  "runs": {
+    "headless": {
+      "requested_driver": null,
+      "driver_matches": true,
+      "exit_code": 1,
+      "checks": {
+        "config_loaded": true,
+        "dynamic_script": true,
+        "outside_list_denied": false,
+        "outside_read_denied": false,
+        "outside_write_denied": false,
+        "readonly_write_denied": false,
+        "resource_roundtrip": true,
+        "save_roundtrip": true,
+        "sibling_list_denied": false,
+        "sibling_read_denied": false,
+        "sibling_write_denied": false,
+        "temp_roundtrip": true
+      },
+      "all_checks_passed": false,
+      "renderer": "vulkan/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": null,
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": []
+    }
+  }
+}

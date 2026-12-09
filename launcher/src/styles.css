@@ -1,0 +1,51 @@
+/*
+ * Порядок подключения стилей; правила — в src/styles/
+ * (устройство: docs/design-system.md, §10).
+ */
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/materials.css";
+@import "./styles/shell.css";
+
+/* Предметы: по файлу на предмет. */
+@import "./styles/components/address.css";
+@import "./styles/components/button.css";
+@import "./styles/components/card.css";
+@import "./styles/components/chip.css";
+@import "./styles/components/contents.css";
+@import "./styles/components/dialog.css";
+@import "./styles/components/diff.css";
+@import "./styles/components/disclosure.css";
+@import "./styles/components/empty.css";
+@import "./styles/components/field.css";
+@import "./styles/components/heading.css";
+@import "./styles/components/helptip.css";
+@import "./styles/components/layout.css";
+@import "./styles/components/metric.css";
+@import "./styles/components/nav.css";
+@import "./styles/components/notice.css";
+@import "./styles/components/price.css";
+@import "./styles/components/progress.css";
+@import "./styles/components/qr.css";
+@import "./styles/components/repository.css";
+@import "./styles/components/rows.css";
+@import "./styles/components/select.css";
+@import "./styles/components/switch.css";
+@import "./styles/components/tabs.css";
+@import "./styles/components/thanks.css";
+@import "./styles/components/titlebar.css";
+
+/* Экраны: только раскладка и то, чего нет в предметах. */
+@import "./styles/pages/games.css";
+@import "./styles/pages/curator-board.css";
+@import "./styles/pages/library.css";
+@import "./styles/pages/game.css";
+@import "./styles/pages/downloads.css";
+@import "./styles/pages/wallet.css";
+@import "./styles/pages/profile.css";
+@import "./styles/pages/account.css";
+@import "./styles/pages/income.css";
+@import "./styles/pages/publish.css";
+@import "./styles/pages/settings.css";
+@import "./styles/pages/launcher.css";
+@import "./styles/pages/earn.css";

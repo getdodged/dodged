@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "candidateOnly": true,
+  "published": false,
+  "version": "0.1.0-testnet.20261106.1",
+  "manifestHash": "faa074f921e8391f816db49e089a89927f3f8033b518cb50226e890d1af45505",
+  "manifestSize": 198901,
+  "originalAssets": {
+    "size": 14088746,
+    "blake3": "f4ca99134dad60347c46914e472c0ce16a63626aef093fdefe80c87e7d42a713"
+  },
+  "networkObjectCount": 1277,
+  "assetNotice": {
+    "independentProject": true,
+    "sources": [
+      {
+        "product": {
+          "appId": 221100,
+          "provider": "steam"
+        },
+        "studio": "Bohemia Interactive",
+        "title": "Dzmp"
+      },
+      {
+        "product": {
+          "appId": 221100,
+          "itemId": "1710977250",
+          "provider": "steam-workshop"
+        },
+        "title": "BaseBuildingPlus"
+      }
+    ]
+  },
+  "payloadChangedPaths": [
+    "cherno_Data/Managed/Dzmp.Runtime.dll"
+  ],
+  "sourceManifestSha256": "3816ab2e870de943c7200029763c44ec940d1079f2f455396d64f0f81f251b66",
+  "preparationRecipeUnchanged": true,
+  "recomputedPreparationKey": "7171e3f3849691e2752a25aad1d2231f90c8fb9610e9dec62c3d26ea0b6e0d8c",
+  "installedPreparationKey": "7171e3f3849691e2752a25aad1d2231f90c8fb9610e9dec62c3d26ea0b6e0d8c",
+  "preparationKeyInputSha256": "08132ba79294a25727daaeb665d20a4f0e3d57c2148c2ebe8434ce0f0e823b4d",
+  "preparedDataReuse": "Same identity, declaration, source fingerprints and preparer bytes; verify_ready still rechecks all output hashes.",
+  "stagingState": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\native-game-candidate-20261106-job-init-1\\staging-state",
+  "publication": "No TON transaction, VPS transfer or shared CAS mutation."
+}

@@ -1,0 +1,51 @@
+{
+  "case": "ключи особых символов",
+  "verdict": "ok",
+  "reason": "знак кельвина и ангстрема (NFC), сигмы, \u1e9e, чероки, хангыль, лигатура \ufb01",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "expect": {
+    "pathKeys": {
+      "\u212a": "k",
+      "\u212b": "\u00e5",
+      "\u03a3": "\u03c3",
+      "\u03c2": "\u03c3",
+      "\u1e9e": "\u00df",
+      "\uab70": "\u13a0",
+      "\u13a0": "\u13a0",
+      "\u1100\u1161": "\uac00",
+      "\ufb01": "\ufb01",
+      "\u1f88": "\u1f80",
+      "a\u0302\u0323": "\u1ead"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  }
+}

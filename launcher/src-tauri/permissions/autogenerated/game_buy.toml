@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-buy"
+description = "Enables the game_buy command without any pre-configured scope."
+commands.allow = ["game_buy"]
+
+[[permission]]
+identifier = "deny-game-buy"
+description = "Denies the game_buy command without any pre-configured scope."
+commands.deny = ["game_buy"]

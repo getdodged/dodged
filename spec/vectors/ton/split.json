@@ -1,0 +1,6779 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Payouts of real payments (§3.5): repeatable invoices of P naming in Refs the curators (`curators`, size = weight) and a download report (`report`, size = bytes) of 0, 1 or 2 lines. n = ⌊P × 15 %⌋, s = P − n; the Treasury receives nothing of a payment; C = ⌊n / 2⌋; toCurators[i] = ⌊C × weight_i / max(10000, Σ weight)⌋, 0 below minPayout(); c = Σ toCurators; t = n − c; lines[i] = ⌊t × size_i / Σ size⌋, 0 below minPayout(); rest = t − Σ lines goes to the seller as role 2. shares: the Share messages observed (to: the receiving wallet; line: the index in its list, the curators for role 4 and the report for role 1). thresholds: the smallest P at which one full curator is paid, each of four full curators is paid, one line is paid, the second line of a 3 : 1 report is paid (the last two without curators). refused: Refs cells the record refuses.",
+  "minPayout": "10000050",
+  "thresholds": {
+    "oneCurator": "133334000",
+    "fourCurators": "533336000",
+    "oneLine": "66667000",
+    "secondLineOfThreeToOne": "266668000"
+  },
+  "shareRoles": {
+    "0": "seller: S at once, from the Receipt",
+    "1": "seeder: a line of the download report, its part of T = N − the curator payouts by bytes: ⌊T × size / Σ size⌋; not below minPayout()",
+    "2": "network: what nobody took of T, the undirected network share, to the seller",
+    "4": "curator: a curator named in Refs of this payment, its part of C = ⌊N / 2⌋ by weight: ⌊C × weight / max(10000, Σ weight)⌋, on its wallet; not below minPayout()",
+    "6": "vip: free-game author share from a player's VipPass; key = the player's chain-0 wallet account id",
+    "7": "vipSeeder: free-game seeder share from a player's VipPass; key = the player's chain-0 wallet account id",
+    "8": "vipCurator: free-game curator share from a player's VipPass; key = the player's chain-0 wallet account id"
+  },
+  "cases": [
+    {
+      "price": "1",
+      "curators": [],
+      "report": [],
+      "s": "1",
+      "n": "0",
+      "toCurators": [],
+      "c": "0",
+      "t": "0",
+      "lines": [],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "1",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "1",
+      "n": "0",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "0",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [],
+      "report": [],
+      "s": "6",
+      "n": "1",
+      "toCurators": [],
+      "c": "0",
+      "t": "1",
+      "lines": [],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "7",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "6",
+      "n": "1",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "1",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "6"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [],
+      "report": [],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [],
+      "c": "0",
+      "t": "10000049",
+      "lines": [],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66666999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000049",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000049",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000049",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000049"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [],
+      "report": [],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [],
+      "c": "0",
+      "t": "10000050",
+      "lines": [],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "66667000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "56666950",
+      "n": "10000050",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "10000050",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "56666950"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [],
+      "report": [],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [],
+      "c": "0",
+      "t": "20000099",
+      "lines": [],
+      "rest": "20000099",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "20000099"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "15000074",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000074"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [],
+      "rest": "20000099",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "20000099"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "15000074",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000074"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [],
+      "rest": "20000099",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "20000099"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "15000074",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000074"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [],
+      "rest": "20000099",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "20000099"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "133333999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000099",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000099",
+      "lines": [
+        "15000074",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000074"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [],
+      "report": [],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [],
+      "c": "0",
+      "t": "20000100",
+      "lines": [],
+      "rest": "20000100",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [],
+      "c": "0",
+      "t": "20000100",
+      "lines": [
+        "20000100"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [],
+      "c": "0",
+      "t": "20000100",
+      "lines": [
+        "15000075",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000075"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "10000050"
+      ],
+      "c": "10000050",
+      "t": "10000050",
+      "lines": [],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "10000050"
+      ],
+      "c": "10000050",
+      "t": "10000050",
+      "lines": [
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "10000050"
+      ],
+      "c": "10000050",
+      "t": "10000050",
+      "lines": [
+        "0",
+        "0"
+      ],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000100",
+      "lines": [],
+      "rest": "20000100",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000100",
+      "lines": [
+        "20000100"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000100",
+      "lines": [
+        "15000075",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000075"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000100",
+      "lines": [],
+      "rest": "20000100",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000100",
+      "lines": [
+        "20000100"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "133334000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "113333900",
+      "n": "20000100",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "20000100",
+      "lines": [
+        "15000075",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "113333900"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000075"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [],
+      "report": [],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [],
+      "c": "0",
+      "t": "80000399",
+      "lines": [],
+      "rest": "80000399",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "80000399"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [],
+      "c": "0",
+      "t": "80000399",
+      "lines": [
+        "80000399"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "80000399"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [],
+      "c": "0",
+      "t": "80000399",
+      "lines": [
+        "60000299",
+        "20000099"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "60000299"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "20000099"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "40000199"
+      ],
+      "c": "40000199",
+      "t": "40000200",
+      "lines": [],
+      "rest": "40000200",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "40000200"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "40000199"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "40000199"
+      ],
+      "c": "40000199",
+      "t": "40000200",
+      "lines": [
+        "40000200"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "40000200"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "40000199"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "40000199"
+      ],
+      "c": "40000199",
+      "t": "40000200",
+      "lines": [
+        "30000150",
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "30000150"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "40000199"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "36363817",
+        "0"
+      ],
+      "c": "36363817",
+      "t": "43636582",
+      "lines": [],
+      "rest": "43636582",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "43636582"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "36363817"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "36363817",
+        "0"
+      ],
+      "c": "36363817",
+      "t": "43636582",
+      "lines": [
+        "43636582"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "43636582"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "36363817"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "36363817",
+        "0"
+      ],
+      "c": "36363817",
+      "t": "43636582",
+      "lines": [
+        "32727436",
+        "10909145"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "32727436"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "10909145"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "36363817"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "80000399",
+      "lines": [],
+      "rest": "80000399",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "80000399"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "80000399",
+      "lines": [
+        "80000399"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "80000399"
+        }
+      ]
+    },
+    {
+      "price": "533335999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000399",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "80000399",
+      "lines": [
+        "60000299",
+        "20000099"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "60000299"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "20000099"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [],
+      "report": [],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [],
+      "c": "0",
+      "t": "80000400",
+      "lines": [],
+      "rest": "80000400",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "80000400"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [],
+      "c": "0",
+      "t": "80000400",
+      "lines": [
+        "80000400"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "80000400"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [],
+      "c": "0",
+      "t": "80000400",
+      "lines": [
+        "60000300",
+        "20000100"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "60000300"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "40000200"
+      ],
+      "c": "40000200",
+      "t": "40000200",
+      "lines": [],
+      "rest": "40000200",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "40000200"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "40000200"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "40000200"
+      ],
+      "c": "40000200",
+      "t": "40000200",
+      "lines": [
+        "40000200"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "40000200"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "40000200"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "40000200"
+      ],
+      "c": "40000200",
+      "t": "40000200",
+      "lines": [
+        "30000150",
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "30000150"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "40000200"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "36363818",
+        "0"
+      ],
+      "c": "36363818",
+      "t": "43636582",
+      "lines": [],
+      "rest": "43636582",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "43636582"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "36363818"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "36363818",
+        "0"
+      ],
+      "c": "36363818",
+      "t": "43636582",
+      "lines": [
+        "43636582"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "43636582"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "36363818"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "36363818",
+        "0"
+      ],
+      "c": "36363818",
+      "t": "43636582",
+      "lines": [
+        "32727436",
+        "10909145"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "32727436"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "10909145"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "36363818"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "10000050",
+        "10000050",
+        "10000050",
+        "10000050"
+      ],
+      "c": "40000200",
+      "t": "40000200",
+      "lines": [],
+      "rest": "40000200",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "40000200"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "10000050",
+        "10000050",
+        "10000050",
+        "10000050"
+      ],
+      "c": "40000200",
+      "t": "40000200",
+      "lines": [
+        "40000200"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "40000200"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "533336000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "453335600",
+      "n": "80000400",
+      "toCurators": [
+        "10000050",
+        "10000050",
+        "10000050",
+        "10000050"
+      ],
+      "c": "40000200",
+      "t": "40000200",
+      "lines": [
+        "30000150",
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "453335600"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "30000150"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "10000050"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [],
+      "report": [],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [],
+      "c": "0",
+      "t": "40000199",
+      "lines": [],
+      "rest": "40000199",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "40000199"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [],
+      "c": "0",
+      "t": "40000199",
+      "lines": [
+        "40000199"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "40000199"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [],
+      "c": "0",
+      "t": "40000199",
+      "lines": [
+        "30000149",
+        "0"
+      ],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "30000149"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "20000099"
+      ],
+      "c": "20000099",
+      "t": "20000100",
+      "lines": [],
+      "rest": "20000100",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000100"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "20000099"
+      ],
+      "c": "20000099",
+      "t": "20000100",
+      "lines": [
+        "20000100"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000100"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "20000099"
+      ],
+      "c": "20000099",
+      "t": "20000100",
+      "lines": [
+        "15000075",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000075"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "20000099"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "18181908",
+        "0"
+      ],
+      "c": "18181908",
+      "t": "21818291",
+      "lines": [],
+      "rest": "21818291",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "21818291"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18181908"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "18181908",
+        "0"
+      ],
+      "c": "18181908",
+      "t": "21818291",
+      "lines": [
+        "21818291"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "21818291"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18181908"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "18181908",
+        "0"
+      ],
+      "c": "18181908",
+      "t": "21818291",
+      "lines": [
+        "16363718",
+        "0"
+      ],
+      "rest": "5454573",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "16363718"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5454573"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18181908"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "40000199",
+      "lines": [],
+      "rest": "40000199",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "40000199"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "40000199",
+      "lines": [
+        "40000199"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "40000199"
+        }
+      ]
+    },
+    {
+      "price": "266667999",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000199",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "40000199",
+      "lines": [
+        "30000149",
+        "0"
+      ],
+      "rest": "10000050",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "30000149"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [],
+      "report": [],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [],
+      "c": "0",
+      "t": "40000200",
+      "lines": [],
+      "rest": "40000200",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "40000200"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [],
+      "c": "0",
+      "t": "40000200",
+      "lines": [
+        "40000200"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "40000200"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [],
+      "c": "0",
+      "t": "40000200",
+      "lines": [
+        "30000150",
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "30000150"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "20000100"
+      ],
+      "c": "20000100",
+      "t": "20000100",
+      "lines": [],
+      "rest": "20000100",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "20000100"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "20000100"
+      ],
+      "c": "20000100",
+      "t": "20000100",
+      "lines": [
+        "20000100"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "20000100"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "20000100"
+      ],
+      "c": "20000100",
+      "t": "20000100",
+      "lines": [
+        "15000075",
+        "0"
+      ],
+      "rest": "5000025",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "15000075"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5000025"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "20000100"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "18181909",
+        "0"
+      ],
+      "c": "18181909",
+      "t": "21818291",
+      "lines": [],
+      "rest": "21818291",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "21818291"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18181909"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "18181909",
+        "0"
+      ],
+      "c": "18181909",
+      "t": "21818291",
+      "lines": [
+        "21818291"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "21818291"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18181909"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "18181909",
+        "0"
+      ],
+      "c": "18181909",
+      "t": "21818291",
+      "lines": [
+        "16363718",
+        "0"
+      ],
+      "rest": "5454573",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "16363718"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "5454573"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18181909"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "40000200",
+      "lines": [],
+      "rest": "40000200",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "40000200"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "40000200",
+      "lines": [
+        "40000200"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "40000200"
+        }
+      ]
+    },
+    {
+      "price": "266668000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "226667800",
+      "n": "40000200",
+      "toCurators": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "c": "0",
+      "t": "40000200",
+      "lines": [
+        "30000150",
+        "10000050"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "226667800"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "30000150"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "10000050"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [],
+      "report": [],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [],
+      "c": "0",
+      "t": "1851851835",
+      "lines": [],
+      "rest": "1851851835",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1851851835"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [],
+      "c": "0",
+      "t": "1851851835",
+      "lines": [
+        "1851851835"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "1851851835"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [],
+      "c": "0",
+      "t": "1851851835",
+      "lines": [
+        "1388888876",
+        "462962958"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "1388888876"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "462962958"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "925925917"
+      ],
+      "c": "925925917",
+      "t": "925925918",
+      "lines": [],
+      "rest": "925925918",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "925925918"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "925925917"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "925925917"
+      ],
+      "c": "925925917",
+      "t": "925925918",
+      "lines": [
+        "925925918"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "925925918"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "925925917"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "925925917"
+      ],
+      "c": "925925917",
+      "t": "925925918",
+      "lines": [
+        "694444438",
+        "231481479"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "694444438"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "231481479"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "925925917"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "841750833",
+        "84175083"
+      ],
+      "c": "925925916",
+      "t": "925925919",
+      "lines": [],
+      "rest": "925925919",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "925925919"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "841750833"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "84175083"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "841750833",
+        "84175083"
+      ],
+      "c": "925925916",
+      "t": "925925919",
+      "lines": [
+        "925925919"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "925925919"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "841750833"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "84175083"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "841750833",
+        "84175083"
+      ],
+      "c": "925925916",
+      "t": "925925919",
+      "lines": [
+        "694444439",
+        "231481479"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "694444439"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "231481479"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "841750833"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "84175083"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "231481479",
+        "231481479",
+        "231481479",
+        "231481479"
+      ],
+      "c": "925925916",
+      "t": "925925919",
+      "lines": [],
+      "rest": "925925919",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "925925919"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "231481479"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "231481479",
+        "231481479",
+        "231481479",
+        "231481479"
+      ],
+      "c": "925925916",
+      "t": "925925919",
+      "lines": [
+        "925925919"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "925925919"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "231481479"
+        }
+      ]
+    },
+    {
+      "price": "12345678901",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "10493827066",
+      "n": "1851851835",
+      "toCurators": [
+        "231481479",
+        "231481479",
+        "231481479",
+        "231481479"
+      ],
+      "c": "925925916",
+      "t": "925925919",
+      "lines": [
+        "694444439",
+        "231481479"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "10493827066"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "694444439"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "231481479"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "231481479"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "231481479"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [],
+      "report": [],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [],
+      "c": "0",
+      "t": "150000000000000",
+      "lines": [],
+      "rest": "150000000000000",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "150000000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [],
+      "c": "0",
+      "t": "150000000000000",
+      "lines": [
+        "150000000000000"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "150000000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [],
+      "c": "0",
+      "t": "150000000000000",
+      "lines": [
+        "112500000000000",
+        "37500000000000"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "112500000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "37500000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "75000000000000"
+      ],
+      "c": "75000000000000",
+      "t": "75000000000000",
+      "lines": [],
+      "rest": "75000000000000",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "75000000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "75000000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "75000000000000"
+      ],
+      "c": "75000000000000",
+      "t": "75000000000000",
+      "lines": [
+        "75000000000000"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "75000000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "75000000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "75000000000000"
+      ],
+      "c": "75000000000000",
+      "t": "75000000000000",
+      "lines": [
+        "56250000000000",
+        "18750000000000"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "56250000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "75000000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "68181818181818",
+        "6818181818181"
+      ],
+      "c": "74999999999999",
+      "t": "75000000000001",
+      "lines": [],
+      "rest": "75000000000001",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "75000000000001"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "68181818181818"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "6818181818181"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "68181818181818",
+        "6818181818181"
+      ],
+      "c": "74999999999999",
+      "t": "75000000000001",
+      "lines": [
+        "75000000000001"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "75000000000001"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "68181818181818"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "6818181818181"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "1000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "68181818181818",
+        "6818181818181"
+      ],
+      "c": "74999999999999",
+      "t": "75000000000001",
+      "lines": [
+        "56250000000000",
+        "18750000000000"
+      ],
+      "rest": "1",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "56250000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "1"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "68181818181818"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "6818181818181"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "18750000000000",
+        "18750000000000",
+        "18750000000000",
+        "18750000000000"
+      ],
+      "c": "75000000000000",
+      "t": "75000000000000",
+      "lines": [],
+      "rest": "75000000000000",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 2,
+          "to": "seller",
+          "amount": "75000000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "18750000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "77"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "18750000000000",
+        "18750000000000",
+        "18750000000000",
+        "18750000000000"
+      ],
+      "c": "75000000000000",
+      "t": "75000000000000",
+      "lines": [
+        "75000000000000"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "75000000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "18750000000000"
+        }
+      ]
+    },
+    {
+      "price": "1000000000000000",
+      "curators": [
+        {
+          "seeder": "ref1",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref2",
+          "size": "10000"
+        },
+        {
+          "seeder": "ref3",
+          "size": "10000"
+        },
+        {
+          "seeder": "heir",
+          "size": "10000"
+        }
+      ],
+      "report": [
+        {
+          "seeder": "seed1",
+          "size": "3"
+        },
+        {
+          "seeder": "seed2",
+          "size": "1"
+        }
+      ],
+      "s": "850000000000000",
+      "n": "150000000000000",
+      "toCurators": [
+        "18750000000000",
+        "18750000000000",
+        "18750000000000",
+        "18750000000000"
+      ],
+      "c": "75000000000000",
+      "t": "75000000000000",
+      "lines": [
+        "56250000000000",
+        "18750000000000"
+      ],
+      "rest": "0",
+      "shares": [
+        {
+          "role": 0,
+          "to": "seller",
+          "amount": "850000000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed1",
+          "line": 0,
+          "amount": "56250000000000"
+        },
+        {
+          "role": 1,
+          "to": "seed2",
+          "line": 1,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref1",
+          "line": 0,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref2",
+          "line": 1,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "ref3",
+          "line": 2,
+          "amount": "18750000000000"
+        },
+        {
+          "role": 4,
+          "to": "heir",
+          "line": 3,
+          "amount": "18750000000000"
+        }
+      ]
+    }
+  ],
+  "refused": [
+    {
+      "case": "a report of nine lines",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "refs": {
+        "boc": "te6cckECCgEAAY8AAQGgAQFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVEAAAAAAA9CQ8ACAVFSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUgAAAAAAHoSGwAMBUVNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTAAAAAAAtxsnABAFRVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFQAAAAAAD0JDMAFAVFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQAAAAAATEtPwAYBUVZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWAAAAAABbjZLABwFRV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1cAAAAAAGrP1cAIAVFYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWAAAAAAAehIYwAkAUXd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3AAAAAAAAAApAnyS0ng==",
+        "hash": "abda7a8824815737926e1a491d816b605a1550d40cf9e50a6a12b9ca2edc6db5",
+        "bits": 2,
+        "refs": 1,
+        "fields": {
+          "report": {
+            "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+            "size": "1000003",
+            "next": {
+              "seeder": "5252525252525252525252525252525252525252525252525252525252525252",
+              "size": "2000006",
+              "next": {
+                "seeder": "5353535353535353535353535353535353535353535353535353535353535353",
+                "size": "3000009",
+                "next": {
+                  "seeder": "5454545454545454545454545454545454545454545454545454545454545454",
+                  "size": "4000012",
+                  "next": {
+                    "seeder": "5555555555555555555555555555555555555555555555555555555555555555",
+                    "size": "5000015",
+                    "next": {
+                      "seeder": "5656565656565656565656565656565656565656565656565656565656565656",
+                      "size": "6000018",
+                      "next": {
+                        "seeder": "5757575757575757575757575757575757575757575757575757575757575757",
+                        "size": "7000021",
+                        "next": {
+                          "seeder": "5858585858585858585858585858585858585858585858585858585858585858",
+                          "size": "8000024",
+                          "next": {
+                            "seeder": "7777777777777777777777777777777777777777777777777777777777777777",
+                            "size": "10",
+                            "next": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "curators": null
+        }
+      },
+      "exitCode": 429
+    },
+    {
+      "case": "a line of 0 bytes",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "refs": {
+        "boc": "te6cckEBAwEAWwABAaABAVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUQAAAAAAAAAKwAIAUVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSAAAAAAAAAABAguvq9A==",
+        "hash": "db0d61969c039f1c5679971425027627643ad73d4f61f8bd2cdde26fe9424ab0",
+        "bits": 2,
+        "refs": 1,
+        "fields": {
+          "report": {
+            "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+            "size": "10",
+            "next": {
+              "seeder": "5252525252525252525252525252525252525252525252525252525252525252",
+              "size": "0",
+              "next": null
+            }
+          },
+          "curators": null
+        }
+      },
+      "exitCode": 429
+    },
+    {
+      "case": "the payer in a line of the report",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "refs": {
+        "boc": "te6cckEBAwEAWwABAaABAVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUQAAAAAAAAAKwAIAUUREREREREREREREREREREREREREREREREREREREREREAAAAAAAAAApAmzL2RA==",
+        "hash": "df7aee64729253dcffc4e3e7a0bbd699a5d05eb58d567ced552b7eb401336d73",
+        "bits": 2,
+        "refs": 1,
+        "fields": {
+          "report": {
+            "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+            "size": "10",
+            "next": {
+              "seeder": "4444444444444444444444444444444444444444444444444444444444444444",
+              "size": "10",
+              "next": null
+            }
+          },
+          "curators": null
+        }
+      },
+      "exitCode": 427
+    },
+    {
+      "case": "five curators",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "refs": {
+        "boc": "te6cckEBBgEA3wABAWABAVFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQAAAAAAACcQwAIBUWJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiAAAAAAAAJxDAAwFRY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2MAAAAAAAAnEMAEAVGIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiAAAAAAAACcQwAUAUXd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3AAAAAAAAJxBACBMdvg==",
+        "hash": "d85f11a02651cd3e10aa78f2c6003a217a0a09cfe9402269c063239b96bfade1",
+        "bits": 2,
+        "refs": 1,
+        "fields": {
+          "report": null,
+          "curators": {
+            "seeder": "6161616161616161616161616161616161616161616161616161616161616161",
+            "size": "10000",
+            "next": {
+              "seeder": "6262626262626262626262626262626262626262626262626262626262626262",
+              "size": "10000",
+              "next": {
+                "seeder": "6363636363636363636363636363636363636363636363636363636363636363",
+                "size": "10000",
+                "next": {
+                  "seeder": "8888888888888888888888888888888888888888888888888888888888888888",
+                  "size": "10000",
+                  "next": {
+                    "seeder": "7777777777777777777777777777777777777777777777777777777777777777",
+                    "size": "10000",
+                    "next": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "exitCode": 429
+    },
+    {
+      "case": "a curator of weight 0",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "refs": {
+        "boc": "te6cckEBAwEAWwABAWABAVFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQAAAAAAACcQwAIAUWJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiAAAAAAAAAABA0J3AiQ==",
+        "hash": "538f0ea7bdf666aba83c702350009e1c23a9d2ba9b8eb083706bda3383fc9189",
+        "bits": 2,
+        "refs": 1,
+        "fields": {
+          "report": null,
+          "curators": {
+            "seeder": "6161616161616161616161616161616161616161616161616161616161616161",
+            "size": "10000",
+            "next": {
+              "seeder": "6262626262626262626262626262626262626262626262626262626262626262",
+              "size": "0",
+              "next": null
+            }
+          }
+        }
+      },
+      "exitCode": 429
+    },
+    {
+      "case": "a curator of weight 10001",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "refs": {
+        "boc": "te6cckEBAgEALwABAWABAFFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQAAAAAAACcRQCGK8po=",
+        "hash": "cf2961c417866ef135bbeb0a4a81f7f978510d19b61f0ea24b813c226599ef49",
+        "bits": 2,
+        "refs": 1,
+        "fields": {
+          "report": null,
+          "curators": {
+            "seeder": "6161616161616161616161616161616161616161616161616161616161616161",
+            "size": "10001",
+            "next": null
+          }
+        }
+      },
+      "exitCode": 429
+    },
+    {
+      "case": "the payer as a curator",
+      "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+      "refs": {
+        "boc": "te6cckEBAwEAWwABAWABAVFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQAAAAAAACcQwAIAUUREREREREREREREREREREREREREREREREREREREREREAAAAAAAAJxBAjsmm+g==",
+        "hash": "64ad8eef8b8d5f3d2103750ce80a11d00ee9ed1756d2b485e38fbe7b7addd9cc",
+        "bits": 2,
+        "refs": 1,
+        "fields": {
+          "report": null,
+          "curators": {
+            "seeder": "6161616161616161616161616161616161616161616161616161616161616161",
+            "size": "10000",
+            "next": {
+              "seeder": "4444444444444444444444444444444444444444444444444444444444444444",
+              "size": "10000",
+              "next": null
+            }
+          }
+        }
+      },
+      "exitCode": 427
+    }
+  ]
+}

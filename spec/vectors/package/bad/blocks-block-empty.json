@@ -1,0 +1,59 @@
+{
+  "case": "блок 0 байт",
+  "verdict": "bad",
+  "reason": "блок — от 1 байта исходных",
+  "error": "a block is empty",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "pack": 0,
+        "codec": "raw",
+        "stored": 1000
+      },
+      {
+        "size": 0,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202",
+        "pack": 0,
+        "codec": "zstd",
+        "stored": 9
+      }
+    ],
+    "packs": [
+      {
+        "size": 1009,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+      }
+    ]
+  }
+}

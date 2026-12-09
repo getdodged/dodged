@@ -1,0 +1,41 @@
+{
+  "case": "шапка (header) 1 MiB + 1 байт",
+  "verdict": "bad",
+  "reason": "§4: header — картинка, не больше 1 MiB",
+  "error": "image exceeds 1048576 bytes",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "x",
+      "header": {
+        "blake3": "1818181818181818181818181818181818181818181818181818181818181818",
+        "size": 1048577
+      }
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  }
+}

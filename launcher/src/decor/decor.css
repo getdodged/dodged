@@ -1,0 +1,257 @@
+/*
+ * Декор уровня 0 и глянцевые предметы марки — docs/design-system.md §2–5.
+ *
+ * Все значения — токены src/styles/tokens.css. Запасные значения собраны в
+ * одном блоке ниже, чтобы декор работал и без файла токенов (страница
+ * предпросмотра, тесты). Других «сырых» цветов в файле нет: оттенки
+ * смешиваются из токенов.
+ */
+:root {
+  --d-ink: var(--ink, #17212d);
+  --d-ink-2: var(--ink-2, #465466);
+  --d-accent: var(--accent, #1583f5);
+  --d-accent-deep: var(--accent-deep, #0b5fc4);
+  --d-accent-ink: var(--accent-ink, #0b5fc4);
+  --d-aqua: var(--aqua, #45c3ea);
+  --d-good: var(--good, #12a15c);
+  --d-good-soft: var(--good-soft, #dcf7e8);
+  --d-warn: var(--warn, #b86a00);
+  --d-warn-soft: var(--warn-soft, #fff1d6);
+  --d-bad: var(--bad, #d5343a);
+  --d-bad-soft: var(--bad-soft, #ffe3e4);
+  --d-base: var(--base, #f0f5fa);
+  --d-sky-a: var(--sky-a, #afd5fc);
+  --d-sky-b: var(--sky-b, #a9e5f1);
+  --d-sky-c: var(--sky-c, #bfddfd);
+  --d-sky-d: var(--sky-d, #ffffff);
+  --d-white: var(--white, #ffffff);
+  --d-edge: var(--glass-edge, rgb(255 255 255 / 0.9));
+  --d-r-item: var(--r-item, 14px);
+  --d-lift-2: var(
+    --lift-2,
+    0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 -1px 0 rgb(36 84 140 / 0.1) inset,
+    0 4px 10px -4px rgb(36 84 140 / 0.35)
+  );
+
+  /* Свет сверху: ложится поверх любого тона. */
+  --d-light: linear-gradient(180deg, var(--d-edge), transparent);
+}
+
+/* ---------- Atmosphere: фон уровня 0, спокойная «аврора» ---------- */
+
+/* Снизу вверх: основа; три больших пятна света; две широкие дуги белого
+   света (кольца больших эллипсов, от которых в окне видна только дуга).
+   Точечного шара и растра на фоне нет (§5).
+   Размеры — в долях окна: рисунок растёт вместе с ним.
+   Пятна: небо — слева сверху, под меню и заголовком экрана; аква — справа
+   снизу; светлое небо — слева снизу. Основа остаётся светлой: между пятнами
+   по диагонали идёт белый свет. Фон один на все экраны. */
+.decor-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(
+    --atmosphere,
+    linear-gradient(180deg, var(--d-sky-a), var(--d-sky-d))
+  );
+}
+/* ---------- Logo: круглый знак, название и подпись ---------- */
+
+/* Знак — рисунок владельца, файл public/brand/dodged-mark.svg; в файле круг
+   занимает 400 из 512, поля вокруг — место под тень. Поэтому картинка шире
+   круга в 1,28 раза, а отрицательное поле (0,14 круга) возвращает раскладке
+   размер самого круга: `--mark` — его диаметр. `--word` и `--note` — кегли
+   названия и подписи. */
+.decor-logo {
+  --mark: 48px;
+  --word: 30px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--mark) / 5);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.decor-logo > img {
+  flex: none;
+  width: calc(var(--mark) * 1.28);
+  height: calc(var(--mark) * 1.28);
+  margin: calc(var(--mark) * -0.14);
+}
+
+/* Название — общая надпись «dodged.» (Wordmark.tsx, base.css). */
+.decor-logo__word {
+  padding-bottom: 2px;
+  font:
+    800 var(--word) / 1 "Manrope",
+    "Segoe UI Variable Display",
+    "Segoe UI",
+    sans-serif;
+}
+
+/* Крупный вариант — экран входа. */
+.decor-logo--lg {
+  --mark: 72px;
+  --word: 44px;
+}
+
+/* ---------- Orb: светящаяся сфера ---------- */
+
+.decor-orb {
+  /* Градиент сферы: блик, тело, глубина — из токенов. Блик и ореол — свет
+     аквы. */
+  --orb-hi: color-mix(in srgb, var(--d-aqua), var(--d-white) 62%);
+  --orb-mid: var(--d-accent);
+  --orb-low: var(--d-accent-deep);
+  --orb-glow: color-mix(in srgb, var(--d-accent), var(--d-aqua));
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--orb);
+  height: var(--orb);
+}
+
+.decor-orb--aqua {
+  --orb-hi: color-mix(in srgb, var(--d-aqua), var(--d-white) 70%);
+  --orb-mid: var(--d-aqua);
+  --orb-low: color-mix(in srgb, var(--d-aqua), var(--d-accent-deep) 56%);
+  --orb-glow: var(--d-aqua);
+}
+
+.decor-orb > * {
+  position: absolute;
+}
+
+/* Ореол: мягкое свечение вокруг, без размытия — градиентом. */
+.decor-orb__halo {
+  inset: -36%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--orb-glow) 28%, transparent) 50%,
+    color-mix(in srgb, var(--orb-glow) 9%, transparent) 74%,
+    transparent
+  );
+}
+
+/* Тень из точек: на «полу», ниже и правее — свет падает сверху слева.
+   Единственный halftone в интерфейсе. */
+.decor-orb__shadow {
+  top: 96%;
+  left: 8%;
+  width: 110%;
+  fill: var(--orb-low);
+  opacity: 0.34;
+}
+
+/* Слои: отражённый свет у нижнего края; тело — свет сверху слева,
+   глубина снизу справа. */
+.decor-orb__ball {
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse 58% 34% at 54% 100%,
+      color-mix(in srgb, var(--orb-hi) 80%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      circle calc(var(--orb) * 0.8) at 34% 26%,
+      var(--orb-hi),
+      var(--orb-mid) 46%,
+      var(--orb-low) 86%,
+      color-mix(in srgb, var(--orb-low) 84%, var(--d-ink))
+    );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--orb-low) 70%, transparent);
+}
+
+/* Блик: светлый овал сверху слева. */
+.decor-orb__ball::before {
+  content: "";
+  position: absolute;
+  top: 6%;
+  left: 13%;
+  width: 50%;
+  height: 32%;
+  border-radius: 50%;
+  background: var(--d-light);
+  rotate: -28deg;
+}
+
+/* ---------- IconPlate: иконка как предмет ---------- */
+
+.decor-plate {
+  --tone: var(--d-ink-2);
+  --tone-soft: var(--d-base);
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--plate);
+  height: var(--plate);
+  border-radius: 50%;
+  /* Значок без плашки: только линия цвета тона, без рамки, блика и тени. */
+  background: none;
+  color: var(--tone);
+}
+
+/* 10 px у плашки 40 px и 14 px у крупных — как --r-small и --r-item. */
+.decor-plate--square {
+  border-radius: min(var(--d-r-item), 25%);
+}
+
+/* Подложка гуще, чем --accent-soft: тот у маленькой плашки (28 px) почти
+   не отличить от нейтральной. */
+.decor-plate--accent {
+  --tone: var(--d-accent-ink);
+  --tone-soft: color-mix(in srgb, var(--d-accent) 30%, var(--d-base));
+}
+
+.decor-plate--hot {
+  --tone: var(--hot, #c4107a);
+  --tone-soft: var(--hot-soft, #fff0fa);
+}
+
+.decor-plate--good {
+  --tone: var(--d-good);
+  --tone-soft: var(--d-good-soft);
+}
+
+.decor-plate--warn {
+  --tone: var(--d-warn);
+  --tone-soft: var(--d-warn-soft);
+}
+
+.decor-plate--bad {
+  --tone: var(--d-bad);
+  --tone-soft: var(--d-bad-soft);
+}
+
+.decor-plate > svg {
+  width: 70%;
+  height: 70%;
+  stroke-width: 1.8;
+}
+
+/* ---------- Высокая контрастность: остаются системные цвета ---------- */
+
+@media (forced-colors: active) {
+  .decor-atmosphere {
+    display: none;
+  }
+
+  .decor-plate {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  /* Сфера — иллюстрация: остаётся в своих цветах, как картинка. */
+  .decor-orb {
+    forced-color-adjust: none;
+  }
+}

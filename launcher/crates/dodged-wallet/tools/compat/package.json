@@ -1,0 +1,7 @@
+{
+  "name": "dodged-wallet-compatibility-fixtures",
+  "private": true,
+  "type": "module",
+  "scripts": { "verify": "node generate.mjs" },
+  "dependencies": { "@ton/crypto": "3.3.0", "@ton/ton": "16.3.0", "@ton/core": "0.63.1" }
+}

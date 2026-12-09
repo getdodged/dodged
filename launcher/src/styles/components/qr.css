@@ -1,0 +1,51 @@
+/*
+ * QR-код и ссылка для подписи. QR всегда на белом — иначе его не считать;
+ * поле 16 даёт сканеру тихую зону.
+ *   .address-qr          <figure>: код и подпись под ним (AddressQr.tsx)
+ *   .sign-qr             ссылка для подписи (AddressQr.tsx SignQr)
+ */
+.address-qr {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin: 0;
+}
+/* Картинка стоит в свой размер: её точки остаются целыми. Сжимается она,
+   только когда фигуре тесно, — как элемент flex; своих процентов у неё нет:
+   фигура бывает шириной по содержимому. */
+.address-qr img {
+  box-sizing: content-box;
+  min-width: 0;
+  height: auto;
+  padding: var(--s-16);
+  border: 0;
+  border-radius: var(--r-small);
+  background: var(--qr-bg);
+  image-rendering: pixelated;
+}
+.address-qr figcaption {
+  flex-basis: 100%;
+  margin-top: var(--s-8);
+  font: var(--type-label);
+  color: var(--ink-3);
+}
+/* «Подпишите на другом устройстве» (§7, QR; AddressQr.tsx SignQr): QR
+   слева, справа текст, ссылка целиком и «Скопировать ссылку». Узко — текст
+   под кодом. */
+.sign-qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s-16) var(--s-24);
+}
+.sign-qr > div {
+  display: grid;
+  flex: 1 1 18em;
+  justify-items: start;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.sign-qr code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

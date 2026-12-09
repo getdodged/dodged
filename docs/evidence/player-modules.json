@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-01T13:52:51+00:00",
+  "fixture": "tests/fixtures/player-modules",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 4568,
+    "sha256": "7ea9be1f22e048c0d08e5e993853f16a9cebd89716f1534f94133b1b0c494d56"
+  },
+  "runs": {
+    "headless": {
+      "requested_driver": null,
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": null,
+      "error_lines": []
+    },
+    "windowed-vulkan": {
+      "requested_driver": "vulkan",
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": null,
+      "error_lines": []
+    },
+    "windowed-d3d12": {
+      "requested_driver": "d3d12",
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "d3d12/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": null,
+      "error_lines": []
+    },
+    "windowed-opengl3": {
+      "requested_driver": "opengl3",
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "opengl3/gl_compatibility",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": null,
+      "error_lines": []
+    }
+  }
+}

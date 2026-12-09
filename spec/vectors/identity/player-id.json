@@ -1,0 +1,20 @@
+{
+  "spec": "docs/open-protocol-v1.md §2: playerId = \"dg_\" ‖ the first 29 hex digits of SHA-256(\"dodged/v1/account-id\\0\" ‖ wallet key); written by a Python script (hashlib), not by the launcher",
+  "cases": [
+    {
+      "seed": "0101010101010101010101010101010101010101010101010101010101010101",
+      "walletKey": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+      "playerId": "dg_694880ace767be8f127c9fd330373"
+    },
+    {
+      "seed": "0202020202020202020202020202020202020202020202020202020202020202",
+      "walletKey": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+      "playerId": "dg_0cf82baca92c65e6506ad3f5f7808"
+    },
+    {
+      "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "walletKey": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "playerId": "dg_fecb08083e069c8a99a29dd79bf0d"
+    }
+  ]
+}

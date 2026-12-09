@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-license"
+description = "Enables the game_license command without any pre-configured scope."
+commands.allow = ["game_license"]
+
+[[permission]]
+identifier = "deny-game-license"
+description = "Denies the game_license command without any pre-configured scope."
+commands.deny = ["game_license"]

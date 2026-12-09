@@ -1,0 +1,87 @@
+/*
+ * Строка заголовка окна: полоса стекла Aero во всю ширину, за которую окно
+ * перетаскивают, и три кнопки управления. Страница уходит под неё и
+ * размывается.
+ */
+.window-titlebar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  display: flex;
+  height: var(--titlebar-h);
+  /* Полоса прижата к краям окна: рамка только снизу — светлая кромка над
+     едва заметной обводкой; подъёма нет. */
+  border-width: 0 0 1px;
+  box-shadow: 0 -1px 0 var(--glass-edge) inset;
+  user-select: none;
+}
+.window-drag-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-width: 0;
+  padding: 0 var(--s-16);
+}
+.window-drag-area > span {
+  pointer-events: none;
+}
+.window-brand {
+  font: var(--type-label);
+  font-size: 14px;
+}
+.window-preview {
+  font: var(--type-label);
+  letter-spacing: var(--label-tracking);
+  color: var(--ink-2);
+}
+/* Сбой управления окном — тревога: плотная подложка, текст --ink (§9). */
+.window-error {
+  overflow: hidden;
+  padding: 2px var(--s-8);
+  border-radius: var(--r-pill);
+  background: var(--bad-soft);
+  font: var(--type-label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--s-4);
+}
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-small);
+  background: none;
+  color: var(--ink-2);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.window-controls button:enabled:hover {
+  background: var(--row);
+  color: var(--ink);
+}
+.window-controls .window-close:enabled:hover {
+  background: var(--bad);
+  color: var(--on-accent);
+}
+.window-controls button:focus-visible {
+  /* Кольцо внутрь: снаружи край окна. */
+  box-shadow:
+    0 0 0 2px var(--ring-gap) inset,
+    0 0 0 2px var(--accent);
+}
+@media (forced-colors: active) {
+  .window-controls button:enabled:hover {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

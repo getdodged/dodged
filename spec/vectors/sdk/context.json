@@ -1,0 +1,74 @@
+{
+  "launch": {
+    "connect": {
+      "address": "203.0.113.5:2302",
+      "fingerprint": "0707070707070707070707070707070707070707070707070707070707070707"
+    },
+    "deps": [
+      {
+        "dir": "C:\\DODGED\\common\\base\\releases\\aaaa\\files",
+        "gameKey": "6060606060606060606060606060606060606060606060606060606060606060"
+      }
+    ],
+    "game": {
+      "gameKey": "5050505050505050505050505050505050505050505050505050505050505050",
+      "manifestHash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "network": -3,
+      "releaseId": 7
+    },
+    "inputs": [
+      {
+        "blake3": "abababababababababababababababababababababababababababababababab",
+        "index": 0,
+        "path": "Addons/worlds.pbo",
+        "size": 1234,
+        "sourceId": "orig"
+      }
+    ],
+    "permissions": {
+      "clipboard": false,
+      "internet": true,
+      "lan": false
+    },
+    "preparedDir": "C:\\DODGED\\local-games\\prepared\\data",
+    "saveDir": "C:\\Users\\Player\\Documents\\DODGED\\saves\\game",
+    "schema": 1,
+    "sdk": {
+      "read": 1234,
+      "write": 1240
+    }
+  },
+  "minimal": {
+    "game": {
+      "gameKey": "5050505050505050505050505050505050505050505050505050505050505050",
+      "manifestHash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "network": -3,
+      "releaseId": 7
+    },
+    "permissions": {
+      "clipboard": false,
+      "internet": false,
+      "lan": false
+    },
+    "saveDir": "C:\\Users\\Player\\Documents\\DODGED\\saves\\game",
+    "schema": 1,
+    "sdk": {
+      "read": 1234,
+      "write": 1240
+    }
+  },
+  "prepare": {
+    "inputs": [
+      {
+        "blake3": "abababababababababababababababababababababababababababababababab",
+        "index": 0,
+        "path": "Addons/worlds.pbo",
+        "size": 1234,
+        "sourceId": "orig"
+      }
+    ],
+    "outputDir": "C:\\DODGED\\local-games\\work\\prepare-1\\data",
+    "schema": 1
+  },
+  "spec": "docs/open-protocol-v1.md §7.2; prepare: docs/byoa-and-native-games.md §2"
+}

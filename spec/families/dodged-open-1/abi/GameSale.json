@@ -1,0 +1,955 @@
+{
+  "abi_schema_version": "1.0",
+  "contract_name": "GameSale",
+  "unique_types": [
+    {
+      "kind": "void"
+    },
+    {
+      "kind": "int"
+    },
+    {
+      "kind": "slice"
+    },
+    {
+      "kind": "cell"
+    },
+    {
+      "kind": "builder"
+    },
+    {
+      "kind": "bool"
+    },
+    {
+      "kind": "coins"
+    },
+    {
+      "kind": "address"
+    },
+    {
+      "kind": "intN",
+      "n": 32
+    },
+    {
+      "kind": "uintN",
+      "n": 32
+    },
+    {
+      "kind": "intN",
+      "n": 64
+    },
+    {
+      "kind": "uintN",
+      "n": 64
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "ConfigureGame"
+    },
+    {
+      "kind": "uintN",
+      "n": 256
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Keys"
+    },
+    {
+      "kind": "bitsN",
+      "n": 256
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 14
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Codes"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 17
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Purchase"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Access"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "ByInvoice"
+    },
+    {
+      "kind": "bitsN",
+      "n": 512
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Invoice"
+    },
+    {
+      "kind": "addressOpt"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "InvoiceMeta"
+    },
+    {
+      "kind": "remaining"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 25
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 27
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 23
+    },
+    {
+      "kind": "union",
+      "variants": [
+        {
+          "variant_ty_idx": 20,
+          "prefix_num": 0,
+          "prefix_len": 2,
+          "stack_type_id": 129,
+          "stack_width": 1
+        },
+        {
+          "variant_ty_idx": 21,
+          "prefix_num": 2,
+          "prefix_len": 2,
+          "stack_type_id": 134,
+          "stack_width": 2
+        }
+      ],
+      "stack_width": 3
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Refs"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Delivery"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 32
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 33
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 31
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 35
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Priced"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Publish"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "SetPrice"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "SetPayout"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Guard"
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 15
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 13
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 5
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Rate"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "GameStorage"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "GameMutable"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Release"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 48
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 49
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "PendingPrice"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 51
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 52
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 47
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 54
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Excess"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Grant"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Sale"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 58
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Refund"
+    }
+  ],
+  "struct_instantiations": [],
+  "alias_instantiations": [],
+  "declarations": [
+    {
+      "kind": "struct",
+      "name": "Keys",
+      "ty_idx": 14,
+      "fields": [
+        {
+          "name": "publisher",
+          "ty_idx": 15
+        },
+        {
+          "name": "guardian",
+          "ty_idx": 15
+        },
+        {
+          "name": "sellerPayout",
+          "ty_idx": 15
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Codes",
+      "ty_idx": 17,
+      "fields": [
+        {
+          "name": "treasury",
+          "ty_idx": 7
+        },
+        {
+          "name": "usdRate",
+          "ty_idx": 7
+        },
+        {
+          "name": "receiptCode",
+          "ty_idx": 3
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Release",
+      "ty_idx": 48,
+      "fields": [
+        {
+          "name": "manifestHash",
+          "ty_idx": 13
+        },
+        {
+          "name": "releaseId",
+          "ty_idx": 9
+        },
+        {
+          "name": "activationAt",
+          "ty_idx": 9
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "PendingPrice",
+      "ty_idx": 51,
+      "fields": [
+        {
+          "name": "price",
+          "ty_idx": 6
+        },
+        {
+          "name": "priceUsd",
+          "ty_idx": 6
+        },
+        {
+          "name": "usdRate",
+          "ty_idx": 7
+        },
+        {
+          "name": "activationAt",
+          "ty_idx": 9
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "GameMutable",
+      "ty_idx": 47,
+      "fields": [
+        {
+          "name": "listed",
+          "ty_idx": 5
+        },
+        {
+          "name": "frozen",
+          "ty_idx": 5
+        },
+        {
+          "name": "price",
+          "ty_idx": 6
+        },
+        {
+          "name": "priceUsd",
+          "ty_idx": 6
+        },
+        {
+          "name": "invoiceKey",
+          "ty_idx": 13
+        },
+        {
+          "name": "likes",
+          "ty_idx": 9
+        },
+        {
+          "name": "dislikes",
+          "ty_idx": 9
+        },
+        {
+          "name": "keys",
+          "ty_idx": 16
+        },
+        {
+          "name": "codes",
+          "ty_idx": 18
+        },
+        {
+          "name": "current",
+          "ty_idx": 50
+        },
+        {
+          "name": "pendingPrice",
+          "ty_idx": 53
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "GameStorage",
+      "ty_idx": 46,
+      "fields": [
+        {
+          "name": "root",
+          "ty_idx": 7
+        },
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        },
+        {
+          "name": "mutable",
+          "ty_idx": 55
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Delivery",
+      "ty_idx": 32,
+      "fields": [
+        {
+          "name": "seeder",
+          "ty_idx": 15
+        },
+        {
+          "name": "size",
+          "ty_idx": 11
+        },
+        {
+          "name": "next",
+          "ty_idx": 34
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Refs",
+      "ty_idx": 31,
+      "fields": [
+        {
+          "name": "report",
+          "ty_idx": 34
+        },
+        {
+          "name": "curators",
+          "ty_idx": 34
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Sale",
+      "ty_idx": 58,
+      "fields": [
+        {
+          "name": "seller",
+          "ty_idx": 15
+        },
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "InvoiceMeta",
+      "ty_idx": 25,
+      "fields": [
+        {
+          "name": "title",
+          "ty_idx": 26
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Invoice",
+      "ty_idx": 23,
+      "prefix": {
+        "prefix_num": 1196443954,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "sale",
+          "ty_idx": 7
+        },
+        {
+          "name": "item",
+          "ty_idx": 13
+        },
+        {
+          "name": "amount",
+          "ty_idx": 6
+        },
+        {
+          "name": "payer",
+          "ty_idx": 24
+        },
+        {
+          "name": "validUntil",
+          "ty_idx": 9
+        },
+        {
+          "name": "repeatable",
+          "ty_idx": 5
+        },
+        {
+          "name": "meta",
+          "ty_idx": 28
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "ConfigureGame",
+      "ty_idx": 12,
+      "prefix": {
+        "prefix_num": 1196490768,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "registrant",
+          "ty_idx": 7
+        },
+        {
+          "name": "deposit",
+          "ty_idx": 6
+        },
+        {
+          "name": "price",
+          "ty_idx": 6
+        },
+        {
+          "name": "priceUsd",
+          "ty_idx": 6
+        },
+        {
+          "name": "invoiceKey",
+          "ty_idx": 13
+        },
+        {
+          "name": "keys",
+          "ty_idx": 16
+        },
+        {
+          "name": "codes",
+          "ty_idx": 18
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Access",
+      "ty_idx": 20,
+      "prefix": {
+        "prefix_num": 0,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "expectedPrice",
+          "ty_idx": 6
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "ByInvoice",
+      "ty_idx": 21,
+      "prefix": {
+        "prefix_num": 2,
+        "prefix_len": 2
+      },
+      "fields": [
+        {
+          "name": "signature",
+          "ty_idx": 22
+        },
+        {
+          "name": "invoice",
+          "ty_idx": 29
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Purchase",
+      "ty_idx": 19,
+      "prefix": {
+        "prefix_num": 1196490784,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "what",
+          "ty_idx": 30
+        },
+        {
+          "name": "refs",
+          "ty_idx": 36
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Publish",
+      "ty_idx": 38,
+      "prefix": {
+        "prefix_num": 1196490800,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "manifestHash",
+          "ty_idx": 13
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "SetPrice",
+      "ty_idx": 39,
+      "prefix": {
+        "prefix_num": 1196490801,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "price",
+          "ty_idx": 6
+        },
+        {
+          "name": "priceUsd",
+          "ty_idx": 6
+        },
+        {
+          "name": "usdRate",
+          "ty_idx": 7
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "SetPayout",
+      "ty_idx": 40,
+      "prefix": {
+        "prefix_num": 1196490804,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "payout",
+          "ty_idx": 15
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Rate",
+      "ty_idx": 45,
+      "prefix": {
+        "prefix_num": 1196490822,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "owner",
+          "ty_idx": 7
+        },
+        {
+          "name": "like",
+          "ty_idx": 5
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Guard",
+      "ty_idx": 41,
+      "prefix": {
+        "prefix_num": 1196490802,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "publisher",
+          "ty_idx": 42
+        },
+        {
+          "name": "guardian",
+          "ty_idx": 42
+        },
+        {
+          "name": "invoiceKey",
+          "ty_idx": 43
+        },
+        {
+          "name": "frozen",
+          "ty_idx": 44
+        },
+        {
+          "name": "listed",
+          "ty_idx": 44
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Grant",
+      "ty_idx": 57,
+      "prefix": {
+        "prefix_num": 1196490816,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "amount",
+          "ty_idx": 6
+        },
+        {
+          "name": "owner",
+          "ty_idx": 7
+        },
+        {
+          "name": "sale",
+          "ty_idx": 59
+        },
+        {
+          "name": "refs",
+          "ty_idx": 36
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Excess",
+      "ty_idx": 56,
+      "prefix": {
+        "prefix_num": 3576854235,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Refund",
+      "ty_idx": 60,
+      "prefix": {
+        "prefix_num": 1196490817,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Priced",
+      "ty_idx": 37,
+      "prefix": {
+        "prefix_num": 1196490897,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "payer",
+          "ty_idx": 7
+        },
+        {
+          "name": "rate",
+          "ty_idx": 6
+        },
+        {
+          "name": "body",
+          "ty_idx": 3
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "storage_ty_idx": 46
+  },
+  "incoming_messages": [
+    {
+      "body_ty_idx": 12
+    },
+    {
+      "body_ty_idx": 19
+    },
+    {
+      "body_ty_idx": 37
+    },
+    {
+      "body_ty_idx": 38
+    },
+    {
+      "body_ty_idx": 39
+    },
+    {
+      "body_ty_idx": 40
+    },
+    {
+      "body_ty_idx": 41
+    },
+    {
+      "body_ty_idx": 45
+    }
+  ],
+  "incoming_external": [],
+  "outgoing_messages": [
+    {
+      "body_ty_idx": 56
+    },
+    {
+      "body_ty_idx": 57
+    },
+    {
+      "body_ty_idx": 60
+    }
+  ],
+  "emitted_events": [],
+  "get_methods": [
+    {
+      "tvm_method_id": 96984,
+      "name": "receiptAddress",
+      "parameters": [
+        {
+          "name": "owner",
+          "ty_idx": 7
+        },
+        {
+          "name": "key",
+          "ty_idx": 13
+        }
+      ],
+      "return_ty_idx": 7
+    }
+  ],
+  "thrown_errors": [
+    {
+      "kind": "plain_int",
+      "err_code": 401
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 406
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 407
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 408
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 409
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 414
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 416
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 417
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 418
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 419
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 420
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 421
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 425
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 427
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 428
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 429
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 431
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 439
+    }
+  ],
+  "compiler_name": "tolk",
+  "compiler_version": "1.5.0"
+}

@@ -1,0 +1,428 @@
+/*
+ * Док (Dock.tsx, docs/design-system.md §4): пилюля стекла со знаком,
+ * пунктами-сферами, раздачей, поиском и аккаунтом — липкая, сверху или снизу
+ * окна (`.app-shell[data-dock]`).
+ *   ≥ 1100   одна строка: знак · пункты · инструменты; щель над доком
+ *            закрыта полосой фона (::before), страница сквозь неё не видна
+ *   ≥ 1280   подпись только у выбранного пункта — под сферой, 13px
+ *   < 1100   прилипает только ряд пунктов (одна строка, ≈ 7 % высоты окна);
+ *            знак и инструменты — ряд над ним, без стекла и не липнут
+ * Выбранный пункт — гель в обеих темах. Сфера (.orb) — круг с бликом сверху.
+ */
+.dock,
+.dock > nav {
+  --dock-gap: var(--s-12);
+}
+.dock {
+  position: sticky;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-8) var(--s-8) var(--s-12);
+  border: 1px solid var(--dock-edge);
+  border-radius: var(--r-pill);
+  background: var(--dock-glass);
+  box-shadow: var(--lift-1);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+.app-shell[data-dock="top"] > .dock {
+  top: var(--dock-gap);
+  order: 0;
+}
+.app-shell[data-dock="bottom"] > .dock {
+  bottom: var(--dock-gap);
+  order: 99;
+}
+/* Щель между доком и краем окна закрыта тем же градиентом, что за страницей,
+   размером во вьюпорт и без background-attachment: fixed (иначе прокрутка
+   .app-shell уходит на главный поток): прокрученная страница сквозь щель не видна. */
+:is(.dock, .dock > nav)::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  height: calc(var(--dock-gap) + 1px);
+  background-image: var(--atmosphere);
+  background-size: 100vw 100vh;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.app-shell[data-dock="top"] :is(.dock, .dock > nav)::before {
+  bottom: calc(100% + 1px);
+  background-position: center calc(-1 * var(--titlebar-h));
+}
+.app-shell[data-dock="bottom"] :is(.dock, .dock > nav)::before {
+  top: calc(100% + 1px);
+  background-position: center bottom;
+}
+/* Внутри дока полосы нет: она нужна только липкому предмету. */
+.dock > nav::before {
+  display: none;
+}
+
+.orb {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--orb-steel);
+  color: var(--ink-orb);
+  box-shadow: 0 3px 8px var(--orb-shadow);
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  left: 16%;
+  width: 68%;
+  height: 42%;
+  border-radius: 50%;
+  background: linear-gradient(var(--w-78), transparent);
+  pointer-events: none;
+}
+.orb > * {
+  position: relative;
+  z-index: 1;
+}
+/* Число на сфере пункта: «Библиотека» — сколько обновлений ждёт кнопки.
+   Розовая метка поверх правого верхнего края, цифры табличные. */
+.orb > .nav-count {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  z-index: 2;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--pink);
+  color: var(--on-accent);
+  font: 800 13px/18px var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Знак: кольцо фокуса не задевает подпись — у кнопки свои поля. */
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-8);
+  margin: calc(-1 * var(--s-4));
+  padding: var(--s-4) var(--s-8) var(--s-4) var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  text-align: left;
+}
+.brand:focus-visible {
+  outline-offset: 2px;
+}
+.dock .brand-mark {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  margin: -7px;
+}
+.orb-account {
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  background: var(--orb-pink);
+  color: var(--on-accent);
+}
+.orb-account img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.brand-text {
+  display: none;
+  align-items: center;
+}
+.brand-text > .wordmark {
+  padding-bottom: 2px;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.dock > nav {
+  display: flex;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--track-edge);
+  border-radius: var(--r-pill);
+  background: var(--track);
+  box-shadow: var(--groove);
+}
+.nav-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 44px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-2);
+  font-weight: 700;
+  transition: background-color var(--fast) var(--ease);
+}
+.nav-label {
+  display: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.nav-item:not(.active):hover {
+  background: var(--row);
+}
+.nav-item.active {
+  padding-right: var(--s-16);
+  background: var(--gloss);
+  box-shadow: var(--lift-gloss);
+  color: var(--on-accent);
+  text-shadow: var(--gloss-ink);
+}
+.nav-item.active > .nav-label {
+  display: inline;
+}
+.nav-item.active .orb {
+  background: var(--orb-blue);
+  color: var(--on-accent);
+}
+.nav-item:focus-visible {
+  box-shadow: var(--ring);
+}
+
+.dock-tools {
+  display: flex;
+  flex-shrink: 1;
+  align-items: center;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.dock-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  /* Ширина постоянная: фокус её не меняет, док не перестраивается. */
+  flex: 0 1 190px;
+  width: 190px;
+  min-width: 96px;
+  height: var(--control-h);
+  padding: 0 var(--s-4) 0 var(--s-12);
+  border: 1px solid var(--plastic-edge);
+  border-radius: var(--r-pill);
+  background: var(--field);
+  color: var(--ink-3);
+}
+.dock-search input,
+.dock-search input:focus,
+.dock-search input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  font: var(--type-text);
+  color: var(--ink);
+}
+.dock-search input::placeholder {
+  color: var(--ink-3);
+}
+/* Одно кольцо фокуса — вокруг всей пилюли поиска, не вокруг поля внутри. */
+.dock-search:focus-within {
+  box-shadow: var(--ring);
+}
+.dock-search-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+}
+.dock-search-clear:hover {
+  background: var(--row);
+  color: var(--ink);
+}
+
+/* Язык и тема: пилюли в одной дорожке. Дорожка и выбранная пилюля —
+   материалы (materials.css), здесь размеры. */
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+}
+.lang-switch button {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 var(--s-8);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-2);
+  font: var(--type-label);
+  font-weight: 700;
+}
+.lang-switch > .current {
+  --lift: var(--lift-calm);
+}
+
+/* Предметы дока — пластик, как поле поиска: тёмные в тёмной дорожке
+   (владелец 15.11: «эти кнопки верни как были — почему они светлые стали»).
+   Раздача: переключатель и «?» — круглая кнопка 32; «⇅» — тоже пластик. */
+.earn-toggle,
+.token-quote,
+.dock .dock-move {
+  border: 1px solid var(--plastic-edge);
+  background: var(--plastic);
+  box-shadow: var(--lift-2);
+  color: var(--ink);
+}
+.dock .dock-move:enabled:hover {
+  background: var(--plastic);
+  filter: brightness(1.15);
+}
+.earn-control {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.earn-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  height: var(--control-h);
+  padding: 0 var(--s-12);
+  border-radius: var(--r-pill);
+  text-align: left;
+}
+.earn-toggle > span {
+  display: none;
+}
+.token-quote {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+}
+.token-quote > span {
+  display: none;
+}
+
+/* Подпись — только у выбранного пункта при любой ширине окна; у остальных —
+   сфера и подсказка. На широком экране дорожка пунктов держит постоянную
+   ширину, чтобы меню не дёргалось влево-вправо при переключении разделов. */
+@media (min-width: 1100px) {
+  .dock > nav {
+    min-width: 416px;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 1200px) {
+  .brand-text {
+    display: flex;
+  }
+}
+
+/* Узкое окно: оболочка — сетка (shell.css), док растворяется в ней. Ряд
+   знака и инструментов стоит над страницей и не липнет; липнет только ряд
+   пунктов — одна строка во всю ширину. */
+@media (max-width: 1099px) {
+  .dock {
+    display: contents;
+  }
+  .dock::before {
+    display: none;
+  }
+  .dock > .brand {
+    grid-area: brand;
+    margin: 0;
+  }
+  .dock > .dock-tools {
+    grid-area: tools;
+    justify-content: flex-end;
+  }
+  .dock > nav {
+    position: sticky;
+    z-index: 20;
+    grid-area: nav;
+    justify-content: space-between;
+    padding: var(--s-4);
+    border-color: var(--dock-edge);
+    background: var(--dock-glass);
+    box-shadow: 0 12px 30px var(--shade-26);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+  .dock > nav::before {
+    display: block;
+  }
+  .app-shell[data-dock="top"] .dock > nav {
+    top: var(--dock-gap);
+  }
+  .app-shell[data-dock="bottom"] .dock > nav {
+    bottom: var(--dock-gap);
+  }
+  .dock-search {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+@media (max-width: 520px) {
+  .dock > nav {
+    --dock-gap: var(--s-8);
+    gap: 0;
+  }
+  .nav-item {
+    min-height: 36px;
+    padding: 0 2px;
+  }
+  .nav-item .orb {
+    width: 32px;
+    height: 32px;
+  }
+  .nav-item.active {
+    padding-right: 2px;
+  }
+  .nav-item.active > .nav-label {
+    display: none;
+  }
+  .dock .brand-mark {
+    width: 52px;
+    height: 52px;
+    margin: -6px;
+  }
+  .dock-move {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .nav-item.active {
+    border-color: Highlight;
+  }
+}

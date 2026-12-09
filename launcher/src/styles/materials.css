@@ -1,0 +1,136 @@
+/*
+ * Пять материалов (docs/design-system.md, §4): стекло, пластик, серебро,
+ * гель и подложка. Других материалов нет.
+ *
+ * Рецепт записан один раз; список селекторов над ним — перечень предметов
+ * из этого материала. Новый предмет добавляется в список, а не копирует
+ * рецепт. Форма, размеры и состояния предмета — в его файле в components/.
+ * Обводка есть только у контейнеров (стекло) и пластика (поля и предметы
+ * дока, nav.css); у прочих мелких предметов — кнопок, значков, меток —
+ * края нет, их край даёт тень.
+ * Свечения нет ни у одного материала.
+ */
+
+/* Стекло — уровень 1: контейнеры. Одна кромка --glass-edge и подъём
+   --lift-1 — только тень снизу, без второй линии. Размытие есть только у
+   плавающих слоёв (.dialog, .window-titlebar, .dock); карточки в потоке
+   прокрутки (.detail-card) и плитки (.game-tile) без blur, чтобы при скролле
+   WebView2 не перерисовывал весь экран. */
+.detail-card,
+.dialog,
+.window-titlebar {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  box-shadow: var(--lift-1);
+}
+.dialog,
+.window-titlebar {
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+/* Плитки каталога повторяются десятками: стекло у них то же, но без
+   размытия — иначе интерфейс тормозит. Фон под ними и так мягкий. */
+.game-tile {
+  backdrop-filter: none;
+}
+
+/* Пластик — уровень 2: поля ввода и выпадающий список. Матовый, без
+   блика. */
+input:not([type="checkbox"], [type="radio"], [type="file"]),
+select,
+textarea {
+  background: var(--plastic);
+  border: 1px solid var(--plastic-edge);
+  box-shadow: var(--lift-2);
+
+  &:focus-visible {
+    box-shadow: var(--ring), var(--lift-2);
+  }
+}
+
+/* Матовое стекло управления — рядовая и важная кнопка, выбранный сегмент и
+   язык: спокойный полупрозрачный слой в тёмной теме, чистый фарфор в светлой;
+   текст и значок --pearl-ink. Кнопка-значок (.round-button) материала не имеет
+   — она прозрачная (button.css). Предметы дока — пластик (nav.css). Ползунок
+   выключателя — светлый фарфор (--knob, switch.css). */
+.secondary-button,
+.accent-button,
+.tabs > .current,
+.lang-switch > .current {
+  background: var(--pearl);
+  border: 0;
+  box-shadow: var(--lift, var(--lift-2));
+  color: var(--pearl-ink);
+
+  &:focus-visible {
+    box-shadow: var(--ring), var(--lift, var(--lift-2));
+  }
+}
+/* Дорожка под сегмент или ползунок вдавлена в поверхность, как жёлоб
+   полосы прогресса; сегмент и ползунок лежат в ней выпуклыми. Тот же жёлоб —
+   у нажатой кнопки-переключателя (aria-pressed: «перенос», «✓ Подписан»),
+   только притенённый --panel-lo и глубже (--sunken): в светлой теме белый
+   жёлоб рядом с серебром почти не отличался. */
+.tabs,
+.lang-switch,
+.switch-track,
+.secondary-button[aria-pressed="true"] {
+  background: var(--track);
+  border: 1px solid var(--track-edge);
+  box-shadow: var(--groove);
+}
+.secondary-button[aria-pressed="true"] {
+  background:
+    linear-gradient(var(--panel-lo), var(--panel-lo)), var(--track);
+  box-shadow: var(--sunken);
+}
+
+/* Гель — те самые 20 % блеска: главная кнопка экрана (одна на экран) и
+   заливка полосы прогресса; выбранный пункт дока — тот же гель (--gloss,
+   --lift-gloss, --gloss-ink, nav.css), логотип и сфера — из токенов
+   (src/decor).
+   Общее — пилюля и блик: белый полупрозрачный овал в верхней половине, под
+   текстом. Цвет: у кнопки — аква-гель (ниже), у заливки — progress.css. */
+.primary-button,
+.progress-track > div {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-pill);
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 1px 4% 52%;
+    border-radius: var(--r-pill);
+    background: var(--glint);
+    pointer-events: none;
+  }
+}
+.primary-button {
+  background: var(--gloss);
+  border: 0;
+  box-shadow: var(--lift-gloss);
+  color: var(--on-accent);
+  text-shadow: var(--gloss-ink);
+
+  &:focus-visible {
+    box-shadow: var(--ring), var(--lift-gloss);
+  }
+}
+
+/* Подложка — уровень 2 без тела: строка, группа внутри карточки, метка.
+   Сплошная сдержанная заливка --row без кромки и тени. */
+.group,
+.chip,
+.tag {
+  background: var(--row);
+  border: 0;
+  box-shadow: none;
+}
+
+/* Выключенное: без тени, 50 % непрозрачности, курсор обычный (§4). */
+:is(button, input, select, textarea):disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: default;
+}

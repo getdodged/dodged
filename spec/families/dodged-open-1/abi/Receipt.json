@@ -1,0 +1,436 @@
+{
+  "abi_schema_version": "1.0",
+  "contract_name": "Receipt",
+  "unique_types": [
+    {
+      "kind": "void"
+    },
+    {
+      "kind": "int"
+    },
+    {
+      "kind": "slice"
+    },
+    {
+      "kind": "cell"
+    },
+    {
+      "kind": "builder"
+    },
+    {
+      "kind": "bool"
+    },
+    {
+      "kind": "coins"
+    },
+    {
+      "kind": "address"
+    },
+    {
+      "kind": "intN",
+      "n": 32
+    },
+    {
+      "kind": "uintN",
+      "n": 32
+    },
+    {
+      "kind": "intN",
+      "n": 64
+    },
+    {
+      "kind": "uintN",
+      "n": 64
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Grant"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Sale"
+    },
+    {
+      "kind": "bitsN",
+      "n": 256
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 13
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Refs"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Delivery"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 17
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 18
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 16
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 20
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "ProveReceipt"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Vote"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "ReceiptStorage"
+    },
+    {
+      "kind": "uintN",
+      "n": 256
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Excess"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Share"
+    },
+    {
+      "kind": "uintN",
+      "n": 8
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Rate"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Refund"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "ReceiptProof"
+    }
+  ],
+  "struct_instantiations": [],
+  "alias_instantiations": [],
+  "declarations": [
+    {
+      "kind": "struct",
+      "name": "ReceiptStorage",
+      "ty_idx": 24,
+      "fields": [
+        {
+          "name": "sale",
+          "ty_idx": 7
+        },
+        {
+          "name": "owner",
+          "ty_idx": 7
+        },
+        {
+          "name": "key",
+          "ty_idx": 25
+        },
+        {
+          "name": "paid",
+          "ty_idx": 5
+        },
+        {
+          "name": "voted",
+          "ty_idx": 5
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Delivery",
+      "ty_idx": 17,
+      "fields": [
+        {
+          "name": "seeder",
+          "ty_idx": 14
+        },
+        {
+          "name": "size",
+          "ty_idx": 11
+        },
+        {
+          "name": "next",
+          "ty_idx": 19
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Refs",
+      "ty_idx": 16,
+      "fields": [
+        {
+          "name": "report",
+          "ty_idx": 19
+        },
+        {
+          "name": "curators",
+          "ty_idx": 19
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Sale",
+      "ty_idx": 13,
+      "fields": [
+        {
+          "name": "seller",
+          "ty_idx": 14
+        },
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Vote",
+      "ty_idx": 23,
+      "prefix": {
+        "prefix_num": 1196490803,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "like",
+          "ty_idx": 5
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Rate",
+      "ty_idx": 29,
+      "prefix": {
+        "prefix_num": 1196490822,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "owner",
+          "ty_idx": 7
+        },
+        {
+          "name": "like",
+          "ty_idx": 5
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Grant",
+      "ty_idx": 12,
+      "prefix": {
+        "prefix_num": 1196490816,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "amount",
+          "ty_idx": 6
+        },
+        {
+          "name": "owner",
+          "ty_idx": 7
+        },
+        {
+          "name": "sale",
+          "ty_idx": 15
+        },
+        {
+          "name": "refs",
+          "ty_idx": 21
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "ProveReceipt",
+      "ty_idx": 22,
+      "prefix": {
+        "prefix_num": 1196490819,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Excess",
+      "ty_idx": 26,
+      "prefix": {
+        "prefix_num": 3576854235,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Refund",
+      "ty_idx": 30,
+      "prefix": {
+        "prefix_num": 1196490817,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "ReceiptProof",
+      "ty_idx": 31,
+      "prefix": {
+        "prefix_num": 1196490820,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "sale",
+          "ty_idx": 7
+        },
+        {
+          "name": "owner",
+          "ty_idx": 7
+        },
+        {
+          "name": "key",
+          "ty_idx": 25
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Share",
+      "ty_idx": 27,
+      "prefix": {
+        "prefix_num": 1196490821,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        },
+        {
+          "name": "key",
+          "ty_idx": 25
+        },
+        {
+          "name": "role",
+          "ty_idx": 28
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "storage_ty_idx": 24
+  },
+  "incoming_messages": [
+    {
+      "body_ty_idx": 12
+    },
+    {
+      "body_ty_idx": 22
+    },
+    {
+      "body_ty_idx": 23
+    }
+  ],
+  "incoming_external": [],
+  "outgoing_messages": [
+    {
+      "body_ty_idx": 26
+    },
+    {
+      "body_ty_idx": 27
+    },
+    {
+      "body_ty_idx": 29
+    },
+    {
+      "body_ty_idx": 30
+    },
+    {
+      "body_ty_idx": 31
+    }
+  ],
+  "emitted_events": [],
+  "get_methods": [],
+  "thrown_errors": [
+    {
+      "kind": "plain_int",
+      "err_code": 401
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 408
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 422
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 426
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 432
+    }
+  ],
+  "compiler_name": "tolk",
+  "compiler_version": "1.5.0"
+}

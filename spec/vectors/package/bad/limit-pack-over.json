@@ -1,0 +1,66 @@
+{
+  "case": "пак 528 MiB: 33 блока по 16 MiB",
+  "verdict": "bad",
+  "reason": "§4",
+  "error": "a pack is bigger than 536870912 bytes",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "big.bin",
+        "size": 553648128,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "pack": 0,
+        "codec": "raw",
+        "stored": 1000
+      }
+    ],
+    "packs": [
+      {
+        "size": 1000,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+      }
+    ]
+  },
+  "contentBlocks": {
+    "count": 33,
+    "perPack": 33,
+    "size": 16777216,
+    "blake3": "3030303030303030303030303030303030303030303030303030303030303030",
+    "codec": "raw",
+    "stored": 16777216,
+    "packBlake3": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+  }
+}

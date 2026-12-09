@@ -1,0 +1,466 @@
+/*
+ * Все значения дизайн-системы: docs/design-system.md, §3.
+ * Единственный файл стилей с «сырыми» цветами — это проверяет
+ * `npm run check:tokens`. Остальные файлы берут значения отсюда.
+ *
+ * Тема по умолчанию — современная тёмная 2026 с влиянием aero / aqua / y2k:
+ * глубокий сапфирово-ночной фон, чистое матовое стекло, тактильные полупрозрачные
+ * кнопки, глянцевые Y2K-сферы и одна акцентная аква-кнопка на экран.
+ * Две краски: аква (--accent, действие) и розовая (--hot, украшение: точка
+ * знака, счётчик, одно число экрана). Кроме них цветные только состояния,
+ * одного смысла в обеих темах: справка — аква, готово — зелёный,
+ * предупреждение — янтарный, ошибка — красный. Светлая тема — тот же набор
+ * имён в `:root[data-theme="light"]` в конце файла; правил компонентов она
+ * не меняет.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Текст. Все три проходят 4,5 : 1 на стекле плит (проверка — в
+     docs/design-system.md, §3). */
+  --ink: #f2f8ff;
+  --ink-2: #b8d0ea;
+  --ink-3: #96b5d6;
+  --ink-deep: #f5faff;
+  --head: #f2f8ff;
+  /* Текст прямо на фоне окна, без плиты. */
+  --on-sky: #b8d0ea;
+  /* Текст и значок на цветной заливке (гель, красная кнопка, сфера). */
+  --on-accent: #ffffff;
+  /* Текст и значок на рядовой стеклянной кнопке / выбранном сегменте. */
+  --pearl-ink: #eef6ff;
+  --pearl-accent: #74d4ff;
+
+  /* Акцент. --accent-ink — акцентный текст на тёмном; --accent-deep — тёмный
+     низ аква-кнопки и кромка. */
+  --accent: #52cbff;
+  --accent-deep: #0b5ec9;
+  --accent-ink: #84d2ff;
+  --accent-soft: rgb(82 203 255 / 0.15);
+  /* Аква — свет: свечение под курсором, блик сферы. */
+  --aqua: #52cbff;
+
+  /* Вторая краска — розово-пурпурная. --hot — текст и значок на тёмном
+     (метки «горячего», числа-акценты); --pink — низ розовой сферы и счётчик. */
+  --hot: #ff8ad0;
+  --hot-soft: #3a1236;
+  --pink: #d92d91;
+
+  /* Состояния: цвет значка и текста на плотной тёмной подложке. */
+  --good: #72f5cc;
+  --good-soft: #0a464e;
+  /* Плашки .notice: приглушённая заливка тона состояния, вдавленная в
+     поверхность (--sunken), без обводки; четыре вида различимы по тону и
+     значку. */
+  --notice-info-bg: rgb(16 48 92 / 0.84);
+  --notice-info-ink: #f2f8ff;
+  --notice-good-bg: rgb(10 56 64 / 0.86);
+  --notice-good-ink: #e8fff7;
+  /* Предупреждение — янтарное в обеих темах (§3): не розовое, чтобы не
+     сливаться с --hot и с ошибкой. */
+  --notice-warn-bg: rgb(62 44 14 / 0.86);
+  --notice-warn-ink: #fff2d4;
+  --notice-bad-bg: rgb(78 24 36 / 0.88);
+  --notice-bad-ink: #ffeff1;
+  --warn: #ffc861;
+  --warn-soft: #4a3510;
+  --warn-edge: #b8861e;
+  --orange-hi: #ffe27a;
+  --orange-lo: #f0a500;
+  --bad: #dc3542;
+  --bad-deep: #b32430;
+  --bad-soft: #4a121a;
+  --bad-hi: #ff8a92;
+  --bad-ink: #ff9ea5;
+
+  /* Полоса прогресса — чистая аква-заливка. */
+  --progress: #42d4ff;
+  --progress-deep: #1278df;
+
+  /* Фон окна: глубокий ночной сапфир с мягким свечением аквы и лёгким
+     намёком на Y2K-аврору — без визуального шума. */
+  --base: #040d1e;
+  --sky-a: #030b1c;
+  --sky-b: #061f49;
+  --sky-c: #04122d;
+  --sky-d: #030b1c;
+  --atmosphere:
+    radial-gradient(
+      ellipse 56% 28% at 78% 6%,
+      rgb(36 146 255 / 0.36),
+      rgb(36 146 255 / 0) 72%
+    ),
+    radial-gradient(
+      ellipse 48% 26% at 10% 56%,
+      rgb(28 110 228 / 0.28),
+      rgb(28 110 228 / 0) 72%
+    ),
+    radial-gradient(
+      ellipse 44% 24% at 90% 88%,
+      rgb(176 62 178 / 0.14),
+      rgb(176 62 178 / 0) 70%
+    ),
+    linear-gradient(180deg, #030c1e 0%, #061f49 48%, #041028 100%);
+
+  /* Материалы (§4). --white — буквально белый (смешивание, кромка аватара);
+     «светлая поверхность» и «текст на заливке» — свои токены. */
+  --white: #ffffff;
+  /* Стекло плиты: чистое матовое сапфировое стекло с тонкой кромкой. */
+  --glass:
+    linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0) 32%),
+    linear-gradient(160deg, rgb(18 44 88 / 0.78), rgb(7 18 42 / 0.88));
+  --glass-edge: rgb(148 197 255 / 0.2);
+  --sheen: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.045),
+    rgb(255 255 255 / 0.008)
+  );
+  /* Пластик — тёмные поля и инструменты дока с тонкой гранью. */
+  --plastic: linear-gradient(
+    180deg,
+    rgb(8 18 36 / 0.88),
+    rgb(13 28 54 / 0.82)
+  );
+  --plastic-edge: rgb(134 184 245 / 0.24);
+  /* Рядовая кнопка и выбранный сегмент — современное матовое стекло вместо
+     мелового серебра 2007 года; в светлой теме — чистый фарфор. */
+  --pearl: linear-gradient(
+    180deg,
+    rgb(198 226 255 / 0.16),
+    rgb(150 196 255 / 0.08)
+  );
+  --pearl-hover: linear-gradient(
+    180deg,
+    rgb(212 235 255 / 0.24),
+    rgb(168 210 255 / 0.13)
+  );
+  /* Ползунок выключателя и кнопка поверх обложки. */
+  --knob: linear-gradient(180deg, #ffffff, #dce9f8);
+  --art-btn: rgb(7 17 36 / 0.74);
+  /* Аква-гель — главная кнопка и выбранный пункт дока: плавная жидкая аква
+     с мягким верхним бликом без жёсткого перелома посередине. */
+  --gloss: linear-gradient(180deg, #3ec2ff 0%, #1682eb 54%, #0b5ec9 100%);
+  --glint: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.26),
+    rgb(255 255 255 / 0)
+  );
+  /* Подложка (пятый материал): строки, группы, метки. */
+  --row: rgb(185 220 255 / 0.065);
+  --row-solid: rgb(185 220 255 / 0.04);
+  --surface: rgb(185 220 255 / 0.08);
+  --field: rgb(7 17 34 / 0.85);
+  --menu: #0c1f40;
+  --dialog: linear-gradient(160deg, #163b73 0%, #0a1f45 55%, #061430 100%);
+  --panel: rgb(3 12 30 / 0.44);
+  --panel-lo: rgb(3 12 30 / 0.52);
+  --track: linear-gradient(
+    180deg,
+    rgb(4 12 28 / 0.76),
+    rgb(10 23 48 / 0.62)
+  );
+  --track-edge: rgb(134 184 245 / 0.18);
+  --qr-bg: #ffffff;
+  /* Пелена под диалогом. */
+  --veil: rgb(2 8 22 / 0.78);
+
+  /* Тени: свет сверху, цвет тени — почти чёрный синий (--shade). */
+  --shade: 0 8 30;
+  --lift-1:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 18px 40px rgb(var(--shade) / 0.48);
+  --lift-2:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 0 0 1px rgb(160 208 255 / 0.18),
+    0 4px 12px rgb(var(--shade) / 0.32);
+  --lift-calm:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 0 0 1px rgb(165 210 255 / 0.2),
+    0 2px 8px rgb(var(--shade) / 0.35);
+  --lift-gloss:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    0 6px 20px rgb(14 122 238 / 0.44);
+  --press: 0 2px 6px rgb(var(--shade) / 0.6) inset;
+  --groove:
+    0 0 0 1px rgb(0 0 0 / 0.28) inset, 0 2px 4px rgb(0 0 0 / 0.42) inset,
+    0 1px 0 rgb(150 200 255 / 0.1);
+  --shine: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0),
+    rgb(255 255 255 / 0.36),
+    rgb(255 255 255 / 0)
+  );
+  /* Вдавленная плашка (.notice): мягкая тень внутрь сверху, свет снизу. */
+  --sunken:
+    inset 0 1px 4px rgb(0 0 0 / 0.36), inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 1px 0 rgb(150 200 255 / 0.08);
+  /* Надпись на геле (главная кнопка, выбранный пункт дока). */
+  --gloss-ink: 0 1px 2px rgb(0 30 90 / 0.45);
+  /* Кольцо фокуса: 2px акцента с тёмным зазором 2px (§8). */
+  --ring-gap: #040d1e;
+  --ring: 0 0 0 2px var(--ring-gap), 0 0 0 4px var(--accent);
+
+  /* Радиусы. Собранная современная геометрия: внутренний = внешний − отступ. */
+  --r-card: 24px;
+  --r-panel: 18px;
+  --r-item: 14px;
+  --r-small: 10px;
+  --r-pill: 999px;
+
+  /* Отступы, шаг 4. Внутри карточки и между карточками — 24. */
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-48: 48px;
+
+  /* Типографика (§6): Manrope (400–800) из public/fonts, сети не нужно.
+     Китайские знаки берёт системный шрифт. */
+  --font: "Manrope", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --font-display:
+    "Manrope", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  /* Кегль кода в diff: 13 при строке 20. */
+  --code-size: 13px;
+  /* Подсветка кода (highlight.tsx): ключевое слово, строка, число,
+     комментарий. Каждый — не ниже 4,5 : 1 на --field и на подложках
+     строк diff (--good-soft, --bad-soft, --warn-soft). */
+  --code-keyword: #ff9fdc;
+  --code-string: #a8f0a0;
+  --code-number: #ffd685;
+  --code-comment: #a9bdd2;
+  --type-screen: 800 44px/46px var(--font-display);
+  --type-card: 800 22px/26px var(--font-display);
+  /* Мельче 13 нет нигде (§6). */
+  --type-text: 400 15px/22px var(--font);
+  --type-small: 400 14px/20px var(--font);
+  --type-label: 600 13px/18px var(--font);
+  --type-figure: 700 40px/44px var(--font-display);
+  --label-tracking: 0.02em;
+  /* Плавный кегль названия игры на её странице: растёт с шириной
+     содержимого, не меньше заголовка экрана (44). */
+  --screen-size-fluid: clamp(44px, 4.4cqi, 52px);
+
+  /* Высоты управления (§3): обычная — кнопка, поле, список, дорожка
+     сегментов; малая — .small в строке и шапке карточки; крупная — только
+     главная кнопка блока действия игры и последнего шага мастера. */
+  --control-h: 40px;
+  --control-h-sm: 28px;
+  --control-h-lg: 48px;
+
+  /* Движение. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 140ms;
+
+  /* Раскладка окна. */
+  --titlebar-h: 36px;
+  --dock-h: 62px;
+
+  /* Док: чистое матовое ночное стекло с тонкой гранью; выбранный пункт — аква (nav.css). */
+  --dock-glass: linear-gradient(
+    180deg,
+    rgb(22 44 82 / 0.8),
+    rgb(9 20 44 / 0.88)
+  );
+  --dock-edge: rgb(160 208 255 / 0.22);
+
+  /* Краски макета: кромки, сферы. */
+  --strip-edge: rgb(150 200 255 / 0.12);
+  --tile-edge: rgb(150 200 255 / 0.14);
+  --tile-edge-hover: rgb(130 205 255 / 0.36);
+  --cover-blank: linear-gradient(
+    160deg,
+    rgb(32 76 146 / 0.42) 0%,
+    rgb(10 26 60 / 0.72) 100%
+  );
+  --ink-orb: #d8ebfd;
+  --orb-steel: linear-gradient(
+    180deg,
+    rgb(92 132 186 / 0.44),
+    rgb(32 54 90 / 0.58)
+  );
+  --orb-hi: #5fc2ff;
+  /* Глянцевые Y2K-сферы (.orb): подсвеченный низ и насыщенное стекло. */
+  --orb-blue:
+    radial-gradient(circle at 50% 120%, #7be0ff 0, rgb(123 224 255 / 0) 55%),
+    linear-gradient(180deg, #52c6ff 0%, #1677e0 55%, #0a4fb5 100%);
+  --orb-pink:
+    radial-gradient(circle at 50% 120%, #ffa6dd 0, rgb(255 166 221 / 0) 55%),
+    linear-gradient(180deg, #ff88cf 0%, #e0359c 55%, #a8156f 100%);
+  --blue-hi: #66d4ff;
+  --blue-lo: #0d7ce6;
+  --gold-hi: #ffe27a;
+  --gold: #f0a500;
+  --green-hi: #96f2be;
+  --green-lo: #1eb56f;
+  --gray-lo: #4a5e78;
+  --w-88: rgb(255 255 255 / 0.88);
+  --w-50: rgb(255 255 255 / 0.28);
+  --w-78: rgb(255 255 255 / 0.56);
+  --shade-26: rgb(0 8 30 / 0.48);
+  --orb-shadow: rgb(0 8 30 / 0.42);
+  --select-shadow: rgb(0 8 30 / 0.62);
+}
+
+/*
+ * Светлая тема — ледниковое матовое стекло 2026 с мягкой аквой и розовым:
+ * те же имена, другие значения. Включается атрибутом `data-theme="light"`.
+ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --ink: #1a2638;
+  --ink-2: #46556c;
+  --ink-3: #5a6a82;
+  --ink-deep: #0f2544;
+  --head: #152338;
+  --on-sky: #1e3d63;
+  --on-accent: #ffffff;
+  --pearl-ink: #1a2638;
+  --pearl-accent: #095bc2;
+
+  --accent: #1484ed;
+  --accent-deep: #095bc2;
+  --accent-ink: #095bc2;
+  --accent-soft: #dff2ff;
+  --aqua: #46c2ff;
+
+  --hot: #c2127a;
+  --hot-soft: #fff0fa;
+  --pink: #dc3196;
+
+  --good: #0d683a;
+  --good-soft: #ccf7e0;
+  --notice-info-bg: #e5f3ff;
+  --notice-info-ink: var(--ink);
+  --notice-good-bg: var(--good-soft);
+  --notice-good-ink: var(--good);
+  --notice-warn-bg: #fff3c7;
+  --notice-warn-ink: #664900;
+  --notice-bad-bg: #ffe5e6;
+  --notice-bad-ink: #8a1c22;
+  --warn: #664900;
+  --warn-soft: #ffeaa8;
+  --warn-edge: #e2be58;
+  --orange-hi: #ffe27a;
+  --orange-lo: #f0a500;
+  --bad: #d5343c;
+  --bad-deep: #b3242c;
+  --bad-soft: #ffe5e6;
+  --bad-hi: #ff9aa0;
+  --bad-ink: #b3242c;
+
+  --base: #e7f3fc;
+  --sky-a: #d2ebff;
+  --sky-b: #e6f4ff;
+  --sky-c: #f2f8ff;
+  --sky-d: #f8fbff;
+  --atmosphere:
+    radial-gradient(
+      ellipse 56% 24% at 18% 4%,
+      rgb(92 198 255 / 0.32),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 48% 22% at 88% 28%,
+      rgb(160 220 255 / 0.3),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 44% 20% at 80% 90%,
+      rgb(255 164 218 / 0.16),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #d7efff 0%, #eaf5ff 36%, #f5f9ff 100%);
+
+  --glass: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.92),
+    rgb(246 250 255 / 0.86)
+  );
+  --glass-edge: rgb(18 57 95 / 0.11);
+  --sheen: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.85),
+    rgb(242 247 253 / 0.45)
+  );
+  --plastic: linear-gradient(180deg, #ffffff, #f2f6fb);
+  --plastic-edge: rgb(18 57 95 / 0.16);
+  --pearl: linear-gradient(180deg, #ffffff, #edf2f8);
+  --pearl-hover: linear-gradient(180deg, #ffffff, #e2ebf5);
+  --knob: linear-gradient(180deg, #ffffff, #f0f5fb);
+  --art-btn: rgb(255 255 255 / 0.88);
+  --row: rgb(28 68 120 / 0.05);
+  --row-solid: rgb(28 68 120 / 0.045);
+  --surface: #ffffff;
+  --field: #ffffff;
+  --menu: #ffffff;
+  --dialog: linear-gradient(180deg, #ffffff, #f6faff);
+  --panel: rgb(255 255 255 / 0.82);
+  --panel-lo: #e5edf6;
+  --track: #edf3fa;
+  --track-edge: rgb(18 57 95 / 0.13);
+  --qr-bg: #ffffff;
+  --veil: rgb(210 226 244 / 0.78);
+
+  --shade: 16 56 108;
+  --lift-1:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 12px 32px rgb(var(--shade) / 0.11);
+  --lift-2:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgb(18 57 95 / 0.12),
+    0 2px 6px rgb(var(--shade) / 0.09);
+  --lift-calm:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgb(18 57 95 / 0.1),
+    0 2px 6px rgb(var(--shade) / 0.1);
+  --lift-gloss:
+    inset 0 1px 0 rgb(255 255 255 / 0.52),
+    0 6px 18px rgb(14 110 228 / 0.34);
+  --press: 0 2px 5px rgb(var(--shade) / 0.18) inset;
+  --groove:
+    0 0 0 1px rgb(var(--shade) / 0.06) inset,
+    0 1px 3px rgb(var(--shade) / 0.14) inset,
+    0 1px 0 rgb(255 255 255 / 0.9);
+  --shine: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0),
+    rgb(255 255 255 / 0.55),
+    rgb(255 255 255 / 0)
+  );
+  --sunken:
+    inset 0 1px 3px rgb(var(--shade) / 0.12),
+    inset 0 0 0 1px rgb(var(--shade) / 0.06),
+    0 1px 0 rgb(255 255 255 / 0.9);
+  --gloss-ink: 0 1px 1px rgb(6 46 110 / 0.42);
+  --ring-gap: #ffffff;
+
+  --dock-glass: rgb(255 255 255 / 0.84);
+  --dock-edge: rgb(18 57 95 / 0.12);
+
+  --strip-edge: rgb(18 57 95 / 0.09);
+  --tile-edge: rgb(18 57 95 / 0.1);
+  --tile-edge-hover: rgb(20 132 237 / 0.34);
+  --cover-blank: linear-gradient(160deg, #e4f0fb 0%, #d4e3f3 100%);
+  --code-keyword: #a0126b;
+  --code-string: #1d6326;
+  --code-number: #8a4300;
+  --code-comment: #556070;
+  --ink-orb: #4a5a74;
+  --orb-steel: linear-gradient(180deg, #ffffff, #e6edf5);
+  --orb-hi: #4fd0ff;
+  --orb-blue: linear-gradient(180deg, #4ac8ff, #0c72e4);
+  --orb-pink: linear-gradient(180deg, #ffafe2, #dc3196);
+  --blue-hi: #66d4ff;
+  --blue-lo: #0d7ce6;
+  --gray-lo: #8592a6;
+  --w-88: rgb(255 255 255 / 0.88);
+  --w-50: rgb(255 255 255 / 0.48);
+  --w-78: rgb(255 255 255 / 0.68);
+  --shade-26: rgb(16 56 108 / 0.14);
+  --orb-shadow: rgb(16 44 86 / 0.2);
+  --select-shadow: rgb(16 48 92 / 0.18);
+}

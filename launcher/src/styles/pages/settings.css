@@ -1,0 +1,65 @@
+/*
+ * «Настройки» (docs/design-system.md, §11) — только раскладка: слева
+ * прилипающее оглавление (contents.css), справа карточки разделов подряд.
+ * Строка раздела — rows.css: «название / тихая подпись — управление справа»,
+ * без значков; управление одной высоты (--control-h, у выключателя — своя
+ * дорожка) прижато вправо, правые края на одной вертикали. Свои узлы DHT и
+ * relay — в раскрытии «Дополнительно» в конце «Сети»: поле, под ним
+ * «Сохранить» справа. Кошелёк раздающего — заголовок группы, одно
+ * уведомление и поле с «Сохранить» одной строкой (field.css, .field-row).
+ */
+.settings-card div.rows > .row > :not(:first-child, .row-under) {
+  flex: none;
+  margin-left: auto;
+}
+/* Уведомление строки — отдельной линией во всю ширину под названием и
+   управлением: управление остаётся напротив названия. */
+.settings-card .row > .row-under {
+  flex: 1 1 100%;
+}
+.settings-card .row-under > .notice {
+  margin: 0;
+}
+/* Путь к папке — одной строкой, сокращён посередине (целый — в title). */
+.settings-card .row p:has(> code) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-more {
+  padding-top: var(--s-12);
+  border-top: 1px solid var(--strip-edge);
+}
+.own-lines {
+  display: grid;
+  gap: var(--s-4);
+}
+.own-lines > textarea {
+  width: 100%;
+  margin-top: var(--s-4);
+}
+.own-lines > .actions {
+  justify-content: flex-end;
+  margin-top: var(--s-4);
+}
+
+.seeder-wallet,
+.seeder-income {
+  display: grid;
+  gap: var(--s-8);
+}
+:is(.seeder-wallet, .seeder-income) > h3 {
+  font: var(--type-text);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+:is(.seeder-wallet, .seeder-income) > p:not(.notice, .field-note) {
+  max-width: 72ch;
+  color: var(--ink-2);
+}
+.seeder-income {
+  padding-top: var(--s-16);
+  border-top: 1px solid var(--strip-edge);
+}

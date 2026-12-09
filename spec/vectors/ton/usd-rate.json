@@ -1,0 +1,1919 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "UsdRate (contracts/src/usd-rate-contract.tolk) of the testnet family over its three mocks, from sandbox runs (its address in each network: addresses.json `usdRate`). usdToGram: the rule as the getter toGram (the code GameSale and the Board run) computes it; priceUsd in micro-USD₮, priceGram (the fallback) and the result in nanograms, rate in nanograms per 1 USD₮. rateOfVotes: the rule of the rate as the getter votesRate computes it over three votes (0 = none). votes: the vote of each format (dedust: TON reserve0, USD₮ reserve1; ston: USD₮ reserve0, TON reserve1, 0 when locked; tonco: price_x96 and liquidity), each a real run in which that source answers and the request waits with its vote; 0 below minDepth and for a vote of 2^64 or more. messages: the bodies with their fields (`rest` of an answer: what UsdRate does not read). flows: every transaction of a run (at, from, msg, bounce, value, exitCode). states: raw data of UsdRate and its fields. A Quote carries the payment, its budget, rateFees() and once more the forwarding of the Quote itself; Priced brings the value of the Quote less that forwarding and less rateFees() to the target; lastRate and lastAt change only with rate > 0.",
+  "usdUnit": "1000000",
+  "pendingTtl": 600,
+  "earlyTtl": 60,
+  "agreeBps": 300,
+  "minDepth": "50000000000",
+  "usdToGram": [
+    {
+      "case": "no rate: the fallback",
+      "priceUsd": "5000000",
+      "priceGram": "5000000000",
+      "rate": "0",
+      "result": "5000000000"
+    },
+    {
+      "case": "priceUsd 0: GRAM only, whatever the rate",
+      "priceUsd": "0",
+      "priceGram": "5000000000",
+      "rate": "956551378",
+      "result": "5000000000"
+    },
+    {
+      "case": "by the rate, inside the corridor",
+      "priceUsd": "5000000",
+      "priceGram": "5000000000",
+      "rate": "956551378",
+      "result": "4782756890"
+    },
+    {
+      "case": "by the rate, rounded up: ⌈1 × 956 551 378 / 10^6⌉",
+      "priceUsd": "1",
+      "priceGram": "1000",
+      "rate": "956551378",
+      "result": "957"
+    },
+    {
+      "case": "below the corridor: ⌊priceGram / 2⌋",
+      "priceUsd": "5000000",
+      "priceGram": "5000000000",
+      "rate": "400000000",
+      "result": "2500000000"
+    },
+    {
+      "case": "exactly the lower edge",
+      "priceUsd": "5000000",
+      "priceGram": "5000000000",
+      "rate": "500000000",
+      "result": "2500000000"
+    },
+    {
+      "case": "the lower edge of an odd fallback rounds down",
+      "priceUsd": "5000000",
+      "priceGram": "5000000001",
+      "rate": "1",
+      "result": "2500000000"
+    },
+    {
+      "case": "above the corridor: 2 × priceGram",
+      "priceUsd": "5000000",
+      "priceGram": "5000000000",
+      "rate": "3000000000",
+      "result": "10000000000"
+    },
+    {
+      "case": "exactly the upper edge",
+      "priceUsd": "5000000",
+      "priceGram": "5000000000",
+      "rate": "2000000000",
+      "result": "10000000000"
+    },
+    {
+      "case": "one nanogram per USD₮ above the upper edge",
+      "priceUsd": "5000000",
+      "priceGram": "5000000000",
+      "rate": "2000000001",
+      "result": "10000000000"
+    },
+    {
+      "case": "large numbers: no overflow",
+      "priceUsd": "664613997892457936451903530140172288",
+      "priceGram": "332306998946228968225951765070086144",
+      "rate": "664613997892457936451903530140172288",
+      "result": "664613997892457936451903530140172288"
+    }
+  ],
+  "rateOfVotes": [
+    {
+      "case": "three votes (the three pools on 16.11.2026): the median",
+      "votes": [
+        "950977379",
+        "950988665",
+        "950326411"
+      ],
+      "rate": "950977379"
+    },
+    {
+      "case": "three, one ten times off: still the median",
+      "votes": [
+        "950977379",
+        "9509773790",
+        "950326411"
+      ],
+      "rate": "950977379"
+    },
+    {
+      "case": "three equal",
+      "votes": [
+        "1000000000",
+        "1000000000",
+        "1000000000"
+      ],
+      "rate": "1000000000"
+    },
+    {
+      "case": "the largest votes: no overflow",
+      "votes": [
+        "18446744073709551615",
+        "18446744073709551615",
+        "1"
+      ],
+      "rate": "18446744073709551615"
+    },
+    {
+      "case": "two within AGREE_BPS: the larger",
+      "votes": [
+        "1000000000",
+        "0",
+        "1020000000"
+      ],
+      "rate": "1020000000"
+    },
+    {
+      "case": "two exactly AGREE_BPS apart: the larger",
+      "votes": [
+        "1030000000",
+        "1000000000",
+        "0"
+      ],
+      "rate": "1030000000"
+    },
+    {
+      "case": "two AGREE_BPS + 1 basis point apart: none",
+      "votes": [
+        "0",
+        "1000000000",
+        "1030100000"
+      ],
+      "rate": "0"
+    },
+    {
+      "case": "the largest two: no overflow",
+      "votes": [
+        "0",
+        "18446744073709551615",
+        "18446744073709551615"
+      ],
+      "rate": "18446744073709551615"
+    },
+    {
+      "case": "one: none",
+      "votes": [
+        "0",
+        "0",
+        "1000000000"
+      ],
+      "rate": "0"
+    },
+    {
+      "case": "none: none",
+      "votes": [
+        "0",
+        "0",
+        "0"
+      ],
+      "rate": "0"
+    }
+  ],
+  "votes": {
+    "dedust": [
+      {
+        "case": "the reserves of the DeDust pool on 15.11.2026",
+        "reserve0": "218207042006078",
+        "reserve1": "228118475631",
+        "vote": "956551378"
+      },
+      {
+        "case": "rounded up: ⌈(10^9 + 1) × 10^6 / (6 × 10^10)⌉",
+        "reserve0": "1000000001",
+        "reserve1": "60000000000",
+        "vote": "16667"
+      },
+      {
+        "case": "USD₮ exactly minDepth",
+        "reserve0": "1000000000000000",
+        "reserve1": "50000000000",
+        "vote": "20000000000"
+      },
+      {
+        "case": "USD₮ below minDepth: no vote",
+        "reserve0": "1000000000000000",
+        "reserve1": "49999999999",
+        "vote": "0"
+      },
+      {
+        "case": "TON reserve 0: no vote",
+        "reserve0": "0",
+        "reserve1": "1000000000000",
+        "vote": "0"
+      },
+      {
+        "case": "a vote of 2^64 − 1",
+        "reserve0": "922337203685477580750000",
+        "reserve1": "50000000000",
+        "vote": "18446744073709551615"
+      },
+      {
+        "case": "a vote of 2^64: no vote",
+        "reserve0": "922337203685477580800000",
+        "reserve1": "50000000000",
+        "vote": "0"
+      }
+    ],
+    "ston": [
+      {
+        "case": "the same reserves the other way round: USD₮ is reserve0",
+        "locked": false,
+        "reserve0": "228118475631",
+        "reserve1": "218207042006078",
+        "vote": "956551378"
+      },
+      {
+        "case": "the pool is locked: no vote",
+        "locked": true,
+        "reserve0": "228118475631",
+        "reserve1": "218207042006078",
+        "vote": "0"
+      },
+      {
+        "case": "USD₮ below minDepth: no vote",
+        "locked": false,
+        "reserve0": "49999999999",
+        "reserve1": "1000000000000000",
+        "vote": "0"
+      }
+    ],
+    "tonco": [
+      {
+        "case": "the TONCO pool on 16.11.2026: 950 326 411",
+        "priceX96": "2570059537725562771552508172",
+        "liquidity": "14248933028204",
+        "vote": "950326411"
+      },
+      {
+        "case": "the price and liquidity of the reserves of 15.11.2026 (the mock as deployed)",
+        "priceX96": "2561683276705646695221966916",
+        "liquidity": "7055285805293",
+        "vote": "956551378"
+      },
+      {
+        "case": "virtual USD₮ ⌊L × s / 2^96⌋ exactly minDepth",
+        "priceX96": "2570059537725562771552508172",
+        "liquidity": "1541368231967",
+        "vote": "950326411"
+      },
+      {
+        "case": "virtual USD₮ below minDepth: no vote",
+        "priceX96": "2570059537725562771552508172",
+        "liquidity": "1541368231966",
+        "vote": "0"
+      },
+      {
+        "case": "s = 0: no vote",
+        "priceX96": "0",
+        "liquidity": "14248933028204",
+        "vote": "0"
+      },
+      {
+        "case": "L = 0: no vote",
+        "priceX96": "2570059537725562771552508172",
+        "liquidity": "0",
+        "vote": "0"
+      },
+      {
+        "case": "s = 2^64: a vote of 2^64 or more, no vote",
+        "priceX96": "18446744073709551616",
+        "liquidity": "340282366920938463463374607431768211455",
+        "vote": "0"
+      },
+      {
+        "case": "s = 2^160 − 1, L = 2^128 − 1: no overflow",
+        "priceX96": "1461501637330902918203684832716283019655932542975",
+        "liquidity": "340282366920938463463374607431768211455",
+        "vote": "1"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "name": "Quote",
+      "op": "0x47510090",
+      "boc": "te6cckEBAgEAPQABS0dRAJCAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+ziwAQAjR1EAIAAAAAAAAAAfFAlQL5ABAnsAow==",
+      "hash": "1ead57509d7a5b17d37e533e755f7ed6242a09c04308c3f61291fa85519c01c9",
+      "bits": 299,
+      "refs": 1,
+      "fields": {
+        "target": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+        "body": {
+          "hash": "a71a26676046ddb3602dfaa66009aead0c742eb4fc04e3e1ac27a9f47487cff5"
+        }
+      }
+    },
+    {
+      "name": "DedustRequest",
+      "op": "0x6e24728d",
+      "boc": "te6cckEBAQEADwAAGW4kco0AAAAAAAAAE0D/uLAT",
+      "hash": "9c3387f56d7972bc6e4a3965b7af21ebf779037e32bc801a5968fca1ae992858",
+      "bits": 97,
+      "refs": 0,
+      "fields": {
+        "queryId": "19",
+        "includeAssets": false
+      }
+    },
+    {
+      "name": "StonRequest",
+      "op": "0x26df39fc",
+      "boc": "te6cckEBAQEADgAAGCbfOfwAAAAAAAAAE7omzGU=",
+      "hash": "8e993daa020764baf28d362b0e4a8c490ec22472914a00d7a7c89a1595f14459",
+      "bits": 96,
+      "refs": 0,
+      "fields": {
+        "queryId": "19"
+      }
+    },
+    {
+      "name": "ToncoRequest",
+      "op": "0xc0c52e3b",
+      "boc": "te6cckEBAgEANwABW8DFLjsAAAAAAAAAE4AeHlvFOov2EDtMc0n3dlvzE4k44DVmUQ3h+3NVufESDFgBAAha8+NGgPSvbA==",
+      "hash": "3abd6229ad9a2713884f175362b6f5995d3110e7db1c5a011dcab09a6a59825d",
+      "bits": 364,
+      "refs": 1,
+      "fields": {
+        "queryId": "19",
+        "replyAddress": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+        "forwardPayload": {
+          "hash": "dc78283f74f0976cf4576c70a58066167cfab99caaf75c557e3cadaeef8bf15b"
+        }
+      }
+    },
+    {
+      "name": "RateNonce",
+      "op": null,
+      "boc": "te6cckEBAQEABgAACFrz40YbkqYb",
+      "hash": "dc78283f74f0976cf4576c70a58066167cfab99caaf75c557e3cadaeef8bf15b",
+      "bits": 32,
+      "refs": 0,
+      "fields": {
+        "nonce": 1525932870
+      }
+    },
+    {
+      "name": "DedustReply",
+      "op": "0xbddd4954",
+      "boc": "te6cckEBAQEAGwAAMb3dSVQAAAAAAAAAE2xnVJOew+U1HOuzbwSXXn//",
+      "hash": "b905f2a9151539ed600555c4dd78d07471c61b8cf1fc392302dc100931bb00b5",
+      "bits": 197,
+      "refs": 0,
+      "fields": {
+        "queryId": "19",
+        "reserve0": "218207042006078",
+        "reserve1": "228118475631",
+        "rest": {
+          "boc": "te6cckEBAQEAAwAAAQRVWKGy",
+          "hash": "3f078d3b7e22c8944e5561909a236ae48b48a7ea42f28dd861c22b6f64d7e97b",
+          "bits": 5,
+          "refs": 0
+        }
+      }
+    },
+    {
+      "name": "StonReply",
+      "op": "0x26df39fc",
+      "boc": "te6cckEBAgEAqQABtSbfOfwAAAAAAAAAEymo512be2M6pJz2H0AEtyon/9e/KysFp3PNbHGQPdAV6BPvt7J0JSD2hUCjJFgAluVE//r35WVgtO55rY4yB7oCvQJ99vZOhKQe0KgUZIsBAJEAAAAAgAluVE//r35WVgtO55rY4yB7oCvQJ99vZOhKQe0KgUZIsAEtyon/9e/KysFp3PNbHGQPdAV6BPvt7J0JSD2hUCjJFAAgmjEslw==",
+      "hash": "0a4398aa12972818a308cb9ae60788a6bf2d5c91bd868c47241131fa92991c44",
+      "bits": 727,
+      "refs": 1,
+      "fields": {
+        "queryId": "19",
+        "isLocked": false,
+        "reserve0": "228118475631",
+        "reserve1": "218207042006078",
+        "rest": {
+          "boc": "te6cckEBAgEAkQABhYAJblRP/69+VlYLTuea2OMge6Ar0Cffb2ToSkHtCoFGSLABLcqJ//XvysrBadzzWxxkD3QFegT77eydCUg9oVAoyRYBAJEAAAAAgAluVE//r35WVgtO55rY4yB7oCvQJ99vZOhKQe0KgUZIsAEtyon/9e/KysFp3PNbHGQPdAV6BPvt7J0JSD2hUCjJFAAgOsIaCw==",
+          "hash": "bb6b14913bb062ce93f0ae296bb0a241201a9e1d7f3e3658be18429418c4fd16",
+          "bits": 534,
+          "refs": 1
+        }
+      }
+    },
+    {
+      "name": "ToncoReply",
+      "op": "0xdedf1e98",
+      "boc": "te6cckEBAgEAPQABZ97fHpgAAAAAAAAAEwAAAAAAAAAACEb5iLDyo79LUjhEAAAAAAAAAAAAAAAAAAZqr83g7cABAAha8+NGtMHeFw==",
+      "hash": "c0d28e25e14ef5d91b56a29e12ba0b0d3792f94a8c7aea8b21c52e08f12c25b4",
+      "bits": 409,
+      "refs": 1,
+      "fields": {
+        "queryId": "19",
+        "priceX96": "2561683276705646695221966916",
+        "tick": 0,
+        "liquidity": "7055285805293",
+        "forwardPayload": {
+          "hash": "dc78283f74f0976cf4576c70a58066167cfab99caaf75c557e3cadaeef8bf15b"
+        },
+        "rest": {
+          "boc": "te6cckEBAQEAAgAAAEysuc0=",
+          "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "bits": 0,
+          "refs": 0
+        }
+      }
+    },
+    {
+      "name": "Priced",
+      "op": "0x47510091",
+      "boc": "te6cckEBAgEASQABY0dRAJEAAAAAAAAAE4AIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIhyB6GlAQAjR1EAIAAAAAAAAAAfFAlQL5ABG9v2MA==",
+      "hash": "39660d2d11912a09b9f09956da4c1ff1aa7504b7254b08b3e920c4a7b3d7f7cb",
+      "bits": 399,
+      "refs": 1,
+      "fields": {
+        "queryId": "19",
+        "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+        "rate": "956551378",
+        "body": {
+          "hash": "a71a26676046ddb3602dfaa66009aead0c742eb4fc04e3e1ac27a9f47487cff5"
+        }
+      }
+    },
+    {
+      "name": "Refund",
+      "op": "0x47510041",
+      "boc": "te6cckEBAQEADgAAGEdRAEEAAAAAAAAAFOBFuFU=",
+      "hash": "b83aa3142c36129e676da003a7cea17b6549bef15af03ab07b25ae37a0629074",
+      "bits": 96,
+      "refs": 0,
+      "fields": {
+        "queryId": "20"
+      }
+    },
+    {
+      "name": "Flush",
+      "op": "0x47510092",
+      "boc": "te6cckEBAQEADgAAGEdRAJIAAAAAAAAAFXNl3bw=",
+      "hash": "7e3ee5bcf129a1d2ed96370672fb4824de95829ac86d00ee54df6a3bab53f703",
+      "bits": 96,
+      "refs": 0,
+      "fields": {
+        "id": "21"
+      }
+    },
+    {
+      "name": "SetDedust",
+      "op": "0x475100f0",
+      "boc": "te6cckEBAQEAEwAAIUdRAPBsZ1STnsPlNRzrs29AbNIoRQ==",
+      "hash": "28ec231e2a4a0f550a5c00cfaeab14e42a620c326cd62cc960f021cd2f66ca67",
+      "bits": 129,
+      "refs": 0,
+      "fields": {
+        "reserve0": "218207042006078",
+        "reserve1": "228118475631",
+        "silent": false
+      }
+    },
+    {
+      "name": "SetSton",
+      "op": "0x475100f1",
+      "boc": "te6cckEBAQEAEwAAIUdRAPEpqOddm3tjOqSc9h8goDv1dQ==",
+      "hash": "2c2923dc4e938198d926f68ac00984a160398d9e6d54574bb42d0cb8deed0b5a",
+      "bits": 130,
+      "refs": 0,
+      "fields": {
+        "locked": false,
+        "reserve0": "228118475631",
+        "reserve1": "218207042006078",
+        "silent": false
+      }
+    },
+    {
+      "name": "SetTonco",
+      "op": "0x475100f2",
+      "boc": "te6cckEBAQEAKwAAUUdRAPIAAAAAAAAAAAhG+Yiw8qO/S1I4RAAAAAAAAAAAAAAGaq/N4O1A46+Lrw==",
+      "hash": "d6674781b8cfcedc4255ceba9b1c9a1e7905b677796fbab2d7e0b7b2c0753228",
+      "bits": 321,
+      "refs": 0,
+      "fields": {
+        "priceX96": "2561683276705646695221966916",
+        "liquidity": "7055285805293",
+        "silent": false
+      }
+    }
+  ],
+  "flows": {
+    "answered": {
+      "note": "a Quote of a Purchase of a record of 5 $ (fallback 5 GRAM): the three mocks answer, Priced carries the median of their votes",
+      "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+      "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+      "transactions": [
+        {
+          "at": "UsdRate",
+          "from": "buyer",
+          "msg": "Quote",
+          "bounce": true,
+          "value": "10020626291",
+          "exitCode": 0
+        },
+        {
+          "at": "MockDedust",
+          "from": "UsdRate",
+          "msg": "DedustRequest",
+          "bounce": true,
+          "value": "2183472",
+          "exitCode": 0
+        },
+        {
+          "at": "MockSton",
+          "from": "UsdRate",
+          "msg": "StonRequest",
+          "bounce": true,
+          "value": "2188670",
+          "exitCode": 0
+        },
+        {
+          "at": "MockTonco",
+          "from": "UsdRate",
+          "msg": "ToncoRequest",
+          "bounce": true,
+          "value": "1799738",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockDedust",
+          "msg": "DedustReply",
+          "bounce": true,
+          "value": "1865870",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockSton",
+          "msg": "StonReply",
+          "bounce": true,
+          "value": "1745335",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockTonco",
+          "msg": "ToncoReply",
+          "bounce": true,
+          "value": "1484669",
+          "exitCode": 0
+        },
+        {
+          "at": "GameSale",
+          "from": "UsdRate",
+          "msg": "Priced",
+          "bounce": true,
+          "value": "10008633341",
+          "exitCode": 0
+        },
+        {
+          "at": "Receipt(buyer)",
+          "from": "GameSale",
+          "msg": "Grant",
+          "bounce": true,
+          "value": "10007176139",
+          "exitCode": 0
+        },
+        {
+          "at": "seller",
+          "from": "Receipt(buyer)",
+          "msg": "Share",
+          "bounce": false,
+          "value": "4065343357",
+          "exitCode": null
+        },
+        {
+          "at": "seller",
+          "from": "Receipt(buyer)",
+          "msg": "Share",
+          "bounce": false,
+          "value": "717413533",
+          "exitCode": null
+        },
+        {
+          "at": "buyer",
+          "from": "Receipt(buyer)",
+          "msg": "Excess",
+          "bounce": false,
+          "value": "5223494579",
+          "exitCode": null
+        }
+      ]
+    },
+    "refused": {
+      "note": "the record refuses (409): Priced bounces to UsdRate, which sends all that came back to the payer as Refund",
+      "transactions": [
+        {
+          "at": "UsdRate",
+          "from": "buyer2",
+          "msg": "Quote",
+          "bounce": true,
+          "value": "10020626291",
+          "exitCode": 0
+        },
+        {
+          "at": "MockDedust",
+          "from": "UsdRate",
+          "msg": "DedustRequest",
+          "bounce": true,
+          "value": "2183472",
+          "exitCode": 0
+        },
+        {
+          "at": "MockSton",
+          "from": "UsdRate",
+          "msg": "StonRequest",
+          "bounce": true,
+          "value": "2188670",
+          "exitCode": 0
+        },
+        {
+          "at": "MockTonco",
+          "from": "UsdRate",
+          "msg": "ToncoRequest",
+          "bounce": true,
+          "value": "1799738",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockDedust",
+          "msg": "DedustReply",
+          "bounce": true,
+          "value": "1865870",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockSton",
+          "msg": "StonReply",
+          "bounce": true,
+          "value": "1745335",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockTonco",
+          "msg": "ToncoReply",
+          "bounce": true,
+          "value": "1484669",
+          "exitCode": 0
+        },
+        {
+          "at": "GameSale",
+          "from": "UsdRate",
+          "msg": "Priced",
+          "bounce": true,
+          "value": "10008633341",
+          "exitCode": 409
+        },
+        {
+          "at": "UsdRate",
+          "from": "GameSale",
+          "msg": "bounced",
+          "bounce": false,
+          "value": "10008111939",
+          "exitCode": 0
+        },
+        {
+          "at": "buyer2",
+          "from": "UsdRate",
+          "msg": "Refund",
+          "bounce": false,
+          "value": "10007883338",
+          "exitCode": null
+        }
+      ]
+    },
+    "bounced": {
+      "note": "no source has an account: the three requests bounce, three votes 0, Priced goes on with rate 0",
+      "usdRate": "0:530d2b763acf8195df060028f76c98fcb254d01c1c86b4636384c06b2071ebaf",
+      "transactions": [
+        {
+          "at": "UsdRate",
+          "from": "buyer",
+          "msg": "Quote",
+          "bounce": true,
+          "value": "21992950",
+          "exitCode": 0
+        },
+        {
+          "at": "DeDust",
+          "from": "UsdRate",
+          "msg": "DedustRequest",
+          "bounce": true,
+          "value": "2183472",
+          "exitCode": null
+        },
+        {
+          "at": "STON.fi",
+          "from": "UsdRate",
+          "msg": "StonRequest",
+          "bounce": true,
+          "value": "2188670",
+          "exitCode": null
+        },
+        {
+          "at": "TONCO",
+          "from": "UsdRate",
+          "msg": "ToncoRequest",
+          "bounce": true,
+          "value": "1799738",
+          "exitCode": null
+        },
+        {
+          "at": "UsdRate",
+          "from": "DeDust",
+          "msg": "bounced",
+          "bounce": false,
+          "value": "2088671",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "STON.fi",
+          "msg": "bounced",
+          "bounce": false,
+          "value": "2093936",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "TONCO",
+          "msg": "bounced",
+          "bounce": false,
+          "value": "1678337",
+          "exitCode": 0
+        },
+        {
+          "at": "buyer",
+          "from": "UsdRate",
+          "msg": "Priced",
+          "bounce": true,
+          "value": "10000000",
+          "exitCode": null
+        },
+        {
+          "at": "UsdRate",
+          "from": "buyer",
+          "msg": "bounced",
+          "bounce": false,
+          "value": "9880532",
+          "exitCode": 0
+        },
+        {
+          "at": "buyer",
+          "from": "UsdRate",
+          "msg": "Refund",
+          "bounce": false,
+          "value": "9651931",
+          "exitCode": null
+        }
+      ]
+    },
+    "waited": {
+      "note": "TONCO is silent: the request waits in `pending` with the votes of DeDust and STON.fi",
+      "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+      "transactions": [
+        {
+          "at": "UsdRate",
+          "from": "buyer3",
+          "msg": "Quote",
+          "bounce": true,
+          "value": "21992950",
+          "exitCode": 0
+        },
+        {
+          "at": "MockDedust",
+          "from": "UsdRate",
+          "msg": "DedustRequest",
+          "bounce": true,
+          "value": "2183472",
+          "exitCode": 0
+        },
+        {
+          "at": "MockSton",
+          "from": "UsdRate",
+          "msg": "StonRequest",
+          "bounce": true,
+          "value": "2188670",
+          "exitCode": 0
+        },
+        {
+          "at": "MockTonco",
+          "from": "UsdRate",
+          "msg": "ToncoRequest",
+          "bounce": true,
+          "value": "1799738",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockDedust",
+          "msg": "DedustReply",
+          "bounce": true,
+          "value": "1865870",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockSton",
+          "msg": "StonReply",
+          "bounce": true,
+          "value": "1745335",
+          "exitCode": 0
+        }
+      ]
+    },
+    "foreign": {
+      "note": "a stranger asks TONCO to answer UsdRate on the waiting request with another nonce: taken silently, nothing changes",
+      "transactions": [
+        {
+          "at": "MockTonco",
+          "from": "other",
+          "msg": "ToncoRequest",
+          "bounce": true,
+          "value": "50000000",
+          "exitCode": 0
+        },
+        {
+          "at": "UsdRate",
+          "from": "MockTonco",
+          "msg": "ToncoReply",
+          "bounce": true,
+          "value": "49684931",
+          "exitCode": 0
+        }
+      ]
+    },
+    "flushed": {
+      "note": "an external Flush{id 21} at EARLY_TTL after the Quote, its two votes agreeing (refused one second earlier and on a repeat: 440): the larger of the two votes",
+      "now": 1900000060,
+      "rate": "956551378",
+      "body": {
+        "boc": "te6cckEBAQEADgAAGEdRAJIAAAAAAAAAFXNl3bw=",
+        "hash": "7e3ee5bcf129a1d2ed96370672fb4824de95829ac86d00ee54df6a3bab53f703",
+        "bits": 96,
+        "refs": 0
+      },
+      "transactions": [
+        {
+          "at": "UsdRate",
+          "from": "external",
+          "msg": "Flush",
+          "bounce": null,
+          "value": "0",
+          "exitCode": 0
+        },
+        {
+          "at": "target",
+          "from": "UsdRate",
+          "msg": "Priced",
+          "bounce": true,
+          "value": "10000000",
+          "exitCode": 0
+        }
+      ]
+    }
+  },
+  "states": [
+    {
+      "case": "UsdRate of testnet as deployed: no request, no rate",
+      "address": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+      "data": {
+        "boc": "te6cckEBAgEAgQABLVC6Q7dAAAAAAAAAAAAAAAAAAAAAAABAAQDJgA+pCu1exHJL3ns5v2WfVglAPyfo2+EOu6a4wXdEPIOhcAEtyon/9e/KysFp3PNbHGQPdAV6BPvt7J0JSD2hUCjJFgAqqEZc7yZAihT8UvI86Ut2ZUA8iljpYcve8gE33+5c0MBM8MDv",
+        "hash": "4bc2d1957081925f145ef59055ac456c55e2b42ef50bac3a36f688dc3fc8bd9b",
+        "bits": 177,
+        "refs": 1
+      },
+      "fields": {
+        "sources": {
+          "dedust": "0:7d48576af623925ef3d9cdfb2cfab04a01f93f46df0875dd35c60bba21e41d0b",
+          "ston": "0:4b72a27ffd7bf2b2b05a773cd6c71903dd015e813efb7b2742520f68540a3245",
+          "tonco": "0:55508cb9de4c811429f8a5e479d296ecca807914b1d2c397bde4026fbfdcb9a1"
+        },
+        "minDepth": "50000000000",
+        "asked": "0",
+        "waiting": 0,
+        "lastRate": "0",
+        "lastAt": 0,
+        "pending": []
+      }
+    },
+    {
+      "case": "after an answered request: lastRate and lastAt are its rate; the requests of the vote cases above still wait",
+      "address": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+      "data": {
+        "boc": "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",
+        "hash": "3abe64530afc6f28007366f4f931023dc8dbf3ae241dae8cc9d7b0ff09c2fbee",
+        "bits": 209,
+        "refs": 2
+      },
+      "fields": {
+        "sources": {
+          "dedust": "0:7d48576af623925ef3d9cdfb2cfab04a01f93f46df0875dd35c60bba21e41d0b",
+          "ston": "0:4b72a27ffd7bf2b2b05a773cd6c71903dd015e813efb7b2742520f68540a3245",
+          "tonco": "0:55508cb9de4c811429f8a5e479d296ecca807914b1d2c397bde4026fbfdcb9a1"
+        },
+        "minDepth": "50000000000",
+        "asked": "19",
+        "waiting": 18,
+        "lastRate": "956551378",
+        "lastAt": 1900000000,
+        "pending": [
+          {
+            "key": "1",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 326616666,
+              "got": 1,
+              "v0": "956551378",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "2",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3650289071,
+              "got": 1,
+              "v0": "16667",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "3",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2947710569,
+              "got": 1,
+              "v0": "20000000000",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "4",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 568142009,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "5",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2018807157,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "6",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3366529904,
+              "got": 1,
+              "v0": "18446744073709551615",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "7",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1436454940,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "8",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1059644248,
+              "got": 2,
+              "v0": "0",
+              "v1": "956551378",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "9",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1826895827,
+              "got": 2,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "10",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3504985919,
+              "got": 2,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "11",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3732403686,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "950326411",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "12",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3887716404,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "956551378",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "13",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3484784418,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "950326411",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "14",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3229183826,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "15",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 4198261625,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "16",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2391535531,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "17",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3643690135,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "18",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1855853758,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "1",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case": "a request waiting for TONCO: got = 0b011, v0 and v1 set",
+      "address": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+      "data": {
+        "boc": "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",
+        "hash": "9c079fc45f04af8e1f95ccdf8780984de91d4fabb0222edfee33c749a0a1890e",
+        "bits": 209,
+        "refs": 2
+      },
+      "fields": {
+        "sources": {
+          "dedust": "0:7d48576af623925ef3d9cdfb2cfab04a01f93f46df0875dd35c60bba21e41d0b",
+          "ston": "0:4b72a27ffd7bf2b2b05a773cd6c71903dd015e813efb7b2742520f68540a3245",
+          "tonco": "0:55508cb9de4c811429f8a5e479d296ecca807914b1d2c397bde4026fbfdcb9a1"
+        },
+        "minDepth": "50000000000",
+        "asked": "21",
+        "waiting": 19,
+        "lastRate": "956551378",
+        "lastAt": 1900000000,
+        "pending": [
+          {
+            "key": "1",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 326616666,
+              "got": 1,
+              "v0": "956551378",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "2",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3650289071,
+              "got": 1,
+              "v0": "16667",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "3",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2947710569,
+              "got": 1,
+              "v0": "20000000000",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "4",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 568142009,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "5",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2018807157,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "6",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3366529904,
+              "got": 1,
+              "v0": "18446744073709551615",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "7",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1436454940,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "8",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1059644248,
+              "got": 2,
+              "v0": "0",
+              "v1": "956551378",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "9",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1826895827,
+              "got": 2,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "10",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3504985919,
+              "got": 2,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "11",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3732403686,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "950326411",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "12",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3887716404,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "956551378",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "13",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3484784418,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "950326411",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "14",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3229183826,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "15",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 4198261625,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "16",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2391535531,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "17",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3643690135,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "18",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1855853758,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "1",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "21",
+            "value": {
+              "payer": "0:4646464646464646464646464646464646464646464646464646464646464646",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1292803743,
+              "got": 3,
+              "v0": "956551378",
+              "v1": "956551378",
+              "v2": "0",
+              "body": {
+                "hash": "e8949646a0cf682fad9d5289d08e4311eeb2fcb061a2271da810615196a5cdb8"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case": "after Flush of that request: it is closed, lastRate is its rate",
+      "address": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+      "data": {
+        "boc": "te6cckECJgEACFQAAjVQukO3QAAAAAAAAAABUAAAASQ5A9DScT+zPMABAgDJgA+pCu1exHJL3ns5v2WfVglAPyfo2+EOu6a4wXdEPIOhcAEtyon/9e/KysFp3PNbHGQPdAV6BPvt7J0JSD2hUCjJFgAqqEZc7yZAihT8UvI86Ut2ZUA8iljpYcve8gE33+5c0MACA87gAyACASAEEQIBIAUKAgEgBgcBz1gAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIkANBbOON4QEMwNSkqvxwhmw9+dDNqJI2yHHJlx7nPvZHXOYloBxP7MAE3fGWiAAAAAHIHoaQAAAAAAAAAAAAAAAAAAAABAJQIBIAgJAc0gAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIkANBbOON4QEMwNSkqvxwhmw9+dDNqJI2yHHJlx7nPvZHXOYloBxP7MA2ZL9ryAAAAAAAAgjYAAAAAAAAAAAAAAAAAAAABJQHNIAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJADQWzjjeEBDMDUpKr8cIZsPfnQzaiSNshxyZce5z72R1zmJaAcT+zAK+yfmkgAAAAlQL5AAAAAAAAAAAAAAAAAAAAAAASUCASALDgIBIAwNAc0gAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIkANBbOON4QEMwNSkqvxwhmw9+dDNqJI2yHHJlx7nPvZHXOYloBxP7MAId0ouSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJQHNIAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJADQWzjjeEBDMDUpKr8cIZsPfnQzaiSNshxyZce5z72R1zmJaAcT+zAHhUjXUgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASUCASAPEAHNIAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJADQWzjjeEBDMDUpKr8cIZsPfnQzaiSNshxyZce5z72R1zmJaAcT+zAMipK3A//////////+AAAAAAAAAAAAAAAAAAAAASUBzSACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiQA0Fs443hAQzA1KSq/HCGbD350M2okjbIccmXHuc+9kdc5iWgHE/swBVnpAcIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAElAgEgEhkCASATFgIBIBQVAc0gAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIkANBbOON4QEMwNSkqvxwhmw9+dDNqJI2yHHJlx7nPvZHXOYloBxP7MAPyjjWEAAAAAAAAAAAAAAAAcgehpAAAAAAAAAABJQHNIAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJADQWzjjeEBDMDUpKr8cIZsPfnQzaiSNshxyZce5z72R1zmJaAcT+zAGzkN9NAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASUCASAXGAHNIAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJADQWzjjeEBDMDUpKr8cIZsPfnQzaiSNshxyZce5z72R1zmJaAcT+zANDp1z9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASUBzSACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiQA0Fs443hAQzA1KSq/HCGbD350M2okjbIccmXHuc+9kdc5iWgHE/swDed/XmgAAAAAAAAAAAAAAAAAAAAAAAAAAHFJqRclAgEgGh0CASAbHAHNIAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJADQWzjjeEBDMDUpKr8cIZsPfnQzaiSNshxyZce5z72R1zmJaAcT+zAOe52DSAAAAAAAAAAAAAAAAAAAAAAAAAAAcgehpSUBzSACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiQA0Fs443hAQzA1KSq/HCGbD350M2okjbIccmXHuc+9kdc5iWgHE/swDPtZcigAAAAAAAAAAAAAAAAAAAAAAAAAAHFJqRclAgEgHh8BzSACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiQA0Fs443hAQzA1KSq/HCGbD350M2okjbIccmXHuc+9kdc5iWgHE/swDAeW9SgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAElAc0gAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIkANBbOON4QEMwNSkqvxwhmw9+dDNqJI2yHHJlx7nPvZHXOYloBxP7MA+jxjeYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJQIBYiEkAgEgIiMBzSACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiQA0Fs443hAQzA1KSq/HCGbD350M2okjbIccmXHuc+9kdc5iWgHE/swCOi++rgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAElAc0gAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIkANBbOON4QEMwNSkqvxwhmw9+dDNqJI2yHHJlx7nPvZHXOYloBxP7MA2S5Ml4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJQHPSACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiQA0Fs443hAQzA1KSq/HCGbD350M2okjbIccmXHuc+9kdc5iWgHE/swBunhS+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAlAABr1t8o",
+        "hash": "fdb4fe787bbc6863fe90786ddaf526ed7b4f5e96b6be54d223d31a9fb1877c8a",
+        "bits": 209,
+        "refs": 2
+      },
+      "fields": {
+        "sources": {
+          "dedust": "0:7d48576af623925ef3d9cdfb2cfab04a01f93f46df0875dd35c60bba21e41d0b",
+          "ston": "0:4b72a27ffd7bf2b2b05a773cd6c71903dd015e813efb7b2742520f68540a3245",
+          "tonco": "0:55508cb9de4c811429f8a5e479d296ecca807914b1d2c397bde4026fbfdcb9a1"
+        },
+        "minDepth": "50000000000",
+        "asked": "21",
+        "waiting": 18,
+        "lastRate": "956551378",
+        "lastAt": 1900000060,
+        "pending": [
+          {
+            "key": "1",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 326616666,
+              "got": 1,
+              "v0": "956551378",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "2",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3650289071,
+              "got": 1,
+              "v0": "16667",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "3",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2947710569,
+              "got": 1,
+              "v0": "20000000000",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "4",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 568142009,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "5",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2018807157,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "6",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3366529904,
+              "got": 1,
+              "v0": "18446744073709551615",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "7",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1436454940,
+              "got": 1,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "8",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1059644248,
+              "got": 2,
+              "v0": "0",
+              "v1": "956551378",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "9",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1826895827,
+              "got": 2,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "10",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3504985919,
+              "got": 2,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "11",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3732403686,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "950326411",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "12",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3887716404,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "956551378",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "13",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3484784418,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "950326411",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "14",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3229183826,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "15",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 4198261625,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "16",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 2391535531,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "17",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 3643690135,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "0",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          },
+          {
+            "key": "18",
+            "value": {
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "target": "0:d05b38e37840433035292abf1c219b0f7e74336a248db21c7265c7b9cfbd91d7",
+              "value": "10000000",
+              "at": 1900000000,
+              "nonce": 1855853758,
+              "got": 4,
+              "v0": "0",
+              "v1": "0",
+              "v2": "1",
+              "body": {
+                "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

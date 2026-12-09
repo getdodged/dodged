@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://getdodged.com/sitemap.php

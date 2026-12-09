@@ -1,0 +1,74 @@
+/*
+ * Оглавление — «вкладки» столбиком (docs/design-system.md, §11): дорожка,
+ * пункты 14 / 32, под текущим — то же серебро, что у выбранного сегмента
+ * (tabs.css), не ярче. Стоит в узкой колонке .page-columns.contents
+ * (layout.css); служит «Настройкам» (разделы страницы) и мастеру публикации
+ * (шаги).
+ *   <nav class="tabs contents-list" aria-label="Содержание">
+ *     <a href="#id" class="current">Раздел</a>   пункт — ссылка к заголовку
+ *     <a href="#id" data-sub>Часть раздела</a>   с отступом
+ *     <span>Шаг впереди</span>                   не ссылка: идти ещё некуда
+ *   </nav>
+ * Якорь пункта — заголовок с `id` в соседней колонке. Какой пункт текущий на
+ * странице с разделами, считает хук `useContents` (src/useContents.ts): его
+ * линия чтения — scroll-margin-top заголовка ниже, она учитывает строку
+ * окна и док.
+ */
+
+/* После перехода заголовок встаёт под строкой окна и доком, а его карточка
+   — вровень с прилипшим оглавлением. */
+.page-columns.contents :is(h2, h3, h4)[id] {
+  scroll-margin-top: calc(var(--dock-h) + var(--s-16) + var(--s-24));
+}
+
+.tabs.contents-list {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-8);
+  /* Столбик — не пилюля: радиус панели, иначе углы съедают пункты. */
+  border-radius: var(--r-panel);
+}
+.contents-list > * {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--s-12);
+  border: 1px solid transparent;
+  border-radius: var(--r-small);
+  color: var(--ink-2);
+  font: var(--type-text);
+  text-decoration: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.contents-list > a:not(.current):hover {
+  background: var(--row);
+  color: var(--ink);
+}
+.contents-list > [data-sub] {
+  padding-left: var(--s-24);
+}
+.contents-list > span {
+  color: var(--ink-3);
+}
+
+/* Оглавление само знает, сколько ему досталось места: в своей узкой колонке
+   оно стоит столбиком, а когда колонки сложились и оно заняло всю ширину
+   страницы — это обычный блок над разделами, пункты идут метками в строку с
+   переносом. */
+.page-columns.contents > .page-column:first-child {
+  container: contents / inline-size;
+}
+@container contents (min-width: 240px) {
+  .tabs.contents-list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .contents-list > *,
+  .contents-list > [data-sub] {
+    min-height: 28px;
+    padding-inline: var(--s-8);
+    font: var(--type-label);
+  }
+}

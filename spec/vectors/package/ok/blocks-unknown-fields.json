@@ -1,0 +1,60 @@
+{
+  "case": "незнакомые поля в content.json с блоками",
+  "verdict": "ok",
+  "reason": "§1.2: незнакомое поле пропускается; прежнее поле pack у файла здесь тоже незнакомое",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "pack": 7,
+        "mode": "0755"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "pack": 0,
+        "codec": "raw",
+        "stored": 1000,
+        "level": 19
+      }
+    ],
+    "packs": [
+      {
+        "size": 1000,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+        "note": "x"
+      }
+    ],
+    "dictionary": null
+  },
+  "expect": {
+    "files": 1,
+    "objects": 2
+  }
+}

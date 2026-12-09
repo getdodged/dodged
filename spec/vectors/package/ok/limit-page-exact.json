@@ -1,0 +1,117 @@
+{
+  "case": "страница на всех пределах",
+  "verdict": "ok",
+  "reason": "заголовок 128 B, описание 2 KiB, 8 жанров по 32 B, обложка 1 MiB, 16 снимков",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "summary": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "genres": [
+        "gggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggg",
+        "gggggggggggggggggggggggggggggggg"
+      ],
+      "cover": {
+        "blake3": "1414141414141414141414141414141414141414141414141414141414141414",
+        "size": 1048576
+      },
+      "screenshots": [
+        {
+          "blake3": "1515151515151515151515151515151515151515151515151515151515151515",
+          "size": 1048576
+        },
+        {
+          "blake3": "1616161616161616161616161616161616161616161616161616161616161616",
+          "size": 1048576
+        },
+        {
+          "blake3": "1717171717171717171717171717171717171717171717171717171717171717",
+          "size": 1048576
+        },
+        {
+          "blake3": "1818181818181818181818181818181818181818181818181818181818181818",
+          "size": 1048576
+        },
+        {
+          "blake3": "1919191919191919191919191919191919191919191919191919191919191919",
+          "size": 1048576
+        },
+        {
+          "blake3": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+          "size": 1048576
+        },
+        {
+          "blake3": "1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b",
+          "size": 1048576
+        },
+        {
+          "blake3": "1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c",
+          "size": 1048576
+        },
+        {
+          "blake3": "1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d",
+          "size": 1048576
+        },
+        {
+          "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+          "size": 1048576
+        },
+        {
+          "blake3": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+          "size": 1048576
+        },
+        {
+          "blake3": "2020202020202020202020202020202020202020202020202020202020202020",
+          "size": 1048576
+        },
+        {
+          "blake3": "2121212121212121212121212121212121212121212121212121212121212121",
+          "size": 1048576
+        },
+        {
+          "blake3": "2222222222222222222222222222222222222222222222222222222222222222",
+          "size": 1048576
+        },
+        {
+          "blake3": "2323232323232323232323232323232323232323232323232323232323232323",
+          "size": 1048576
+        },
+        {
+          "blake3": "2424242424242424242424242424242424242424242424242424242424242424",
+          "size": 1048576
+        }
+      ]
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  }
+}

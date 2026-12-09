@@ -1,0 +1,536 @@
+{
+  "abi_schema_version": "1.0",
+  "contract_name": "VipPass",
+  "unique_types": [
+    {
+      "kind": "void"
+    },
+    {
+      "kind": "int"
+    },
+    {
+      "kind": "slice"
+    },
+    {
+      "kind": "cell"
+    },
+    {
+      "kind": "builder"
+    },
+    {
+      "kind": "bool"
+    },
+    {
+      "kind": "coins"
+    },
+    {
+      "kind": "address"
+    },
+    {
+      "kind": "intN",
+      "n": 32
+    },
+    {
+      "kind": "uintN",
+      "n": 32
+    },
+    {
+      "kind": "intN",
+      "n": 64
+    },
+    {
+      "kind": "uintN",
+      "n": 64
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "BuyVip"
+    },
+    {
+      "kind": "uintN",
+      "n": 16
+    },
+    {
+      "kind": "uintN",
+      "n": 256
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Distribute"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "UpdatePlan"
+    },
+    {
+      "kind": "bitsN",
+      "n": 512
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "PlanEntry"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "VipPlanLine"
+    },
+    {
+      "kind": "bitsN",
+      "n": 256
+    },
+    {
+      "kind": "uintN",
+      "n": 8
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 19
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 22
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 18
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "VipPassStorage"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "VipPeriod"
+    },
+    {
+      "kind": "cellOf",
+      "inner_ty_idx": 26
+    },
+    {
+      "kind": "nullable",
+      "inner_ty_idx": 27
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Excess"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Share"
+    },
+    {
+      "kind": "StructRef",
+      "struct_name": "Fee"
+    },
+    {
+      "kind": "tensor",
+      "items_ty_idx": [
+        1,
+        14,
+        6,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "kind": "tensor",
+      "items_ty_idx": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "kind": "tensor",
+      "items_ty_idx": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "AliasRef",
+      "alias_name": "tuple"
+    },
+    {
+      "kind": "unknown"
+    },
+    {
+      "kind": "arrayOf",
+      "inner_ty_idx": 36
+    }
+  ],
+  "struct_instantiations": [],
+  "alias_instantiations": [],
+  "declarations": [
+    {
+      "kind": "alias",
+      "name": "tuple",
+      "ty_idx": 35,
+      "target_ty_idx": 37,
+      "description": "`tuple` represents a TVM tuple. Essentially, it's \"an array of unknown elements\".\nReading an individual element results in `unknown`, cast it to perform some actions:\n```\n// wrong:\nvar elem = someTuple.get(0);    // unknown\nreturn elem + 123;              // error, can not apply `+`\n\n// correct:\nvar elem = someTuple.get(0) as int;\nreturn elem + 123;\n```"
+    },
+    {
+      "kind": "struct",
+      "name": "VipPlanLine",
+      "ty_idx": 19,
+      "fields": [
+        {
+          "name": "dest",
+          "ty_idx": 20
+        },
+        {
+          "name": "bps",
+          "ty_idx": 13
+        },
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        },
+        {
+          "name": "role",
+          "ty_idx": 21
+        },
+        {
+          "name": "next",
+          "ty_idx": 23
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "VipPeriod",
+      "ty_idx": 26,
+      "fields": [
+        {
+          "name": "until",
+          "ty_idx": 9
+        },
+        {
+          "name": "vipKey",
+          "ty_idx": 14
+        },
+        {
+          "name": "escrow",
+          "ty_idx": 6
+        },
+        {
+          "name": "seq",
+          "ty_idx": 9
+        },
+        {
+          "name": "planAt",
+          "ty_idx": 9
+        },
+        {
+          "name": "totalBps",
+          "ty_idx": 13
+        },
+        {
+          "name": "plan",
+          "ty_idx": 23
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "VipPassStorage",
+      "ty_idx": 25,
+      "fields": [
+        {
+          "name": "network",
+          "ty_idx": 8
+        },
+        {
+          "name": "treasury",
+          "ty_idx": 7
+        },
+        {
+          "name": "wallet",
+          "ty_idx": 7
+        },
+        {
+          "name": "period",
+          "ty_idx": 28
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "BuyVip",
+      "ty_idx": 12,
+      "prefix": {
+        "prefix_num": 1196490885,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "amount",
+          "ty_idx": 6
+        },
+        {
+          "name": "treasuryBps",
+          "ty_idx": 13
+        },
+        {
+          "name": "vipKey",
+          "ty_idx": 14
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "PlanEntry",
+      "ty_idx": 18,
+      "fields": [
+        {
+          "name": "vipPass",
+          "ty_idx": 7
+        },
+        {
+          "name": "until",
+          "ty_idx": 9
+        },
+        {
+          "name": "seq",
+          "ty_idx": 9
+        },
+        {
+          "name": "validUntil",
+          "ty_idx": 9
+        },
+        {
+          "name": "plan",
+          "ty_idx": 23
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "UpdatePlan",
+      "ty_idx": 16,
+      "prefix": {
+        "prefix_num": 1196490886,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "signature",
+          "ty_idx": 17
+        },
+        {
+          "name": "entry",
+          "ty_idx": 24
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Distribute",
+      "ty_idx": 15,
+      "prefix": {
+        "prefix_num": 1196490887,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "keeper",
+          "ty_idx": 7
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Fee",
+      "ty_idx": 31,
+      "prefix": {
+        "prefix_num": 1196490834,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        },
+        {
+          "name": "key",
+          "ty_idx": 14
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Excess",
+      "ty_idx": 29,
+      "prefix": {
+        "prefix_num": 3576854235,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        }
+      ]
+    },
+    {
+      "kind": "struct",
+      "name": "Share",
+      "ty_idx": 30,
+      "prefix": {
+        "prefix_num": 1196490821,
+        "prefix_len": 32
+      },
+      "fields": [
+        {
+          "name": "queryId",
+          "ty_idx": 11
+        },
+        {
+          "name": "gameId",
+          "ty_idx": 11
+        },
+        {
+          "name": "key",
+          "ty_idx": 14
+        },
+        {
+          "name": "role",
+          "ty_idx": 21
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "storage_ty_idx": 25
+  },
+  "incoming_messages": [
+    {
+      "body_ty_idx": 12
+    },
+    {
+      "body_ty_idx": 15
+    }
+  ],
+  "incoming_external": [
+    {
+      "body_ty_idx": 16
+    },
+    {
+      "body_ty_idx": 15
+    }
+  ],
+  "outgoing_messages": [
+    {
+      "body_ty_idx": 29
+    },
+    {
+      "body_ty_idx": 30
+    },
+    {
+      "body_ty_idx": 31
+    }
+  ],
+  "emitted_events": [],
+  "get_methods": [
+    {
+      "tvm_method_id": 79920,
+      "name": "vipUntil",
+      "parameters": [],
+      "return_ty_idx": 9
+    },
+    {
+      "tvm_method_id": 95821,
+      "name": "vipPeriod",
+      "parameters": [],
+      "return_ty_idx": 32
+    },
+    {
+      "tvm_method_id": 116437,
+      "name": "params",
+      "parameters": [],
+      "return_ty_idx": 33
+    },
+    {
+      "tvm_method_id": 74494,
+      "name": "minValues",
+      "parameters": [],
+      "return_ty_idx": 34
+    },
+    {
+      "tvm_method_id": 112249,
+      "name": "budgetUnits",
+      "parameters": [],
+      "return_ty_idx": 35
+    }
+  ],
+  "thrown_errors": [
+    {
+      "kind": "plain_int",
+      "err_code": 401
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 406
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 407
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 408
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 419
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 427
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 429
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 435
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 437
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 441
+    },
+    {
+      "kind": "plain_int",
+      "err_code": 444
+    }
+  ],
+  "compiler_name": "tolk",
+  "compiler_version": "1.5.0"
+}

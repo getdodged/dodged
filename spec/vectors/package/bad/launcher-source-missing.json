@@ -1,0 +1,37 @@
+{
+  "case": "лаунчер без payload.source",
+  "verdict": "bad",
+  "reason": "§4: у kind launcher payload.source обязателен — исходники лежат в сети вместе с релизом",
+  "error": "a launcher names its sources in payload.source",
+  "manifest": {
+    "format": 3,
+    "kind": "launcher",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "DODGED"
+    },
+    "payload": {
+      "entrypoint": "dodged.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "dodged.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  }
+}

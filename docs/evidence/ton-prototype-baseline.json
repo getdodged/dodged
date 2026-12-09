@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "scope": "Compiled local prototype baseline. Not production capacity, fee quote, TPS, rent funding, or lifecycle assurance.",
+  "timestampFixture": 1800000000,
+  "networkConfig": {
+    "source": "@ton/sandbox default",
+    "hash": "7e0194189b7906a1e832b4d83717ddd0dd35fbec36b072b3c6156b4a0ab0f3a2",
+    "globalVersion": 15
+  },
+  "versions": {
+    "@ton-community/func-js": "0.11.0",
+    "@ton/core": "0.63.1",
+    "@ton/crypto": "3.3.0",
+    "@ton/sandbox": "0.45.0",
+    "@ton/tolk-js": "1.5.0"
+  },
+  "codeHashes": {
+    "StoreRoot": "a56857804671b4a6d62784d9f807ba6156cdf9d451799488da141935b8f72014",
+    "GameSale": "4a760d23666e318bbf3cfa087d245d65e6eaddd056dc1518d0619f7bfa27964d",
+    "AccountLibrary": "d1131259ffb9cc6cd669f573732e891f3ad12989c368988a9d57d7b616282705"
+  },
+  "states": {
+    "rootConfigured": {
+      "stateInitDag": {
+        "cells": 67,
+        "bits": 31703,
+        "depth": 10,
+        "bocBytes": 4196
+      },
+      "sandboxStorageUsed": {
+        "cells": "67",
+        "bits": "31805"
+      }
+    },
+    "library16PaidRowsDistinctTimes": {
+      "stateInitDag": {
+        "cells": 91,
+        "bits": 36062,
+        "depth": 10,
+        "bocBytes": 4826
+      },
+      "sandboxStorageUsed": {
+        "cells": "91",
+        "bits": "36164"
+      }
+    },
+    "game16Pending": {
+      "stateInitDag": {
+        "cells": 124,
+        "bits": 45113,
+        "depth": 9,
+        "bocBytes": 6079
+      },
+      "sandboxStorageUsed": {
+        "cells": "124",
+        "bits": "45223"
+      }
+    }
+  },
+  "traces": {
+    "publishGame": {
+      "transactionCount": 3,
+      "totalSpentByBalanceDeltaNanograms": "3583338",
+      "sumTransactionTotalFeesNanograms": "1871189",
+      "sumOutgoingForwardFeesNanograms": "1712149",
+      "computeGasUsed": [
+        "1937",
+        "5714",
+        "5162"
+      ]
+    },
+    "firstPurchaseWithLibraryDeployment": {
+      "transactionCount": 6,
+      "totalSpentByBalanceDeltaNanograms": "8320343",
+      "sumTransactionTotalFeesNanograms": "4875955",
+      "sumOutgoingForwardFeesNanograms": "3444388",
+      "computeGasUsed": [
+        "1937",
+        "10233",
+        "6793",
+        "12083",
+        "7389",
+        "7076"
+      ],
+      "statesAfterEachTransaction": [
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 62,
+              "bits": 29742,
+              "depth": 9,
+              "bocBytes": 3935
+            },
+            "sandboxStorageUsed": {
+              "cells": "62",
+              "bits": "29844"
+            }
+          },
+          "library": null
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30814,
+              "depth": 9,
+              "bocBytes": 4076
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30916"
+            }
+          },
+          "library": null
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30814,
+              "depth": 9,
+              "bocBytes": 4076
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30916"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 61,
+              "bits": 29708,
+              "depth": 10,
+              "bocBytes": 3927
+            },
+            "sandboxStorageUsed": {
+              "cells": "61",
+              "bits": "29810"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30846,
+              "depth": 9,
+              "bocBytes": 4080
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30948"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 61,
+              "bits": 29708,
+              "depth": 10,
+              "bocBytes": 3927
+            },
+            "sandboxStorageUsed": {
+              "cells": "61",
+              "bits": "29810"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30846,
+              "depth": 9,
+              "bocBytes": 4080
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30948"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 61,
+              "bits": 29708,
+              "depth": 10,
+              "bocBytes": 3927
+            },
+            "sandboxStorageUsed": {
+              "cells": "61",
+              "bits": "29810"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 62,
+              "bits": 29806,
+              "depth": 9,
+              "bocBytes": 3943
+            },
+            "sandboxStorageUsed": {
+              "cells": "62",
+              "bits": "29908"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 61,
+              "bits": 29708,
+              "depth": 10,
+              "bocBytes": 3927
+            },
+            "sandboxStorageUsed": {
+              "cells": "61",
+              "bits": "29810"
+            }
+          }
+        }
+      ]
+    },
+    "newGameWithExistingLibrary": {
+      "transactionCount": 6,
+      "totalSpentByBalanceDeltaNanograms": "8437012",
+      "sumTransactionTotalFeesNanograms": "4992624",
+      "sumOutgoingForwardFeesNanograms": "3444388",
+      "computeGasUsed": [
+        "1937",
+        "10233",
+        "7918",
+        "12083",
+        "8014",
+        "7076"
+      ],
+      "statesAfterEachTransaction": [
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 62,
+              "bits": 29742,
+              "depth": 9,
+              "bocBytes": 3935
+            },
+            "sandboxStorageUsed": {
+              "cells": "62",
+              "bits": "29844"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 61,
+              "bits": 29708,
+              "depth": 10,
+              "bocBytes": 3927
+            },
+            "sandboxStorageUsed": {
+              "cells": "61",
+              "bits": "29810"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30814,
+              "depth": 9,
+              "bocBytes": 4076
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30916"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 61,
+              "bits": 29708,
+              "depth": 10,
+              "bocBytes": 3927
+            },
+            "sandboxStorageUsed": {
+              "cells": "61",
+              "bits": "29810"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30814,
+              "depth": 9,
+              "bocBytes": 4076
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30916"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30846,
+              "depth": 9,
+              "bocBytes": 4080
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30948"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30846,
+              "depth": 9,
+              "bocBytes": 4080
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30948"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 62,
+              "bits": 29806,
+              "depth": 9,
+              "bocBytes": 3943
+            },
+            "sandboxStorageUsed": {
+              "cells": "62",
+              "bits": "29908"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        }
+      ]
+    },
+    "duplicateWithPrincipalRefund": {
+      "transactionCount": 5,
+      "totalSpentByBalanceDeltaNanograms": "4710675",
+      "sumTransactionTotalFeesNanograms": "2918967",
+      "sumOutgoingForwardFeesNanograms": "1791708",
+      "computeGasUsed": [
+        "1937",
+        "10233",
+        "5771",
+        "10301",
+        "309"
+      ],
+      "statesAfterEachTransaction": [
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 62,
+              "bits": 29806,
+              "depth": 9,
+              "bocBytes": 3943
+            },
+            "sandboxStorageUsed": {
+              "cells": "62",
+              "bits": "29908"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30878,
+              "depth": 9,
+              "bocBytes": 4084
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30980"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 64,
+              "bits": 30878,
+              "depth": 9,
+              "bocBytes": 4084
+            },
+            "sandboxStorageUsed": {
+              "cells": "64",
+              "bits": "30980"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 62,
+              "bits": 29806,
+              "depth": 9,
+              "bocBytes": 3943
+            },
+            "sandboxStorageUsed": {
+              "cells": "62",
+              "bits": "29908"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        },
+        {
+          "game": {
+            "stateInitDag": {
+              "cells": 62,
+              "bits": 29806,
+              "depth": 9,
+              "bocBytes": 3943
+            },
+            "sandboxStorageUsed": {
+              "cells": "62",
+              "bits": "29908"
+            }
+          },
+          "library": {
+            "stateInitDag": {
+              "cells": 63,
+              "bits": 30133,
+              "depth": 10,
+              "bocBytes": 3988
+            },
+            "sandboxStorageUsed": {
+              "cells": "63",
+              "bits": "30235"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "notes": [
+    "StateInit DAG counts unique cells by representation hash; Sandbox storageUsed is reported separately.",
+    "Library uses 16 deterministic dispersed game IDs with distinct paidAt; Game uses 16 distinct local treasury owners.",
+    "Measured purchase traces include local treasury processing and exclude prior GameSale/Root deployment; publication is separate.",
+    "Complete trace spend is the before/after balance delta of all participants; fee components are not assumed interchangeable.",
+    "No live network config, long inactivity, claims, referrals, releases, migration, failed traces or throughput measurement."
+  ]
+}

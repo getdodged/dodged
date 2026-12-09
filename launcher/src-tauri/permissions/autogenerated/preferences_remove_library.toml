@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preferences-remove-library"
+description = "Enables the preferences_remove_library command without any pre-configured scope."
+commands.allow = ["preferences_remove_library"]
+
+[[permission]]
+identifier = "deny-preferences-remove-library"
+description = "Denies the preferences_remove_library command without any pre-configured scope."
+commands.deny = ["preferences_remove_library"]

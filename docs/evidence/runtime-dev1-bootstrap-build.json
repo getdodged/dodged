@@ -1,0 +1,42 @@
+{
+  "upstreamCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+  "releaseId": "dodged-godot-4.7.2-dev.1-windows-x64",
+  "runtimeSecurity": "development_unrestricted",
+  "sourcePatchSha256": "46ea3d88dc670fd10be66cd18ed62c6b9c9cef2918064f5985c00e462c36a787",
+  "result": {
+    "fileName": "dodged-player.exe",
+    "size": 66213888,
+    "sha256": "7826466d464df031546b78328736c12a04fad90df35c938f2a877cfb0021d711"
+  },
+  "patch": {
+    "format": "gpd1-zstd",
+    "file": "godot-dev.gpd.zst",
+    "size": 20655035,
+    "sha256": "0825da206d4b6d1119838bcbf7926a9d960b1f43a91b28bde637442c755470de",
+    "decodedSize": 66169063
+  },
+  "fixture": {
+    "file": "bootstrap-demo.pck",
+    "size": 6888,
+    "sha256": "03b99d5efa3a58e8c0dabca4de57e5c02d3679b651186d1fe0ee59dc2ba3b614"
+  },
+  "delta": {
+    "operations": 15,
+    "copiedBytes": 45056,
+    "dataBytes": 66168832
+  },
+  "verification": {
+    "version": "4.7.2.stable.custom_build.ed1daf0bf",
+    "missingContextRejected": true,
+    "resultSha256": "7826466d464df031546b78328736c12a04fad90df35c938f2a877cfb0021d711",
+    "relativePathRejected": true,
+    "fixtureSavedAndRead": true,
+    "saveRootSelectedByLauncher": true,
+    "projectSaveOverrideIgnored": true,
+    "automaticFileLoggingDisabled": true,
+    "securityScope": "development bootstrap only; no AppContainer or complete StorePolicy"
+  },
+  "roundTripByteIdentical": true,
+  "sourceProvenance": "Official HTTPS release ZIP member ranges; pinned raw/compressed SHA-256; full archive not downloaded.",
+  "compileRecipe": "runtime/build-bootstrap.ps1 -Jobs 6"
+}

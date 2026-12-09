@@ -1,0 +1,64 @@
+{
+    "date":  "2026-11-01",
+    "scope":  "local-development-review",
+    "release":  {
+                    "product":  "DODGED",
+                    "version":  "0.1.5",
+                    "channel":  "development-preview",
+                    "paymentsEnabled":  false,
+                    "runtimeSandboxReady":  false,
+                    "executable":  {
+                                       "file":  "DODGED/dodged.exe",
+                                       "bytes":  31673856,
+                                       "sha256":  "2480286dc08e79925fa889d86c89c8d38e002ba901b31fd471c3816d5c74d179"
+                                   },
+                    "installer":  {
+                                      "file":  "DODGED-0.1.5-setup.exe",
+                                      "bytes":  24111142,
+                                      "sha256":  "23215321eb2bd12fe63e17374c6b38cd3b27e8d8e5ad9306ffc1c3612e1dd620"
+                                  }
+                },
+    "tests":  {
+                  "rustCore":  28,
+                  "rustNative":  5,
+                  "rustWallet":  13,
+                  "rustIgnoredHelper":  1,
+                  "uiMockIpc":  28,
+                  "tonSandboxAndToolchain":  25,
+                  "provenanceTempFixtures":  23
+              },
+    "runtimeRebuilt":  false,
+    "chainDeploymentPerformed":  false,
+    "installerInstalled":  false,
+    "sourceSha256":  {
+                         "launcher/Cargo.lock":  "73a893c2bfaf224e388877e5b1f6489c413f78660fb6970e87b81dfba3e6e439",
+                         "launcher/package-lock.json":  "e5c4b0d18bbf14f204339763f368ed7aa7f75098a0dba5c059aba867d56df050",
+                         "launcher/src/App.tsx":  "82dc6319888e4240b0e42a3864b6cef2e18c5d980100e1d1e4b590cb7952a1b0",
+                         "launcher/src/Wallet.tsx":  "5224b035fa66728ca76a468cf61341779d98ca05b57b80be4e583c6ebc5eae71",
+                         "launcher/src-tauri/src/main.rs":  "5b6bb57e45de8443c187938118f8c814723640953d1a1f757888959454ac9418",
+                         "launcher/src-tauri/src/startup.rs":  "2724a77de4f4b5af2165762eb12d15cff163f40f9b02948631896149b5680136",
+                         "launcher/tests/ui/launcher.spec.ts":  "b0ba7193354a5d84576844df001580ef18c5b31317988bf0427992a267779e3e",
+                         "contracts/src/game-sale.tolk":  "77005fbbb6ad6172033f8217086c1a022dfc32c972b7ae3678f953824290b110",
+                         "contracts/legacy/account-library.tolk":  "b14ed245cf55c462c461af4c7943aa6cccc702414b8224d1269fd8106039a81d",
+                         "contracts/src/model.tolk":  "38aeff4329f312ab9292af03610527d7343f38b8f59a7bdcb1e5e306205de886",
+                         "contracts/legacy/purchase.prototype.mjs":  "6d58596dbe4a108e6ec30835e572d138e030c0f33ea2149fae87d8e5f46c060b",
+                         "tools/runtime/provenance.py":  "d6c0888ec95f1d9d506b6ddafb64fd903c9e437b29cf29f0ba22956762de0ce9",
+                         "tools/runtime/verify_bootstrap.py":  "7d2e3b0519a5f18fce9002b9696bfc274cbc4bd8839cb657400af3cc99c3a3b4",
+                         "tools/runtime/package_bootstrap.py":  "a2d953387dee070186633f143f4dbd1b5e6bba9668a9ec22b4b3946fa4904622",
+                         "tools/runtime/test_provenance.py":  "fdad5c872037bb7205778c9a5b5e9b205d0ae0f0758240c81bb92d7a3bedfd07",
+                         "runtime/build-bootstrap.ps1":  "7f55e7511a844d24bf5932e98a583a38ea091f9ea1a0ec3f47fcfeca0ee698a1",
+                         "runtime/patches/0001-development-bootstrap.patch":  "46ea3d88dc670fd10be66cd18ed62c6b9c9cef2918064f5985c00e462c36a787",
+                         "launcher/assets/bootstrap-manifest.json":  "9196c8dc5f5e9ee2b6f96f6903de7d5cef508a6cc8a64d415d9213ce105fd10b",
+                         "launcher/crates/dodged-core/Cargo.toml":  "4cf32ee9d32aba07c06513eb27bb6a407e834956e0a03cd374b5360b3e48712e"
+                     },
+    "rustSec":  {
+                    "toolVersion":  "0.22.2",
+                    "databaseCommit":  "2295466c4e9df26647fd67d8fa1c705ac2fc7f81",
+                    "vulnerabilitiesAfter":  0,
+                    "unmaintainedWarnings":  4,
+                    "unsoundWarnings":  1,
+                    "warningPackagesInWindowsNormalBuildGraph":  0
+                },
+    "runtimePatchReconstructed":  true,
+    "runtimeSmokePassed":  true
+}

@@ -1,0 +1,38 @@
+/*
+ * «Поблагодарить» (Thanks.tsx; docs/design-system.md, «Обозреватель
+ * репозитория»): одна раскладка для куратора и участника.
+ *   .repo-thank-line  строка участника (ThankLine): факты, «автор записи»
+ *                     текстом, кнопка «Поблагодарить» в конце строки;
+ *                     в «Людях», открытом предложении, «Вошли в релиз»
+ *                     и «Истории» одинаково
+ *   .thanks           суммы под строкой: 1, 5, 20 $ и «Своя сумма»
+ */
+.repo-thank-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-16);
+  min-height: 32px;
+  font: var(--type-small);
+}
+.repo-thank-line > .secondary-button {
+  margin-left: auto;
+}
+.thanks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+  margin-top: var(--s-8);
+}
+/* «Своя сумма» — поле в $ высотой малой кнопки и кнопка в той же строке. */
+.thanks > form {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.thanks > form > input {
+  width: 10em;
+  min-height: var(--control-h-sm);
+  padding: var(--s-4) var(--s-8);
+}

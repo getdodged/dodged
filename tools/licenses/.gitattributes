@@ -1,0 +1,4 @@
+overrides/*.txt -text
+overrides.json text eol=lf
+*.py text eol=lf
+README.md text eol=lf

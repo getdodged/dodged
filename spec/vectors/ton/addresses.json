@@ -1,0 +1,346 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Addresses: chain 0, hash of StateInit = code + initial data (§3.1). The Treasury: code + {owner, none}; StoreRoot names it. VipPass: companion code + {networkId, treasury, wallet, period: null}. UsdRate: code + {^sources, minDepth, asked 0, waiting 0, lastRate 0, lastAt 0, pending empty}; in testnet its three sources are the mocks (`mocks`), never in mainnet. The others equal the contract getter; the Treasury, StoreRoot, GameSale 1–2, the buyer's VipPass and paid receipts were also deployed in the run.",
+  "networks": {
+    "testnet": {
+      "networkId": -3,
+      "treasury": {
+        "owner": "0:a737cdd3839fabfb6a31ad095447b6e798dcbcade9304063934b6580d8c1a425",
+        "dataHash": "467fb6d92fa70153ab1943aae981a94f8c58d218776c6ea0ad44fbf6c0766c50",
+        "address": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4"
+      },
+      "usdRate": {
+        "sources": [
+          "0:7d48576af623925ef3d9cdfb2cfab04a01f93f46df0875dd35c60bba21e41d0b",
+          "0:4b72a27ffd7bf2b2b05a773cd6c71903dd015e813efb7b2742520f68540a3245",
+          "0:55508cb9de4c811429f8a5e479d296ecca807914b1d2c397bde4026fbfdcb9a1"
+        ],
+        "minDepth": "50000000000",
+        "dataHash": "4bc2d1957081925f145ef59055ac456c55e2b42ef50bac3a36f688dc3fc8bd9b",
+        "codeHash": "40c5f3770c42a33ece6e2336d20635fb1048df7b38a179ae07009e7e09b96cbd",
+        "address": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062"
+      },
+      "mocks": [
+        {
+          "contract": "MockDedust",
+          "reserve0": "218207042006078",
+          "reserve1": "228118475631",
+          "silent": false,
+          "dataHash": "b6e5ea44c346c65ee70e8d37383146a9855650966cd2b98d6ea8aa30b2e8fbf8",
+          "address": "0:7d48576af623925ef3d9cdfb2cfab04a01f93f46df0875dd35c60bba21e41d0b"
+        },
+        {
+          "contract": "MockSton",
+          "locked": false,
+          "reserve0": "228118475631",
+          "reserve1": "218207042006078",
+          "silent": false,
+          "dataHash": "674ee8f4c64c935fe578b13817940b82d4471cbfcdc1e6b91f4dd51bef1bb435",
+          "address": "0:4b72a27ffd7bf2b2b05a773cd6c71903dd015e813efb7b2742520f68540a3245"
+        },
+        {
+          "contract": "MockTonco",
+          "priceX96": "2561683276705646695221966916",
+          "liquidity": "7055285805293",
+          "silent": false,
+          "dataHash": "efed4930488b4f27da833d7f09d8f1f4aa6af02333967ec0e55779d46dc976ac",
+          "address": "0:55508cb9de4c811429f8a5e479d296ecca807914b1d2c397bde4026fbfdcb9a1"
+        }
+      ],
+      "storeRoot": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+      "registerDeposit": "0",
+      "storeRootDataHash": "c792de079d387503faecf0134cb250ca05ece6c7c6b90166a1e2fadd87c4f246",
+      "gameSales": [
+        {
+          "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+          "gameId": "1",
+          "dataHash": "198a1170f7b38615c1b3fdf25616ad00ec4e61b482df0c1a276bc94085e0ba4b",
+          "address": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5"
+        },
+        {
+          "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+          "gameId": "2",
+          "dataHash": "c0a24974899ed8f5a89ddfd8445153efa6022d33bcfd71a6c1df7cc5396b7778",
+          "address": "0:0e8eac2764ff1d0604a3b1b0d0af142724c407d9b288b4b91fd8ad29af3f15d8"
+        },
+        {
+          "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+          "gameId": "3",
+          "dataHash": "6e515dd8fa91c5cd4fc47b0b1e8f0f462adc8871423a9e4756f59d71dce63b9a",
+          "address": "0:823ba8d1c456a708559d5cca9b60b73142bec2dd992a5499480186f66a0afa9b"
+        },
+        {
+          "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+          "gameId": "1000",
+          "dataHash": "ff659824b9be12ed0827d89b26d571d7151383aadf0878a9d49b0cd8b85553ac",
+          "address": "0:88695d72e81354f3511228a9dcf02fa400d8de009a82455c29a4eb84e7c4f7f4"
+        },
+        {
+          "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+          "gameId": "4294967296",
+          "dataHash": "e2e368ed90ae61d1005b9bd54f2f62483e9d0559e6b22604388edbdcb332bc28",
+          "address": "0:fca702a5c12c67ffd5c52874ac56756a0d1a833f051816267386271da33e3ad9"
+        },
+        {
+          "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+          "gameId": "18446744073709551615",
+          "dataHash": "b0e34f85aea3e30f5e63442413c2c9280f5d51fbda8eb1cd4ac1b508521acf35",
+          "address": "0:803d87a8db2fba84ff000ca559d6245237890e14e8fe10881215d6aa60e6cdb4"
+        }
+      ],
+      "vipPasses": [
+        {
+          "networkId": -3,
+          "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+          "wallet": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "dataHash": "fc4a87e5da1689966981efdee0c34cd4501fd00e2c3772951ab1851fa25a1bcf",
+          "address": "0:b8d052ce2f3d534ff742e9f4319a016921c401751f9d9c72b9120d6293dac543"
+        },
+        {
+          "networkId": -3,
+          "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+          "wallet": "0:6161616161616161616161616161616161616161616161616161616161616161",
+          "dataHash": "4959702c4ae36ce8313d73fcf96f96f6522622eba223c47e9cc582579afd99dd",
+          "address": "0:b2bc38200c67afab9878fd33ad357abea12cf8c69c86917a3419a8a5ba4d35f5"
+        },
+        {
+          "networkId": -3,
+          "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+          "wallet": "0:7777777777777777777777777777777777777777777777777777777777777777",
+          "dataHash": "18ce1f7a26a85021c506c83cc2e917e2e163199e22fd1853d95e9c47182418f7",
+          "address": "0:a1821ea8b4b1a32c9af89778f99d183ac210e17845a61c889cdab773994804fe"
+        }
+      ],
+      "receipts": [
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "0000000000000000000000000000000000000000000000000000000000000000",
+          "repeatable": null,
+          "dataHash": "7c488290c940ff2bc43bc5d1f6c826da5de1771b1ca5f243dc6c6f80791a5482",
+          "address": "0:a032766c23c7ad583e710543f74d3ac3978e814b1725d08905b7811ff5a15636"
+        },
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "0000000000000000000000000000000000000000000000000000000000000001",
+          "repeatable": null,
+          "dataHash": "e220fc0ad510f88698b2692fdedd7403809c41ef29f62de1d594671f6b3a2792",
+          "address": "0:d4eeb4e1e2e27c7d2ee316594009e351029de9129cc917ab20cde089ad921f9e"
+        },
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "repeatable": null,
+          "dataHash": "ea692557dbcabde7b9bad2596ec9cedabedf3b8ed0ee07c64aca7706d048fabb",
+          "address": "0:3ef4b21c7ae7c8a825e756c58ad265dd9a38c0d8334a4c38fe0e312e22de86e9"
+        },
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "542a0baf8dc443ff7cec1be97bc6e235a4459237855d2dd39b6ec776ad791fa7",
+          "repeatable": {
+            "item": "0000000000000000000000000000000000000000000000000000000000000009",
+            "queryId": "11"
+          },
+          "dataHash": "820e9f5c7cb05a39b44aa5d105fd359dad3d2c00a280c5f27afbcc5f880a0706",
+          "address": "0:0f3399fc618283c66f46ff70e4409f734d1f1fe06035cb47c3346a733a1ebe73"
+        },
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "0000000000000000000000000000000000000000000000000000000000000000",
+          "repeatable": null,
+          "dataHash": "bdb950291b7c48ce2c2ddca60f15b3f1e53d74df068cff51bcce1a2602196b9f",
+          "address": "0:5db96903a51c69c44f74051ddec666026ad37fdf7cc9fff9e3e255d1c40ac189"
+        },
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "0000000000000000000000000000000000000000000000000000000000000001",
+          "repeatable": null,
+          "dataHash": "c4817a1f21a2529dd11bbfccb5a6d7b58e4674fa9cde98dd49c8c2ae2da2611e",
+          "address": "0:6303e162e7254ed970938e49145a77cebff154858e8c89e3fe51b2d9ea29a3e3"
+        },
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "repeatable": null,
+          "dataHash": "e78960bbb903286f337a98693e8af183c58391e3399ad084925489b8962bb7d2",
+          "address": "0:0aa0dbee4ea3d39f0e37bd9744ba570a0ea2070eb76fca0d89cf75de3926ce6d"
+        },
+        {
+          "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "542a0baf8dc443ff7cec1be97bc6e235a4459237855d2dd39b6ec776ad791fa7",
+          "repeatable": {
+            "item": "0000000000000000000000000000000000000000000000000000000000000009",
+            "queryId": "11"
+          },
+          "dataHash": "3da1d7bab3d5ffcead833aa10b2670adfffa5da060421d64e2d4af2e2555884e",
+          "address": "0:345d84585dea56b46971391d3af176d8f8d222a661d6fd123672eea534473edd"
+        }
+      ]
+    },
+    "mainnet": {
+      "networkId": -239,
+      "treasury": {
+        "owner": "0:5c57751505b223e3d08777b97e9ab9cf40008e5234ac2ad2aea9088aedea89db",
+        "dataHash": "dde9be456da1b5456ef727bd89013c828a1edd94b5ab7daaa29a33cbe4a55c0e",
+        "address": "0:1c35db7f8bf94eac148289c2d392ce649c47161b428b7cc30c72926114730426"
+      },
+      "usdRate": {
+        "sources": [
+          "0:3e5ffca8ddfcf36c36c9ff46f31562aab51b9914845ad6c26cbde649d58a5588",
+          "0:8649cad97b5c5bc96a960ef748ea6ccff8601c01616fe995ee6893ae4aa7a6c6",
+          "0:4f4d22da9aca7300bb2c0a47af01ba92d89dc6b47ec4e59d2d9ba5c8d0368fc9"
+        ],
+        "minDepth": "50000000000",
+        "dataHash": "61361055a3be3415c95b9d26109b9bfa30b50dddf0a5d24b3bc6cddd4efc3228",
+        "codeHash": "40c5f3770c42a33ece6e2336d20635fb1048df7b38a179ae07009e7e09b96cbd",
+        "address": "0:530d2b763acf8195df060028f76c98fcb254d01c1c86b4636384c06b2071ebaf"
+      },
+      "storeRoot": "0:5bd7ed1b95a4eb1968607905e146a3124b601548b221ae7c3aa94dd25366207c",
+      "registerDeposit": "0",
+      "storeRootDataHash": "cf2c17fc7cb7a32118608cc52db6ca2a35b76c66dd50dc203ddb257e8a7acae8",
+      "gameSales": [
+        {
+          "root": "0:5bd7ed1b95a4eb1968607905e146a3124b601548b221ae7c3aa94dd25366207c",
+          "gameId": "1",
+          "dataHash": "23746d10e2148efb9df2783495420f24636050c86580073884cf0960a6a5f095",
+          "address": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4"
+        },
+        {
+          "root": "0:5bd7ed1b95a4eb1968607905e146a3124b601548b221ae7c3aa94dd25366207c",
+          "gameId": "2",
+          "dataHash": "c81946546ef7ee970d439a1b228b14bbd022c1ca28153716b0019c4d9d637b0b",
+          "address": "0:6148d3a24cb0c0e6e2c53c1d55271734d9122cff0eabc19635f331e0f2cf6ca8"
+        },
+        {
+          "root": "0:5bd7ed1b95a4eb1968607905e146a3124b601548b221ae7c3aa94dd25366207c",
+          "gameId": "3",
+          "dataHash": "2efda72986c57ad81208ec0a40fbf7ac7aa94e29bfc993be70dcc4313f373605",
+          "address": "0:42e63a9ff02964f1be22992eeec8e1444775dac71a6bc13448c0ede691d38919"
+        },
+        {
+          "root": "0:5bd7ed1b95a4eb1968607905e146a3124b601548b221ae7c3aa94dd25366207c",
+          "gameId": "1000",
+          "dataHash": "fa74dd88469034be57ec713688d490ddc6874bf8d09782a508b70b8787ded71a",
+          "address": "0:811359bb8b927b973121924aaeef70bd3e31eb9545902057eb716b4e7a693740"
+        },
+        {
+          "root": "0:5bd7ed1b95a4eb1968607905e146a3124b601548b221ae7c3aa94dd25366207c",
+          "gameId": "4294967296",
+          "dataHash": "06f70a0397bdb4e3272a8e027d6b2776c9ed4a217ca55aa8e2f567d2d736e524",
+          "address": "0:2cc3e3159c498c4115b97227b8de3eb3b232575e0f59883d39cd5a5671bc5636"
+        },
+        {
+          "root": "0:5bd7ed1b95a4eb1968607905e146a3124b601548b221ae7c3aa94dd25366207c",
+          "gameId": "18446744073709551615",
+          "dataHash": "dfdaa0b0ee8f2a374a1508491139f489af9153a9a6c2bca78c0d41e9f545dceb",
+          "address": "0:1060892f5e4a3294343e6a8f92de0b683395eed0557f3e8b0ef8a28201bf4b79"
+        }
+      ],
+      "vipPasses": [
+        {
+          "networkId": -239,
+          "treasury": "0:1c35db7f8bf94eac148289c2d392ce649c47161b428b7cc30c72926114730426",
+          "wallet": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "dataHash": "9dae0eee96682c1a16eb584b46db7df467026651b93ed742daaf23b63c93e96a",
+          "address": "0:2dfd30327fabdcc7632dd88e88f8362da4a5bf966576dc68af533b274b4851ab"
+        },
+        {
+          "networkId": -239,
+          "treasury": "0:1c35db7f8bf94eac148289c2d392ce649c47161b428b7cc30c72926114730426",
+          "wallet": "0:6161616161616161616161616161616161616161616161616161616161616161",
+          "dataHash": "a97c5534d365582b817a4ab73b6e4b2a41cc6380de0b121a68913ad347ce2171",
+          "address": "0:0dd8130275eb6a6a8774bfc93ae42898972563451d6e33992331200ad47e85b1"
+        },
+        {
+          "networkId": -239,
+          "treasury": "0:1c35db7f8bf94eac148289c2d392ce649c47161b428b7cc30c72926114730426",
+          "wallet": "0:7777777777777777777777777777777777777777777777777777777777777777",
+          "dataHash": "7cce1d5fe80e635b6fab1690a6dcfe1919e79b226e599c7a06adacb7000f50f1",
+          "address": "0:a12e83982511a92f7dd7d6701f8022c2a0c085f6ad862882d63f58f3da073aed"
+        }
+      ],
+      "receipts": [
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "0000000000000000000000000000000000000000000000000000000000000000",
+          "repeatable": null,
+          "dataHash": "a7b491585cc2252ec5c1fabf476544d39e078b55d0944ce3dcf04f81fa64428e",
+          "address": "0:74021c60d82a43df50dd3f20508fd5e5b2323d439d381339defd2730b9c49825"
+        },
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "0000000000000000000000000000000000000000000000000000000000000001",
+          "repeatable": null,
+          "dataHash": "7e9f86da6b3db313208258ce4f7d23f3c47165b6c2369890f13d2c9077c5f946",
+          "address": "0:b16405c6395bcc91f4127332e6ca973981529ea87d8a9aee4cd16edefb3fba66"
+        },
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "repeatable": null,
+          "dataHash": "fc166646152ccd067174f1be43751bd1262759d046c8db4502285810eaabbcfb",
+          "address": "0:6246459252e9b3e1a92cd5f95137d2512b8813d08c4a878b578eb4bca7baf320"
+        },
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+          "key": "542a0baf8dc443ff7cec1be97bc6e235a4459237855d2dd39b6ec776ad791fa7",
+          "repeatable": {
+            "item": "0000000000000000000000000000000000000000000000000000000000000009",
+            "queryId": "11"
+          },
+          "dataHash": "3ccbef81b77b0dad421f823453510a01dc9e571b63b6369b52e1c6432100ec26",
+          "address": "0:20576f8f1cec130116bb41e117da9c196f1cf3df277964769cc23024baf3f5f7"
+        },
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "0000000000000000000000000000000000000000000000000000000000000000",
+          "repeatable": null,
+          "dataHash": "3efa8b4c6176eedb0b4444ff0e4a1cf0bf997318686aacd33fda4e7202973e9d",
+          "address": "0:1fb7741b303eb41e091d02211c77c6113a76ecf62b90d899df4bd7cc55cd2d3c"
+        },
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "0000000000000000000000000000000000000000000000000000000000000001",
+          "repeatable": null,
+          "dataHash": "0a54854a624519f30f4c1e5223cd806e9334f7b32bdd5a7ae3d68a13d04481cc",
+          "address": "0:4de88315cf653d30ad534e5d4e08fd0737444a8270bc785e7a3fbcfa27adf51c"
+        },
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "repeatable": null,
+          "dataHash": "a88bf1d7a1f5a897cc7afcc00cbcc4a245a58dda20d48131aedbd979a0ba2cf2",
+          "address": "0:b6bc0d100237374e1632924c2476c204c9f8d4b5a277ac580901b4527ab169ca"
+        },
+        {
+          "sale": "0:03bf65295505b69e87e39bb033cb68fb61ac4e4139dbf0894abc5dc4be71c3e4",
+          "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+          "key": "542a0baf8dc443ff7cec1be97bc6e235a4459237855d2dd39b6ec776ad791fa7",
+          "repeatable": {
+            "item": "0000000000000000000000000000000000000000000000000000000000000009",
+            "queryId": "11"
+          },
+          "dataHash": "3d68e77c10b1b26cd82e9bbc7ecc19e1170310c2a3c0015d181501ddc0ea046a",
+          "address": "0:57909885cfe77001a85f2275c3b9b993129014d5c055f2064e51cf966393364a"
+        }
+      ]
+    }
+  }
+}

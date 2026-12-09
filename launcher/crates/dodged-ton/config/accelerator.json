@@ -1,0 +1,17 @@
+{
+  "mainnet": {
+    "file_hash": "Bs8Lc0eWw/ShxE9ivRtOFxXUOqNxZfhDPuZI5+oYLvc=",
+    "root_hash": "KwN8YlT7qlDpG9gofPu4tOEvKrWz9j8vpArbz8NF58M=",
+    "seqno": 102248196,
+    "shard": -9223372036854775808,
+    "workchain": -1
+  },
+  "note": "Key blocks proven from the embedded init_block by `cargo run -p dodged-ton --example record_lite_vectors -- <network> accelerator` (docs/ton-liteserver-proofs.md, section 10).",
+  "testnet": {
+    "file_hash": "htzQ58Se2LOO9lj95hbbXKEaIWnVw0UCd6Dk1BfoVdo=",
+    "root_hash": "ubG4bM9OyzOfNVvunj6dotMsxkiIlv2mZmcuNs0jRDw=",
+    "seqno": 98419611,
+    "shard": -9223372036854775808,
+    "workchain": -1
+  }
+}

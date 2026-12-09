@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-pause-download"
+description = "Enables the game_pause_download command without any pre-configured scope."
+commands.allow = ["game_pause_download"]
+
+[[permission]]
+identifier = "deny-game-pause-download"
+description = "Denies the game_pause_download command without any pre-configured scope."
+commands.deny = ["game_pause_download"]

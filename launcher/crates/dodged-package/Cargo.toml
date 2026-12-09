@@ -1,0 +1,19 @@
+[package]
+name = "dodged-package"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+dodged-sdk-proto = { path = "../dodged-sdk-proto" }
+# The decoder of `zstd` blocks (§4): pure Rust, the one the player runs. The
+# frame checksum is not used: a block is checked against its BLAKE3.
+ruzstd = { version = "=0.9.1", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

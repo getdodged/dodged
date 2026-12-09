@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "overrides": [
+    {
+      "ecosystem": "cargo",
+      "name": "alloc-stdlib",
+      "version": "0.3.0",
+      "file": "overrides/alloc-stdlib-0.3.0-LICENSE.txt",
+      "sha256": "c0c56f26d9c051cac4d200c34c84e7ae9aaa853e01a982a1df08b09931e518ae",
+      "source": "https://raw.githubusercontent.com/dropbox/rust-alloc-no-stdlib/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "assert_cfg",
+      "version": "0.1.0",
+      "file": "overrides/assert_cfg-0.1.0-LICENSE-ZLIB.txt",
+      "sha256": "a2f6f941d80949cd8df8418463b221d9c0ea6f86d8b921c48b8e8872ce44de12",
+      "source": "https://raw.githubusercontent.com/rodrimati1992/assert_cfg/4799cdc4e5e1a94ef6bdb24d8c5e7a71c72e2601/LICENSE-ZLIB.md",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "bitcoin_hashes",
+      "version": "0.14.101",
+      "file": "overrides/bitcoin_hashes-0.14.101-CC0-1.0.txt",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/CC0-1.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "governor",
+      "version": "0.10.4",
+      "file": "overrides/governor-0.10.4-LICENSE.txt",
+      "sha256": "2248fdedb215c73b6431d4c0419c6476c0aa19621fa94041aa7c5a3ce952e5cc",
+      "source": "https://raw.githubusercontent.com/boinkor-net/governor/9f3a79dd47dd32acd589c562b8d4fefe99b93372/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-bencode",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-bencode-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-bencode",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-bencode-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-buffers",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-buffers-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-buffers",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-buffers-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-clone-to-owned",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-clone-to-owned-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-clone-to-owned",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-clone-to-owned-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-core",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-core-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-core",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-core-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-dht",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-dht-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-dht",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-dht-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-lsd",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-lsd-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-lsd",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-lsd-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-peer-protocol",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-peer-protocol-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-peer-protocol",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-peer-protocol-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-sha1-wrapper",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-sha1-wrapper-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-sha1-wrapper",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-sha1-wrapper-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-tracker-comms",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-tracker-comms-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-tracker-comms",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-tracker-comms-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-upnp",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-upnp-9.1.0-Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/Apache-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "librqbit-upnp",
+      "version": "9.1.0",
+      "file": "overrides/librqbit-upnp-9.1.0-LICENSE.txt",
+      "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5",
+      "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "selectors",
+      "version": "0.38.0",
+      "file": "overrides/selectors-0.38.0-MPL-2.0.txt",
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "source": "https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/MPL-2.0.txt",
+      "kind": "standard-license-supplement"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "tonlib-core",
+      "version": "0.26.11",
+      "file": "overrides/tonlib-core-0.26.11-LICENSE.txt",
+      "sha256": "1922ed2edd1537b56c93c5a74398c5c375425cf3b45d26b3baf7226287b01307",
+      "source": "https://raw.githubusercontent.com/ston-fi/tonlib-rs/04685e7666c5a45fe4a74fb2cb47fb80adaa5c6a/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "webview2-com",
+      "version": "0.39.1",
+      "file": "overrides/webview2-com-0.39.1-LICENSE.txt",
+      "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+      "source": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "webview2-com-macros",
+      "version": "0.8.1",
+      "file": "overrides/webview2-com-macros-0.8.1-LICENSE.txt",
+      "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+      "source": "https://raw.githubusercontent.com/wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "webview2-com-sys",
+      "version": "0.39.1",
+      "file": "overrides/webview2-com-sys-0.39.1-LICENSE.txt",
+      "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+      "source": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.16",
+      "file": "overrides/rolldown_binding-win32-x64-msvc-1.2.16-LICENSE.txt",
+      "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
+      "source": "Local npm companion rolldown@1.2.16/LICENSE; same upstream release as its platform-specific binary package",
+      "kind": "same-release-companion-notice"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.16",
+      "file": "overrides/rolldown_binding-win32-x64-msvc-1.2.16-THIRD-PARTY-LICENSE.txt",
+      "sha256": "a877291d800ed43692f3f9ae09d8e01cc6f7293ad39d43896059c188ffbb8b7c",
+      "source": "Local npm companion rolldown@1.2.16/THIRD-PARTY-LICENSE; same upstream release as its platform-specific binary package",
+      "kind": "same-release-companion-notice"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tauri-apps/cli-win32-x64-msvc",
+      "version": "2.12.4",
+      "file": "overrides/tauri-apps_cli-win32-x64-msvc-2.12.4-LICENSE-APACHE-2.0.txt",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "source": "Local npm companion @tauri-apps/cli@2.12.4/LICENSE-APACHE-2.0; same upstream release as its platform-specific binary package",
+      "kind": "same-release-companion-notice"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tauri-apps/cli-win32-x64-msvc",
+      "version": "2.12.4",
+      "file": "overrides/tauri-apps_cli-win32-x64-msvc-2.12.4-LICENSE-MIT.txt",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "source": "Local npm companion @tauri-apps/cli@2.12.4/LICENSE-MIT; same upstream release as its platform-specific binary package",
+      "kind": "same-release-companion-notice"
+    },
+    {
+      "ecosystem": "toolchain",
+      "name": "llvm-libunwind",
+      "version": "llvm-mingw-20261104",
+      "file": "overrides/llvm-libunwind-llvm-mingw-20261104-LICENSE.txt",
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+      "source": "https://raw.githubusercontent.com/llvm/llvm-project/392dfff97d29b59d77e5cac6d4b6ef2585fe7117/libunwind/LICENSE.TXT",
+      "kind": "pinned-upstream-notice"
+    },
+    {
+      "ecosystem": "toolchain",
+      "name": "mingw-w64-runtime",
+      "version": "llvm-mingw-20261104",
+      "file": "overrides/mingw-w64-runtime-llvm-mingw-20261104-COPYING.txt",
+      "sha256": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
+      "source": "https://raw.githubusercontent.com/mingw-w64/mingw-w64/ee9bd87644156c41072a11ad957d1e11831a72df/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt",
+      "kind": "pinned-upstream-notice"
+    }
+  ]
+}

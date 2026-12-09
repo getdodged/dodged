@@ -1,0 +1,352 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "VipPass (contracts/src/vip-pass.tolk, §3.13) in one sandbox run: BuyVip sends Treasury its share via Fee (gameId = until when escrow > 0, else 0; key = wallet account id) and locks escrow + gas reserve for 30 days; UpdatePlan (external, signed by vipKey) replaces the bps distribution plan; Distribute (external/internal permissionless at now >= until) pays Share (roles 6/7/8), keeperReward after 24 h grace, unallocated remainder to Treasury as plain top-up, and unused gas reserve to wallet via Excess, resetting period = null; plus all refusal exit codes.",
+  "now": 1900000000,
+  "constants": {
+    "VIP_TERM": 2592000,
+    "VIP_MIN_PAYOUTS": 25,
+    "VIP_MIN_TREASURY_BPS": 1500,
+    "MAX_VIP_PAYOUTS": 24,
+    "MAX_VIP_UPDATES": 12,
+    "VIP_PLAN_WINDOW": 3600,
+    "VIP_KEEPER_GRACE": 86400,
+    "VIP_KEEPER_FLOOR": 4,
+    "VIP_RENT_SECONDS": 5184000
+  },
+  "vipMin": "250001250",
+  "buyVipFees": "867736",
+  "updatePlanFees": "6080002",
+  "distributeExecFees": "8511744",
+  "distributeImportFees": "1433334",
+  "vipRent": "662081",
+  "buy": {
+    "wallet": "0:4444444444444444444444444444444444444444444444444444444444444444",
+    "vipPass": "0:b8d052ce2f3d534ff742e9f4319a016921c401751f9d9c72b9120d6293dac543",
+    "initialData": {
+      "boc": "te6cckEBAQEASQAAjf////2AFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QARERERERERERERERERERERERERERERERERERERERERERY/LhqA==",
+      "hash": "fc4a87e5da1689966981efdee0c34cd4501fd00e2c3772951ab1851fa25a1bcf",
+      "bits": 567,
+      "refs": 0
+    },
+    "value": "2094434969",
+    "reserve": "93567233",
+    "body": {
+      "boc": "te6cckEBAQEANQAAZUdRAIUAAAAAAAAAH0dzWUABOI6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iyH0XrrE=",
+      "hash": "66cc19f2c3972748691751c625c7d3a4a55d33545a05005e2a6ec59260ac4404",
+      "bits": 404,
+      "refs": 0,
+      "fields": {
+        "queryId": "31",
+        "amount": "2000000000",
+        "treasuryBps": 5000,
+        "vipKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c"
+      }
+    },
+    "fee": {
+      "from": "0:b8d052ce2f3d534ff742e9f4319a016921c401751f9d9c72b9120d6293dac543",
+      "to": "treasury",
+      "value": "1000000000",
+      "body": {
+        "boc": "te6cckEBAQEANgAAaEdRAFIAAAAAAAAAHwAAAABxZ0AARERERERERERERERERERERERERERERERERERERERERERcq2nN",
+        "hash": "5f710005f3301dacfdc307f37c66844e36765d366c1a8efc1c2ed192b691f572",
+        "bits": 416,
+        "refs": 0,
+        "fields": {
+          "queryId": "31",
+          "gameId": "1902592000",
+          "key": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      }
+    },
+    "state": {
+      "balance": "1093794900",
+      "data": {
+        "boc": "te6cckEBAgEAfwABjf////2AFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QARERERERERERERERERERERERERERERERERERERERERETAQBlcWdAAOpKbGPinFIKvvVQexMuxfmVR3auvr57kkIe6mkURtIsQ7msoAAAAAAAAAAAAAAEvBYsxw==",
+        "hash": "7aac7f34d47f20165d953bbed1485fc513ff8e2563a439460444bb5f19175f4e",
+        "bits": 567,
+        "refs": 1
+      },
+      "stateHash": "87abc3a139577cdd300bb9d0142971afb259287726fb808bb2df7f3d5f1234b9",
+      "fields": {
+        "network": -3,
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "wallet": "0:4444444444444444444444444444444444444444444444444444444444444444",
+        "period": {
+          "until": 1902592000,
+          "vipKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+          "escrow": "1000000000",
+          "seq": 0,
+          "planAt": 0,
+          "totalBps": 0,
+          "plan": null
+        }
+      }
+    }
+  },
+  "updatePlan": {
+    "now": 1900432000,
+    "vipKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+    "entry": {
+      "boc": "te6cckEBBAEAvQABW4AXGgpZxeeqaf7oXT6GM0AtJDiALqPzs45XIkGsUntYqG4s6AAAAAAALijJmxgBAVdRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUR9AAAAAAAAAAAEGwAIBV1JSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSBdwAAAAAAAAAAQfAAwBXYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEB9AAAAAAAAAABCEA15xRD",
+      "hash": "d0f49aa72cb3c1b4412f271a09c3b5cb71d867b6f0231499d7eaf0c9b1308055",
+      "bits": 364,
+      "refs": 1,
+      "fields": {
+        "vipPass": "0:b8d052ce2f3d534ff742e9f4319a016921c401751f9d9c72b9120d6293dac543",
+        "until": 1902592000,
+        "seq": 1,
+        "validUntil": 1900432600,
+        "plan": {
+          "dest": "5151515151515151515151515151515151515151515151515151515151515151",
+          "bps": 8000,
+          "gameId": "1",
+          "role": 6,
+          "next": {
+            "dest": "5252525252525252525252525252525252525252525252525252525252525252",
+            "bps": 1500,
+            "gameId": "1",
+            "role": 7,
+            "next": {
+              "dest": "6161616161616161616161616161616161616161616161616161616161616161",
+              "bps": 500,
+              "gameId": "1",
+              "role": 8,
+              "next": null
+            }
+          }
+        }
+      }
+    },
+    "body": {
+      "boc": "te6cckECBQEAAQQAAYhHUQCGX6+5aYndb3EFgbvjPHEcjMioeeO5XQzH821kceSBC/Uql/PEVyLQOg8JLSuuHnzrbF3D8bxJ+Hrwe0K865YEDQEBW4AXGgpZxeeqaf7oXT6GM0AtJDiALqPzs45XIkGsUntYqG4s6AAAAAAALijJmxgCAVdRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUR9AAAAAAAAAAAEGwAMBV1JSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSBdwAAAAAAAAAAQfABABXYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEB9AAAAAAAAAABCEBt6sNA",
+      "hash": "1f634d1f628ad79ffd7a162777538c1ce81e028441c4297c7d6b6404fd8ed268",
+      "bits": 544,
+      "refs": 1,
+      "fields": {
+        "signature": "5fafb96989dd6f710581bbe33c711c8cc8a879e3b95d0cc7f36d6471e4810bf52a97f3c45722d03a0f092d2bae1e7ceb6c5dc3f1bc49f87af07b42bceb96040d",
+        "entry": {
+          "vipPass": "0:b8d052ce2f3d534ff742e9f4319a016921c401751f9d9c72b9120d6293dac543",
+          "until": 1902592000,
+          "seq": 1,
+          "validUntil": 1900432600,
+          "plan": {
+            "dest": "5151515151515151515151515151515151515151515151515151515151515151",
+            "bps": 8000,
+            "gameId": "1",
+            "role": 6,
+            "next": {
+              "dest": "5252525252525252525252525252525252525252525252525252525252525252",
+              "bps": 1500,
+              "gameId": "1",
+              "role": 7,
+              "next": {
+                "dest": "6161616161616161616161616161616161616161616161616161616161616161",
+                "bps": 500,
+                "gameId": "1",
+                "role": 8,
+                "next": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "state": {
+      "balance": "1092733621",
+      "data": {
+        "boc": "te6cckECBQEAAQwAAY3////9gBUAz2qmnkpNlfRJYoEKd0Um6AlXkD7DXzyQbKrBRThekAEREREREREREREREREREREREREREREREREREREREREREwEBZXFnQADqSmxj4pxSCr71UHsTLsX5lUd2rr6+e5JCHuppFEbSLEO5rKAAAAAAFxRkqAJxDAIBV1FRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRH0AAAAAAAAAAAQbAAwFXUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlIF3AAAAAAAAAABB8AEAFdhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQH0AAAAAAAAAAEIQDSDPv0=",
+        "hash": "63b39751e5521e8ef921f0c803b54ffdd4a00e56b5d30293a8d6679ee49c9dc4",
+        "bits": 567,
+        "refs": 1
+      },
+      "stateHash": "615386b24587906569342dd97c2e96ea36653649c5ccdf2a63a5066d0c9cb688",
+      "fields": {
+        "network": -3,
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "wallet": "0:4444444444444444444444444444444444444444444444444444444444444444",
+        "period": {
+          "until": 1902592000,
+          "vipKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+          "escrow": "1000000000",
+          "seq": 1,
+          "planAt": 1900432000,
+          "totalBps": 10000,
+          "plan": {
+            "dest": "5151515151515151515151515151515151515151515151515151515151515151",
+            "bps": 8000,
+            "gameId": "1",
+            "role": 6,
+            "next": {
+              "dest": "5252525252525252525252525252525252525252525252525252525252525252",
+              "bps": 1500,
+              "gameId": "1",
+              "role": 7,
+              "next": {
+                "dest": "6161616161616161616161616161616161616161616161616161616161616161",
+                "bps": 500,
+                "gameId": "1",
+                "role": 8,
+                "next": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "distribute": {
+    "now": 1902678400,
+    "keeper": "0:7777777777777777777777777777777777777777777777777777777777777777",
+    "body": {
+      "boc": "te6cckEBAQEAKAAAS0dRAIeADu7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7wa6ax6w==",
+      "hash": "2c8a7b05c9e95633161752dd15a7d9df483be30a984f12f9a33855c717902894",
+      "bits": 299,
+      "refs": 0,
+      "fields": {
+        "keeper": "0:7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    },
+    "keeperReward": [
+      "10000050"
+    ],
+    "shares": [
+      {
+        "to": "seed1",
+        "value": "800000000",
+        "body": {
+          "boc": "te6cckEBAQEANwAAakdRAEUAAAAAcWdAAAAAAAAAAAABREREREREREREREREREREREREREREREREREREREREREQGqiIlmA==",
+          "hash": "c6821eef3bf76c949247231bc5c97d5cb962d96f017c23bb1c1714418006ebbb",
+          "bits": 424,
+          "refs": 0,
+          "fields": {
+            "queryId": "1902592000",
+            "gameId": "1",
+            "key": "4444444444444444444444444444444444444444444444444444444444444444",
+            "role": 6
+          }
+        }
+      },
+      {
+        "to": "seed2",
+        "value": "150000000",
+        "body": {
+          "boc": "te6cckEBAQEANwAAakdRAEUAAAAAcWdAAAAAAAAAAAABREREREREREREREREREREREREREREREREREREREREREQHqaFOag==",
+          "hash": "e0a85e70554fb67328899330f169574e1dda294599663ee12d4775beb313fdd1",
+          "bits": 424,
+          "refs": 0,
+          "fields": {
+            "queryId": "1902592000",
+            "gameId": "1",
+            "key": "4444444444444444444444444444444444444444444444444444444444444444",
+            "role": 7
+          }
+        }
+      },
+      {
+        "to": "ref1",
+        "value": "50000000",
+        "body": {
+          "boc": "te6cckEBAQEANwAAakdRAEUAAAAAcWdAAAAAAAAAAAABREREREREREREREREREREREREREREREREREREREREREQIjZ1dNA==",
+          "hash": "f8e27259168efb5b3280c4f2eab6d8cb5d48cd575739ab95d1a55b7059df977c",
+          "bits": 424,
+          "refs": 0,
+          "fields": {
+            "queryId": "1902592000",
+            "gameId": "1",
+            "key": "4444444444444444444444444444444444444444444444444444444444444444",
+            "role": 8
+          }
+        }
+      }
+    ],
+    "change": [
+      {
+        "op": "Excess",
+        "value": "73993199"
+      }
+    ],
+    "state": {
+      "balance": "7004006",
+      "data": {
+        "boc": "te6cckEBAQEASQAAjf////2AFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QARERERERERERERERERERERERERERERERERERERERERERY/LhqA==",
+        "hash": "fc4a87e5da1689966981efdee0c34cd4501fd00e2c3772951ab1851fa25a1bcf",
+        "bits": 567,
+        "refs": 0
+      },
+      "stateHash": "b8d052ce2f3d534ff742e9f4319a016921c401751f9d9c72b9120d6293dac543",
+      "fields": {
+        "network": -3,
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "wallet": "0:4444444444444444444444444444444444444444444444444444444444444444",
+        "period": null
+      }
+    }
+  },
+  "emptyPlanDistribute": {
+    "wallet": "0:4545454545454545454545454545454545454545454545454545454545454545",
+    "vipPass": "0:0227bb1b8a1bf4998419e8fce4f66d58361dc731c59caa4565c061d770db5ab1",
+    "now": 1905270400,
+    "treasuryTopUp": "1000000000",
+    "state": {
+      "balance": "7825876",
+      "data": {
+        "boc": "te6cckEBAQEASQAAjf////2AFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QARUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVd8TK1Q==",
+        "hash": "570ce0429357f41ad39b8cacfce067bb3aa3baa827f6b76019ded36770a3058c",
+        "bits": 567,
+        "refs": 0
+      },
+      "stateHash": "0227bb1b8a1bf4998419e8fce4f66d58361dc731c59caa4565c061d770db5ab1",
+      "fields": {
+        "network": -3,
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "wallet": "0:4545454545454545454545454545454545454545454545454545454545454545",
+        "period": null
+      }
+    }
+  },
+  "refused": [
+    {
+      "case": "wrong sender (not the pass wallet)",
+      "exitCode": 401
+    },
+    {
+      "case": "amount below vipMin()",
+      "exitCode": 407
+    },
+    {
+      "case": "treasuryBps below VIP_MIN_TREASURY_BPS (15 %)",
+      "exitCode": 407
+    },
+    {
+      "case": "value below amount + buyVipFees() + escrowReserve()",
+      "exitCode": 408
+    },
+    {
+      "case": "BuyVip while a period is open",
+      "exitCode": 435
+    },
+    {
+      "case": "Distribute before until",
+      "exitCode": 435,
+      "external": true
+    },
+    {
+      "case": "UpdatePlan with wrong signature",
+      "exitCode": 419,
+      "external": true
+    },
+    {
+      "case": "UpdatePlan for another VipPass",
+      "exitCode": 441,
+      "external": true
+    },
+    {
+      "case": "UpdatePlan with out-of-order seq",
+      "exitCode": 437,
+      "external": true
+    }
+  ]
+}

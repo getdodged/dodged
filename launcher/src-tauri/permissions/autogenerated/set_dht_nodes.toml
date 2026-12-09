@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-dht-nodes"
+description = "Enables the set_dht_nodes command without any pre-configured scope."
+commands.allow = ["set_dht_nodes"]
+
+[[permission]]
+identifier = "deny-set-dht-nodes"
+description = "Denies the set_dht_nodes command without any pre-configured scope."
+commands.deny = ["set_dht_nodes"]

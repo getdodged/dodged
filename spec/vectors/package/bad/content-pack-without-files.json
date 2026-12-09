@@ -1,0 +1,52 @@
+{
+  "case": "пак без файлов",
+  "verdict": "bad",
+  "reason": "пустой пак ничего не несёт",
+  "error": "a pack has no files",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "a.bin",
+        "size": 10,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202",
+        "pack": 0
+      }
+    ],
+    "packs": [
+      {
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+        "size": 10
+      },
+      {
+        "blake3": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+        "size": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-folder"
+description = "Enables the sources_folder command without any pre-configured scope."
+commands.allow = ["sources_folder"]
+
+[[permission]]
+identifier = "deny-sources-folder"
+description = "Denies the sources_folder command without any pre-configured scope."
+commands.deny = ["sources_folder"]

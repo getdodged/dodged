@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-release-choose"
+description = "Enables the release_choose command without any pre-configured scope."
+commands.allow = ["release_choose"]
+
+[[permission]]
+identifier = "deny-release-choose"
+description = "Denies the release_choose command without any pre-configured scope."
+commands.deny = ["release_choose"]

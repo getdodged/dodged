@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "dateLocal": "2026-11-06",
+  "scope": "Dedicated-server discovery and launcher browser; no wallet contents or TON transactions used by these checks",
+  "confirmedDefects": [
+    "The example systemd unit omitted --game-id, so the server did not start its DHT announcer.",
+    "Browser DHT lookup did not start an idle network role and silently turned startup/IPC failures into an empty list.",
+    "The UI did not poll again after its first lookup; late responses could replace the selected game's list, and query errors were hidden.",
+    "Server controls overflowed the account page at a 390px viewport."
+  ],
+  "changes": {
+    "exampleService": "--game-id 2 --dht-port 27018",
+    "networkRole": "Started on demand, without enabling the user's sharing preference; failures are distinct from an empty successful lookup.",
+    "manualFallback": "A signed manual-address response remains usable if DHT lookup failed.",
+    "browserRefresh": "Five seconds after each completed lookup, while the browser component remains open.",
+    "browserDeadlineSeconds": 10,
+    "raceHandling": "Request generations discard timed-out, unmounted and previously selected-game responses; join feedback is also scoped to the selected game.",
+    "layout": "Controls wrap within their card; no global CSS changes."
+  },
+  "ports": {
+    "gameUdp": 27016,
+    "dedicatedQueryUdp": 27017,
+    "dhtAndQueryUdp": 27018,
+    "discovery": "SHA1(dodged/v1/servers || game_id as u64 big-endian) announces the DHT socket; its signed GPSRV1 reply supplies the game port."
+  },
+  "checks": {
+    "typescriptAndVite": "passed",
+    "launcherUiFile": { "passed": 47 },
+    "newBrowserUiScenarios": { "passed": 6 },
+    "responsiveViewports": ["390x844", "800x620", "1280x900", "1920x1080"],
+    "rustServerFilter": { "passed": 4, "ignored": 1 },
+    "explicitCrossWorkspaceDhtAndSignedBeacon": {
+      "passed": 1,
+      "fixture": "Rebuilt current SERVER dzmp-net gpsrv_dht example on local loopback, then launcher dht_server_is_found_and_its_beacon_verifies.",
+      "note": "A pre-existing 05.11 example binary failed the signed query despite successful DHT discovery; rebuilding current source resolved it. No production protocol fallback was added."
+    }
+  },
+  "limits": [
+    "Local DHT and signed-beacon acceptance does not prove the new public Netcup deployment is reachable; that deployment and external test are separate.",
+    "The UI watchdog discards late IPC results; native lookup/probe deadlines bound the actual network work."
+  ]
+}

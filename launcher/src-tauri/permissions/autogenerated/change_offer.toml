@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-change-offer"
+description = "Enables the change_offer command without any pre-configured scope."
+commands.allow = ["change_offer"]
+
+[[permission]]
+identifier = "deny-change-offer"
+description = "Denies the change_offer command without any pre-configured scope."
+commands.deny = ["change_offer"]

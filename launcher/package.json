@@ -1,0 +1,36 @@
+{
+  "name": "dodged-launcher",
+  "license": "Apache-2.0 OR MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "test:ui": "playwright test",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:locales": "node scripts/check-locales.mjs",
+    "screens": "playwright test --config playwright.screens.config.ts",
+    "format": "prettier --write src tests/ui playwright.config.ts vite.config.ts package.json src-tauri/*.json src-tauri/capabilities/*.json"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.12.4",
+    "@types/qrcode": "^1.5.5",
+    "lucide-react": "1.66.0",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@tauri-apps/cli": "2.12.4",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "prettier": "3.9.10",
+    "typescript": "7.0.2",
+    "vite": "8.3.5"
+  }
+}

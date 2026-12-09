@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  Источник картинок лендинга для превью ссылок и иконок (site/README.md, «Картинки»).
+  Снимки делает Edge без окна из папки store/:
+    msedge --headless --hide-scrollbars --window-size=1200,630 --screenshot=site/brand/card.png "tools/site_card.html"
+    msedge --headless --hide-scrollbars --window-size=180,180  --screenshot=site/brand/touch-icon.png "tools/site_card.html?icon"
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DODGED card</title>
+<style>
+@font-face{font-family:"Manrope";src:url(../site/fonts/manrope-latin.woff2) format("woff2");font-weight:400 800}
+@font-face{font-family:"DotGothic16";src:url(../site/fonts/dotgothic16-latin.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{font-family:"Manrope",sans-serif;color:#f2f9ff;
+  background:
+    radial-gradient(ellipse 70% 60% at 26% 50%,rgb(95 208 255/.30),transparent 70%),
+    radial-gradient(ellipse 90% 40% at 50% 0%,rgb(46 150 255/.45),transparent 72%),
+    radial-gradient(ellipse 80% 30% at 50% 100%,rgb(60 190 255/.25),transparent 72%),
+    linear-gradient(180deg,#06306e 0%,#042256 40%,#021433 100%)}
+.card{display:grid;grid-template-columns:400px 1fr;align-items:center;gap:40px;height:100%;padding:0 80px 0 70px}
+.mark{width:400px;height:400px;filter:drop-shadow(0 26px 34px rgb(0 20 70/.6)) drop-shadow(0 0 60px rgb(95 208 255/.45))}
+.word{font-weight:800;font-size:44px;letter-spacing:-.055em;line-height:1}
+.word em{font-style:normal;color:#ff8fd0}
+h1{margin-top:26px;font-size:66px;line-height:1.08;font-weight:800;letter-spacing:-.045em}
+h1 span{display:block;padding-bottom:.08em;background:linear-gradient(180deg,#fff 0%,#eef9ff 40%,#b9e6ff 52%,#6fd3ff 78%,#c9efff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pix{margin-top:34px;display:flex;align-items:center;gap:14px;font-family:"DotGothic16",monospace;font-size:20px;letter-spacing:.08em;color:#86add4}
+.pix img{height:34px}
+/* ?icon — знак на фоне страницы, для apple-touch-icon */
+.icon body{background:#021433}
+.icon .card{display:block;padding:0}
+.icon .card>div{display:none}
+.icon .mark{width:180px;height:180px;filter:none}
+.icon,.icon body{width:180px;height:180px}
+</style>
+<script>if (location.search === "?icon") document.documentElement.className = "icon";</script>
+</head>
+<body>
+<div class="card">
+  <img class="mark" src="../site/brand/dodged-mark.svg" alt="">
+  <div>
+    <div class="word">dodged<em>.</em></div>
+    <h1>Games straight<span>from creators.</span></h1>
+    <div class="pix">OPEN SOURCE ✦ WINDOWS ✦ POWERED BY <img src="../site/brand/ton.svg" alt="TON"></div>
+  </div>
+</div>
+</body>
+</html>

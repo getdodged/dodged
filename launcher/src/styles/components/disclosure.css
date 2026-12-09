@@ -1,0 +1,26 @@
+/*
+ * Раскрытие: <details><summary>Название</summary>…</details> — без класса.
+ * Название нажимается по ширине своего текста; содержимое идёт под ним
+ * с шагом 12. В названии бывают чипы.
+ *   .detail-card.strip   тонкая полоса-раскрытие: карточка с полями 12 сверху
+ *                        и снизу — сама <details> или блок с раскрытием внутри
+ */
+summary {
+  width: fit-content;
+  border-radius: var(--r-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+summary::marker {
+  color: var(--ink-3);
+}
+summary > .chip {
+  margin: 2px 0 2px var(--s-8);
+  vertical-align: middle;
+}
+details > * + * {
+  margin-top: var(--s-12);
+}
+.detail-card.strip {
+  padding-block: var(--s-12);
+}

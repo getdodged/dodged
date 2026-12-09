@@ -1,0 +1,38 @@
+{
+  "spec": "docs/open-protocol-v1.md §5.2",
+  "contentKey": "SHA-1(\"dodged/content/2\u0000\" ‖ R), R = manifestHash, the release root",
+  "serverKey": "SHA-1(\"dodged/servers/2\u0000\" ‖ G), G = GameKey",
+  "note": "Computed with Python hashlib, independently of the Rust code. Mainline DHT (BEP 5) keys of 20 bytes; a node announces the release root with implied_port = 1.",
+  "content": [
+    {
+      "root": "0000000000000000000000000000000000000000000000000000000000000000",
+      "key": "6af48d316945e580f344167a29d01d391628e575"
+    },
+    {
+      "root": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "key": "320d9cd70b7f58c19b3b4704acb69e3cc85f1882"
+    },
+    {
+      "root": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "key": "5a670fa74e33fa07f0a192dca95ce3738f63e9f0"
+    },
+    {
+      "root": "1009be229b483338443dd3ab6114d1fc913b347be5bea185803ffa3d292c8ee6",
+      "key": "8f8a535cc5828d3ad22410ef7eeaa42a5991c6c3"
+    }
+  ],
+  "servers": [
+    {
+      "gameKey": "0000000000000000000000000000000000000000000000000000000000000000",
+      "key": "a03123dd81654595d968bfb10a93b8d68a3bb56c"
+    },
+    {
+      "gameKey": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "key": "9e1312e5573e84660dd95713f06bab3092fb2c1a"
+    },
+    {
+      "gameKey": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "key": "2a529351d4200a258d8bf17b0922e8e7db2ab283"
+    }
+  ]
+}

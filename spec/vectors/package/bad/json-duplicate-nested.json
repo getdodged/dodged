@@ -1,0 +1,28 @@
+{
+  "case": "повтор имени поля внутри страницы",
+  "verdict": "bad",
+  "reason": "I-JSON на любой глубине",
+  "error": "duplicate member",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "manifestText": "{\"format\":3,\"kind\":\"game\",\"gameKey\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"version\":\"1.0.0\",\"requires\":[\"native-windows-x64/1\"],\"permissions\":{\"internet\":false,\"lan\":false,\"clipboard\":false},\"page\":{\"title\":\"A\",\"title\":\"B\"},\"payload\":{\"entrypoint\":\"Game.exe\",\"content\":{\"blake3\":\"3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d\",\"size\":100}}}"
+}

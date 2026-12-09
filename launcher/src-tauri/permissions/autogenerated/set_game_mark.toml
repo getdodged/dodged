@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-game-mark"
+description = "Enables the set_game_mark command without any pre-configured scope."
+commands.allow = ["set_game_mark"]
+
+[[permission]]
+identifier = "deny-set-game-mark"
+description = "Denies the set_game_mark command without any pre-configured scope."
+commands.deny = ["set_game_mark"]

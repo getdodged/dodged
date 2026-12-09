@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preferences-libraries"
+description = "Enables the preferences_libraries command without any pre-configured scope."
+commands.allow = ["preferences_libraries"]
+
+[[permission]]
+identifier = "deny-preferences-libraries"
+description = "Denies the preferences_libraries command without any pre-configured scope."
+commands.deny = ["preferences_libraries"]

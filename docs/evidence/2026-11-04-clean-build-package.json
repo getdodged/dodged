@@ -1,0 +1,67 @@
+{
+  "baseCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+  "sourcePatchSha256": "46ea3d88dc670fd10be66cd18ed62c6b9c9cef2918064f5985c00e462c36a787",
+  "buildInputFingerprint": "27c2cefa3099ddf9aca7c0c05a238dff7fca7e9824d4ae9f9412ea0099c2e766",
+  "buildReceiptFingerprint": "d17558f35cd42df56c03f6194ab8a53665e1e0923338fe898894e02458ab7dac",
+  "patchedFiles": [
+    "SConstruct",
+    "core/extension/gdextension_manager.cpp",
+    "core/os/os.cpp",
+    "core/os/os.h",
+    "main/main.cpp",
+    "platform/windows/gl_manager_windows_native.cpp"
+  ],
+  "runtimeSecurity": "development_unrestricted",
+  "delta": {
+    "operations": 220,
+    "copiedBytes": 2433024,
+    "dataBytes": 79734784
+  },
+  "sourceBytes": 109268480,
+  "resultBytes": 82167808,
+  "compressedPatchBytes": 23887016,
+  "decodedPatchBytes": 79737732,
+  "runtimeNotices": {
+    "file": "licenses/DODGED-Player-THIRD-PARTY.txt",
+    "size": 15114,
+    "sha256": "1107a44ebd657c190741c3e904cbf3852cd5d165306c7b427873ef85f8b678dc"
+  },
+  "firstDownloadBytesWithoutLauncher": 37890306,
+  "roundTripByteIdentical": true,
+  "manifest": {
+    "schemaVersion": 1,
+    "releaseId": "dodged-godot-4.7.2-dev.2-windows-x64",
+    "channel": "local-development",
+    "godotVersion": "4.7.2-stable",
+    "runtimeSecurity": "development_unrestricted",
+    "source": {
+      "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz",
+      "archiveSize": 1281349702,
+      "archiveSha256": "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011",
+      "rangeStart": 1243455810,
+      "rangeLength": 37890306,
+      "compression": "deflate",
+      "fileName": "templates/windows_release_x86_64.exe",
+      "size": 109268480,
+      "compressedSha256": "7c34e5082ce8b686cfb52c37f7490419c1bfab8666cce19efb9c47308d976ae1",
+      "sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+    },
+    "patch": {
+      "format": "gpd1-zstd",
+      "file": "godot-dev.gpd.zst",
+      "size": 23887016,
+      "sha256": "ecca6555bee9af52235dba4c77aa1d1ed24f2182049518214c466de1946121aa",
+      "decodedSize": 79737732
+    },
+    "result": {
+      "fileName": "dodged-player.exe",
+      "size": 82167808,
+      "sha256": "dbf5ccbc90d12b71f5b07015ce00a3bd13dcd49aca966725ee76d4378ea504bb"
+    },
+    "fixture": {
+      "file": "bootstrap-demo.pck",
+      "size": 6888,
+      "sha256": "bb1300d086df19a41aab3a96a2a290448d979c238816fffc3be05217260f00fa"
+    }
+  }
+}

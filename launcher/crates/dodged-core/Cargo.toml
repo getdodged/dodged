@@ -1,0 +1,27 @@
+[package]
+name = "dodged-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+blake3 = { workspace = true, features = ["rayon"] }
+dodged-ipc = { path = "../dodged-ipc" }
+dodged-package = { path = "../dodged-package" }
+dodged-roles = { path = "../dodged-roles" }
+dodged-sdk-proto = { path = "../dodged-sdk-proto" }
+dirs = "6"
+fs2 = "0.4"
+hex = "0.4"
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+dodged-sdk-proto = { path = "../dodged-sdk-proto", features = ["ticket"] }
+dodged-wallet = { path = "../dodged-wallet" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Isolation", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Registry", "Win32_Storage_FileSystem"] }

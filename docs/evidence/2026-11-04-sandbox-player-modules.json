@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-04T14:32:18+00:00",
+  "fixture": "player-modules",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 4568,
+    "sha256": "2bc6795159b42d04593f853c513160fc20249fba43490f1a93c97df38c567cae"
+  },
+  "probe": {
+    "file": "sandbox_probe.exe",
+    "sha256": "18cb7d514943b639d72c61ca54ede83a2bddb59af9ca3d07d89bd7801b763ed9"
+  },
+  "runs": {
+    "headless": {
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-modules-20261104T143200025941Z/sandbox-headless/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382763253738727,
+        "elapsedMs": 653,
+        "exitCode": 0,
+        "fixture": "player-modules",
+        "pid": 15996,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "headless",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-modules-20261104T143200025941Z\\sandbox-headless"
+    },
+    "vulkan": {
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-modules-20261104T143200025941Z/sandbox-vulkan/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382763271556495,
+        "elapsedMs": 3825,
+        "exitCode": 0,
+        "fixture": "player-modules",
+        "pid": 13104,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "vulkan",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-modules-20261104T143200025941Z\\sandbox-vulkan"
+    },
+    "d3d12": {
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "d3d12/forward_plus",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-modules-20261104T143200025941Z/sandbox-d3d12/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382763321667832,
+        "elapsedMs": 3573,
+        "exitCode": 0,
+        "fixture": "player-modules",
+        "pid": 9300,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "d3d12",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-modules-20261104T143200025941Z\\sandbox-d3d12"
+    },
+    "opengl3": {
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "opengl3/gl_compatibility",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-modules-20261104T143200025941Z/sandbox-opengl3/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382763369141383,
+        "elapsedMs": 1908,
+        "exitCode": 0,
+        "fixture": "player-modules",
+        "pid": 5472,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "opengl3",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-modules-20261104T143200025941Z\\sandbox-opengl3"
+    }
+  },
+  "passed": true
+}

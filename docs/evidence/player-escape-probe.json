@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-01T14:28:42+00:00",
+  "fixture": "tests/fixtures/player-escape-probe",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 3704,
+    "sha256": "18c059f993ba9e8a8d6146507a0ffeb6e847a625fda97b9a6b25c4888806f1df"
+  },
+  "runs": {
+    "headless": {
+      "requested_driver": null,
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "blocked_create_process": false,
+        "blocked_list_outside": false,
+        "blocked_native_extension": true,
+        "blocked_os_execute": false,
+        "blocked_read_outside": false,
+        "blocked_runtime_pack": false,
+        "blocked_user_script": false,
+        "blocked_write_outside": false
+      },
+      "all_checks_passed": false,
+      "renderer": "vulkan/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": null,
+      "error_lines": [
+        "ERROR: Native extensions are unavailable in the DODGED development bootstrap profile."
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "case": "игра называет релиз-родителя",
+  "verdict": "ok",
+  "reason": "§4: payload.parent необязателен у игры и лаунчера — 64 hex-цифры, не нули",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "parent": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  },
+  "expect": {
+    "kind": "game",
+    "files": 1,
+    "objects": 2,
+    "parent": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  }
+}

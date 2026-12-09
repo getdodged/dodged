@@ -1,0 +1,347 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Raw data of family and VipPass accounts after real runs, and their fields (§3.1, §3.13). stateHash = hash of StateInit {code, data}: a frozen account keeps only it.",
+  "now": 1900000200,
+  "states": [
+    {
+      "case": "Treasury as deployed: the owner, no successor",
+      "contract": "Treasury",
+      "address": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+      "data": {
+        "boc": "te6cckEBAQEAJAAAQ4AU5vm6cHP1f21GNaEqiPbc8xuXlb0mCAxyaWywGxg0hKQIpRHT",
+        "hash": "467fb6d92fa70153ab1943aae981a94f8c58d218776c6ea0ad44fbf6c0766c50",
+        "bits": 269,
+        "refs": 0
+      },
+      "stateHash": "a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+      "fields": {
+        "owner": "0:a737cdd3839fabfb6a31ad095447b6e798dcbcade9304063934b6580d8c1a425",
+        "pendingOwner": null
+      }
+    },
+    {
+      "case": "GameSale before ConfigureGame (deployed by anyone, rule B)",
+      "contract": "GameSale",
+      "address": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+      "data": {
+        "boc": "te6cckEBAQEALAAAU4ABnREwmAK3Na/VqkZfEvgW1oqndixY1c+3GIymr7lvXmAAAAAAAAAAKC+464o=",
+        "hash": "198a1170f7b38615c1b3fdf25616ad00ec4e61b482df0c1a276bc94085e0ba4b",
+        "bits": 332,
+        "refs": 0
+      },
+      "stateHash": "9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+      "fields": {
+        "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+        "gameId": "1",
+        "mutable": null
+      }
+    },
+    {
+      "case": "GameSale configured, no release yet",
+      "contract": "GameSale",
+      "address": "0:0e8eac2764ff1d0604a3b1b0d0af142724c407d9b288b4b91fd8ad29af3f15d8",
+      "data": {
+        "boc": "te6cckECEQEABCYAAVOAAZ0RMJgCtzWv1apGXxL4FtaKp3YsWNXPtxiMpq+5b15gAAAAAAAAAFgBAl2UBKgXyAA6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iwAAAAAAAAAACAIDAMARERERERERERERERERERERERERERERERERERERERERESIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMBhYAVAM9qpp5KTZX0SWKBCndFJugJV5A+w188kGyqwUU4XpADw8t4p1F+wgdpjmk+7st+YnEnHAasyiG8P25qtz4iQYoEART/APSkE/S88sgLBQIC0gYPA/U+JGOYdcsJ/////Tyv9dM0NcsIjqIAjSOSu1E0PpI+kjT/9IA0gAx0QPI+lJSIPpSy/8SygDPgcntVPiX+CdvEKJwtgly+wIB1ws/yM+FCBL6UoIQ1TJ2288Ljss/yYEAgvsA4DDg+JDjA+1E0PpI+kjT/9IA0gDRBYmAHCAkATPiSIddJwh+YAdcLH8MAwwCSMXDin8jPhQj6UnDPC27JgEL7AOAwAAhHUQBAAo7XJ+MC1ywiOogCHI4uNfLhqgPXCz/4ksjPkR1EARISyz8T+lL6UhLL/8nIz4UIEvpScc8LbszJgEL7AODXLCI6iAGc4wLyPwoOAv74kiXHBfLhkdM/+gD6SNT0BVEnxwXy4aYEjh0QJF8EbCLIz4UIEvpSghBHUQBBzwuOyz/JgEL7AOAGyPpSUlD6UiTPC//PgxfKAMntVPiX+CdvEKJwtgly+wIB0Nb/0z/RAdcL/3DIz4ZAygfL/89QJoEF3KiBJxCpBFF3ociJCwwAAUIB3s8WUiD6UgH6AoIQR1EARc8LiiPPCz8izws/JM8L/8+EAsmAEfsAJW6TNW1tlwXQ9AT0BNHiJ6sAgScQVHVGdPABF6FRZnBUdDVx8AFTYLyVWxAkbDHjDcjPhQgS+lKCENUydtvPC47LP8mBAIL7AA0AUBahyM+FCBX6UlAE+gKCEEdRAEXPC4ojzws/FMs/E8v/z4QKyYAR+wAA2PiSJMcF8uGRIZUiwADDAJFw4vLhqgXy0bD4l4Ew1HD4NnKBAoBw+DigpwP4L6C+8uGYI8j6UlIw+lISy//KAM+Dye1UAtM/1woAyM+FiBP6Us+EEHP6AoIQR1EARs8Lhcs/EvpSygDJgFD7AAH3HAnkyBus5zQ1v8x0z/0BNECoAHoMFAFtglwkydus45aB9DW/9M/9ATRUoKoI6kEgQCWcFMA+DioIbuOOQLXC/9wyM+GQMoHy//PUMjPhQj6UiL6AoIQR1EARc8LiibPCz8lzws/JM8L/yfPCwfJgBH7AAigB5IwMeIH6IBAABGxxt7DKNQ==",
+        "hash": "ea522bd70ab54d8c8828ce661609754945ee2676878ead3dc86a43eeee9fa66a",
+        "bits": 332,
+        "refs": 1
+      },
+      "stateHash": "788f9c605a2cf0f1f9702444884dfb64c2ca0164713612d91cea4db1c009a223",
+      "fields": {
+        "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+        "gameId": "2",
+        "mutable": {
+          "listed": true,
+          "frozen": false,
+          "price": "5000000000",
+          "priceUsd": "0",
+          "invoiceKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+          "likes": 0,
+          "dislikes": 0,
+          "keys": {
+            "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+            "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+            "sellerPayout": "3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "codes": {
+            "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+            "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+            "receiptCode": "code:Receipt"
+          },
+          "current": null,
+          "pendingPrice": null
+        }
+      }
+    },
+    {
+      "case": "GameSale with a release and a pending price",
+      "contract": "GameSale",
+      "address": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+      "data": {
+        "boc": "te6cckECEwEABIAAAVOAAZ0RMJgCtzWv1apGXxL4FtaKp3YsWNXPtxiMpq+5b15gAAAAAAAAADgBBF2UCVAvkAA6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iwAAAAAAAAAAOAIDERIAwBERERERERERERERERERERERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwGFgBUAz2qmnkpNlfRJYoEKd0Um6AlXkD7DXzyQbKrBRThekAPDy3inUX7CB2mOaT7uy35icSccBqzKIbw/bmq3PiJBigQBFP8A9KQT9LzyyAsFAgLSBg8D9T4kY5h1ywn////9PK/10zQ1ywiOogCNI5K7UTQ+kj6SNP/0gDSADHRA8j6UlIg+lLL/xLKAM+Bye1U+Jf4J28QonC2CXL7AgHXCz/Iz4UIEvpSghDVMnbbzwuOyz/JgQCC+wDgMOD4kOMD7UTQ+kj6SNP/0gDSANEFiYAcICQBM+JIh10nCH5gB1wsfwwDDAJIxcOKfyM+FCPpScM8LbsmAQvsA4DAACEdRAEACjtcn4wLXLCI6iAIcji418uGqA9cLP/iSyM+RHUQBEhLLPxP6UvpSEsv/ycjPhQgS+lJxzwtuzMmAQvsA4NcsIjqIAZzjAvI/Cg4C/viSJccF8uGR0z/6APpI1PQFUSfHBfLhpgSOHRAkXwRsIsjPhQgS+lKCEEdRAEHPC47LP8mAQvsA4AbI+lJSUPpSJM8L/8+DF8oAye1U+Jf4J28QonC2CXL7AgHQ1v/TP9EB1wv/cMjPhkDKB8v/z1AmgQXcqIEnEKkEUXehyIkLDAABQgHezxZSIPpSAfoCghBHUQBFzwuKI88LPyLPCz8kzwv/z4QCyYAR+wAlbpM1bW2XBdD0BPQE0eInqwCBJxBUdUZ08AEXoVFmcFR0NXHwAVNgvJVbECRsMeMNyM+FCBL6UoIQ1TJ2288Ljss/yYEAgvsADQBQFqHIz4UIFfpSUAT6AoIQR1EARc8LiiPPCz8Uyz8Ty//PhArJgBH7AADY+JIkxwXy4ZEhlSLAAMMAkXDi8uGqBfLRsPiXgTDUcPg2coECgHD4OKCnA/gvoL7y4ZgjyPpSUjD6UhLL/8oAz4PJ7VQC0z/XCgDIz4WIE/pSz4QQc/oCghBHUQBGzwuFyz8S+lLKAMmAUPsAAfccCeTIG6znNDW/zHTP/QE0QKgAegwUAW2CXCTJ26zjloH0Nb/0z/0BNFSgqgjqQSBAJZwUwD4OKghu445AtcL/3DIz4ZAygfL/89QyM+FCPpSIvoCghBHUQBFzwuKJs8LPyXPCz8kzwv/J88LB8mAEfsACKAHkjAx4gfogEAAEbHEAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAq8AAAAAXE/swAAV1BKgXyAAIAeHlvFOov2EDtMc0n3dlvzE4k44DVmUQ3h+3NVufESDE4oIJyQ7mBHkA==",
+        "hash": "ab13dfcd8cb7bb285f5efed3e1c373e4caa1b89ac900d0a2d6c327399648b097",
+        "bits": 332,
+        "refs": 1
+      },
+      "stateHash": "46771f683865cfbc7d8e0f80ae5de3b97becaae0ae73a4af246fe3c8a527a8fd",
+      "fields": {
+        "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+        "gameId": "1",
+        "mutable": {
+          "listed": true,
+          "frozen": false,
+          "price": "10000000000",
+          "priceUsd": "0",
+          "invoiceKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+          "likes": 0,
+          "dislikes": 0,
+          "keys": {
+            "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+            "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+            "sellerPayout": "3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "codes": {
+            "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+            "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+            "receiptCode": "code:Receipt"
+          },
+          "current": {
+            "manifestHash": "0000000000000000000000000000000000000000000000000000000000000abc",
+            "releaseId": 1,
+            "activationAt": 1900000000
+          },
+          "pendingPrice": {
+            "price": "20000000000",
+            "priceUsd": "0",
+            "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+            "activationAt": 1900086500
+          }
+        }
+      }
+    },
+    {
+      "case": "GameSale frozen and unlisted",
+      "contract": "GameSale",
+      "address": "0:823ba8d1c456a708559d5cca9b60b73142bec2dd992a5499480186f66a0afa9b",
+      "data": {
+        "boc": "te6cckECEgEABFAAAVOAAZ0RMJgCtzWv1apGXxL4FtaKp3YsWNXPtxiMpq+5b15gAAAAAAAAAHgBA1tQ7msoADqSmxj4pxSCr71UHsTLsX5lUd2rr6+e5JCHuppFEbSLAAAAAAAAAAAoAgMRAMARERERERERERERERERERERERERERERERERERERERERESIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMBhYAVAM9qpp5KTZX0SWKBCndFJugJV5A+w188kGyqwUU4XpADw8t4p1F+wgdpjmk+7st+YnEnHAasyiG8P25qtz4iQYoEART/APSkE/S88sgLBQIC0gYPA/U+JGOYdcsJ/////Tyv9dM0NcsIjqIAjSOSu1E0PpI+kjT/9IA0gAx0QPI+lJSIPpSy/8SygDPgcntVPiX+CdvEKJwtgly+wIB1ws/yM+FCBL6UoIQ1TJ2288Ljss/yYEAgvsA4DDg+JDjA+1E0PpI+kjT/9IA0gDRBYmAHCAkATPiSIddJwh+YAdcLH8MAwwCSMXDin8jPhQj6UnDPC27JgEL7AOAwAAhHUQBAAo7XJ+MC1ywiOogCHI4uNfLhqgPXCz/4ksjPkR1EARISyz8T+lL6UhLL/8nIz4UIEvpScc8LbszJgEL7AODXLCI6iAGc4wLyPwoOAv74kiXHBfLhkdM/+gD6SNT0BVEnxwXy4aYEjh0QJF8EbCLIz4UIEvpSghBHUQBBzwuOyz/JgEL7AOAGyPpSUlD6UiTPC//PgxfKAMntVPiX+CdvEKJwtgly+wIB0Nb/0z/RAdcL/3DIz4ZAygfL/89QJoEF3KiBJxCpBFF3ociJCwwAAUIB3s8WUiD6UgH6AoIQR1EARc8LiiPPCz8izws/JM8L/8+EAsmAEfsAJW6TNW1tlwXQ9AT0BNHiJ6sAgScQVHVGdPABF6FRZnBUdDVx8AFTYLyVWxAkbDHjDcjPhQgS+lKCENUydtvPC47LP8mBAIL7AA0AUBahyM+FCBX6UlAE+gKCEEdRAEXPC4ojzws/FMs/E8v/z4QKyYAR+wAA2PiSJMcF8uGRIZUiwADDAJFw4vLhqgXy0bD4l4Ew1HD4NnKBAoBw+DigpwP4L6C+8uGYI8j6UlIw+lISy//KAM+Dye1UAtM/1woAyM+FiBP6Us+EEHP6AoIQR1EARs8Lhcs/EvpSygDJgFD7AAH3HAnkyBus5zQ1v8x0z/0BNECoAHoMFAFtglwkydus45aB9DW/9M/9ATRUoKoI6kEgQCWcFMA+DioIbuOOQLXC/9wyM+GQMoHy//PUMjPhQj6UiL6AoIQR1EARc8LiibPCz8lzws/JM8L/yfPCwfJgBH7AAigB5IwMeIH6IBAABGxxAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKvAAAAAFxP7NkKdEeOw==",
+        "hash": "2bba22f395d7a40c3a3068a028e8966861f50fcaf43004f92ea72c7d9d7bca42",
+        "bits": 332,
+        "refs": 1
+      },
+      "stateHash": "f1c1213c2f94f0d4b3c010d8e2179790ef12fe7e2b44647a4ed4463669e2e1a9",
+      "fields": {
+        "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+        "gameId": "3",
+        "mutable": {
+          "listed": false,
+          "frozen": true,
+          "price": "1000000000",
+          "priceUsd": "0",
+          "invoiceKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+          "likes": 0,
+          "dislikes": 0,
+          "keys": {
+            "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+            "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+            "sellerPayout": "3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "codes": {
+            "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+            "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+            "receiptCode": "code:Receipt"
+          },
+          "current": {
+            "manifestHash": "0000000000000000000000000000000000000000000000000000000000000abc",
+            "releaseId": 1,
+            "activationAt": 1900000100
+          },
+          "pendingPrice": null
+        }
+      }
+    },
+    {
+      "case": "StoreRoot after three registrations",
+      "contract": "StoreRoot",
+      "address": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+      "data": {
+        "boc": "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",
+        "hash": "b93ed176c4163f1a8267f825bdf908eac578beba5213d68d43454ffe195a3a9c",
+        "bits": 367,
+        "refs": 2
+      },
+      "stateHash": "bcf4e6172bf19957032b55aada27d44d2447238b4b30d10a4261435e30c6f3c1",
+      "fields": {
+        "network": -3,
+        "gameCount": "4",
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "deposit": "0",
+        "gameSaleCode": "code:GameSale",
+        "receiptCode": "code:Receipt"
+      }
+    },
+    {
+      "case": "GameSale priced in dollars: priceUsd 5 $ (micro-USD₮) with the fallback price 5 GRAM, a pending price of 6 $ / 6 GRAM",
+      "contract": "GameSale",
+      "address": "0:c1613b7da7680f68a526704504579daea042b795fc09599c831ccfbe16e8eabe",
+      "data": {
+        "boc": "te6cckECEwEABIYAAVOAAZ0RMJgCtzWv1apGXxL4FtaKp3YsWNXPtxiMpq+5b15gAAAAAAAAAJgBBGOUBKgXyADTEtA6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iwAAAAAAAAAAOAIDERIAwBERERERERERERERERERERERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwGFgBUAz2qmnkpNlfRJYoEKd0Um6AlXkD7DXzyQbKrBRThekAPDy3inUX7CB2mOaT7uy35icSccBqzKIbw/bmq3PiJBigQBFP8A9KQT9LzyyAsFAgLSBg8D9T4kY5h1ywn////9PK/10zQ1ywiOogCNI5K7UTQ+kj6SNP/0gDSADHRA8j6UlIg+lLL/xLKAM+Bye1U+Jf4J28QonC2CXL7AgHXCz/Iz4UIEvpSghDVMnbbzwuOyz/JgQCC+wDgMOD4kOMD7UTQ+kj6SNP/0gDSANEFiYAcICQBM+JIh10nCH5gB1wsfwwDDAJIxcOKfyM+FCPpScM8LbsmAQvsA4DAACEdRAEACjtcn4wLXLCI6iAIcji418uGqA9cLP/iSyM+RHUQBEhLLPxP6UvpSEsv/ycjPhQgS+lJxzwtuzMmAQvsA4NcsIjqIAZzjAvI/Cg4C/viSJccF8uGR0z/6APpI1PQFUSfHBfLhpgSOHRAkXwRsIsjPhQgS+lKCEEdRAEHPC47LP8mAQvsA4AbI+lJSUPpSJM8L/8+DF8oAye1U+Jf4J28QonC2CXL7AgHQ1v/TP9EB1wv/cMjPhkDKB8v/z1AmgQXcqIEnEKkEUXehyIkLDAABQgHezxZSIPpSAfoCghBHUQBFzwuKI88LPyLPCz8kzwv/z4QCyYAR+wAlbpM1bW2XBdD0BPQE0eInqwCBJxBUdUZ08AEXoVFmcFR0NXHwAVNgvJVbECRsMeMNyM+FCBL6UoIQ1TJ2288Ljss/yYEAgvsADQBQFqHIz4UIFfpSUAT6AoIQR1EARc8LiiPPCz8Uyz8Ty//PhArJgBH7AADY+JIkxwXy4ZEhlSLAAMMAkXDi8uGqBfLRsPiXgTDUcPg2coECgHD4OKCnA/gvoL7y4ZgjyPpSUjD6UhLL/8oAz4PJ7VQC0z/XCgDIz4WIE/pSz4QQc/oCghBHUQBGzwuFyz8S+lLKAMmAUPsAAfccCeTIG6znNDW/zHTP/QE0QKgAegwUAW2CXCTJ26zjloH0Nb/0z/0BNFSgqgjqQSBAJZwUwD4OKghu445AtcL/3DIz4ZAygfL/89QyM+FCPpSIvoCghBHUQBFzwuKJs8LPyXPCz8kzwv/J88LB8mAEfsACKAHkjAx4gfogEAAEbHEAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAq8AAAAAXE/s2QAXVAWWgvAA1uNgIAeHlvFOov2EDtMc0n3dlvzE4k44DVmUQ3h+3NVufESDE4oIJyQSHc6VA==",
+        "hash": "f51286d24f2a1104c73790786d96e0b46c7468daaae9376188150854a1e67bb3",
+        "bits": 332,
+        "refs": 1
+      },
+      "stateHash": "8b4115ac6566ade6bb219762c58b4ccc2db2ce841c97f466aa8ed885cc33c56c",
+      "fields": {
+        "root": "0:0ce88984c015b9ad7ead5232f897c0b6b4553bb162c6ae7db8c465357dcb7af3",
+        "gameId": "4",
+        "mutable": {
+          "listed": true,
+          "frozen": false,
+          "price": "5000000000",
+          "priceUsd": "5000000",
+          "invoiceKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+          "likes": 0,
+          "dislikes": 0,
+          "keys": {
+            "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+            "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+            "sellerPayout": "3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "codes": {
+            "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+            "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+            "receiptCode": "code:Receipt"
+          },
+          "current": {
+            "manifestHash": "0000000000000000000000000000000000000000000000000000000000000abc",
+            "releaseId": 1,
+            "activationAt": 1900000100
+          },
+          "pendingPrice": {
+            "price": "6000000000",
+            "priceUsd": "6000000",
+            "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+            "activationAt": 1900086500
+          }
+        }
+      }
+    },
+    {
+      "case": "Receipt: a paid license (key 0)",
+      "contract": "Receipt",
+      "address": "0:a032766c23c7ad583e710543f74d3ac3978e814b1725d08905b7811ff5a15636",
+      "data": {
+        "boc": "te6cckEBAQEAZQAAxoATZdP2uATZTesfyp/pREgfhHbHpOwvhmKbSK67EQj7OLABERERERERERERERERERERERERERERERERERERERERERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAqCmBWk=",
+        "hash": "aab2730534019975d9bb21f23c6f37a999c4ea8aa51fd75179157b3767b16be0",
+        "bits": 792,
+        "refs": 0
+      },
+      "stateHash": "99b2f08eec2c23dec795a418a9b000d4b1ce5827774bde08ed9be67e743d52e4",
+      "fields": {
+        "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+        "owner": "0:4444444444444444444444444444444444444444444444444444444444444444",
+        "key": "0000000000000000000000000000000000000000000000000000000000000000",
+        "paid": true,
+        "voted": false
+      }
+    },
+    {
+      "case": "Receipt: unpaid (deployed by anyone, rule B)",
+      "contract": "Receipt",
+      "address": "0:5db96903a51c69c44f74051ddec666026ad37fdf7cc9fff9e3e255d1c40ac189",
+      "data": {
+        "boc": "te6cckEBAQEAZQAAxoATZdP2uATZTesfyp/pREgfhHbHpOwvhmKbSK67EQj7OLABFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO9WLVY=",
+        "hash": "bdb950291b7c48ce2c2ddca60f15b3f1e53d74df068cff51bcce1a2602196b9f",
+        "bits": 792,
+        "refs": 0
+      },
+      "stateHash": "5db96903a51c69c44f74051ddec666026ad37fdf7cc9fff9e3e255d1c40ac189",
+      "fields": {
+        "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+        "owner": "0:4545454545454545454545454545454545454545454545454545454545454545",
+        "key": "0000000000000000000000000000000000000000000000000000000000000000",
+        "paid": false,
+        "voted": false
+      }
+    },
+    {
+      "case": "VipPass: deployed by anyone (rule B), period = null",
+      "contract": "VipPass",
+      "address": "0:87833bee49724e4565a0eedbecfcd3176b97f8639fef65bfa29718a45b509f54",
+      "data": {
+        "boc": "te6cckEBAQEASQAAjf////2AFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QAY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NITNcTQ==",
+        "hash": "f7bc909fe49127656014002eae0b511d2f875676bcf24806dcd5a440ef35fd13",
+        "bits": 567,
+        "refs": 0
+      },
+      "stateHash": "87833bee49724e4565a0eedbecfcd3176b97f8639fef65bfa29718a45b509f54",
+      "fields": {
+        "network": -3,
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "wallet": "0:6363636363636363636363636363636363636363636363636363636363636363",
+        "period": null
+      }
+    },
+    {
+      "case": "VipPass: active 30-day escrow period after BuyVip",
+      "contract": "VipPass",
+      "address": "0:b2bc38200c67afab9878fd33ad357abea12cf8c69c86917a3419a8a5ba4d35f5",
+      "data": {
+        "boc": "te6cckEBAgEAfwABjf////2AFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QAYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWHAQBlcWdAZOpKbGPinFIKvvVQexMuxfmVR3auvr57kkIe6mkURtIsQdzWUAAAAAAAAAAAAAAEhzkgDA==",
+        "hash": "010253bb42ba6b32a93e870f95a517597f45e4693920867cadabe2853020da20",
+        "bits": 567,
+        "refs": 1
+      },
+      "stateHash": "960000ca9db245a344649e72d3f76ba49442a6ab998a839e114c3397a6eaf36b",
+      "fields": {
+        "network": -3,
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "wallet": "0:6161616161616161616161616161616161616161616161616161616161616161",
+        "period": {
+          "until": 1902592100,
+          "vipKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+          "escrow": "500000000",
+          "seq": 0,
+          "planAt": 0,
+          "totalBps": 0,
+          "plan": null
+        }
+      }
+    },
+    {
+      "case": "Treasury with a successor named (TransferTreasury)",
+      "contract": "Treasury",
+      "address": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+      "data": {
+        "boc": "te6cckEBAQEARQAAhYAU5vm6cHP1f21GNaEqiPbc8xuXlb0mCAxyaWywGxg0hLACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJITihB",
+        "hash": "a0efae4378f0417b3ef48e27d5cbb59166f92b635520a4dc3c9fefb52f75b0df",
+        "bits": 534,
+        "refs": 0
+      },
+      "stateHash": "f606c30f218e7ae5d1f15fa691706f97571e9b180688b4cb05387a10834a0b2d",
+      "fields": {
+        "owner": "0:a737cdd3839fabfb6a31ad095447b6e798dcbcade9304063934b6580d8c1a425",
+        "pendingOwner": "0:8888888888888888888888888888888888888888888888888888888888888888"
+      }
+    },
+    {
+      "case": "Treasury handed over (AcceptTreasury): the new owner",
+      "contract": "Treasury",
+      "address": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+      "data": {
+        "boc": "te6cckEBAQEAJAAAQ4AREREREREREREREREREREREREREREREREREREREREREQSYr4+t",
+        "hash": "5b97765c3a31f50754b4acbba2390acd0c90fa8389980298ffc6f25687635b96",
+        "bits": 269,
+        "refs": 0
+      },
+      "stateHash": "95ef109cd672379c37567f49e34b338499dda746b00e40161eb23002362350fe",
+      "fields": {
+        "owner": "0:8888888888888888888888888888888888888888888888888888888888888888",
+        "pendingOwner": null
+      }
+    }
+  ]
+}

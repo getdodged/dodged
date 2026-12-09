@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "dateLocal": "2026-11-06",
+  "scope": "Store launcher installation, validation and native launch; local artifacts only",
+  "baseline": {
+    "manifestBlake3": "1d3f7f271bb84a2e766e67eb8501a59f461e00d8e67b48a61db87696e21bfc2a",
+    "releaseId": 3,
+    "payloadFiles": 1302,
+    "preparedFiles": 82627,
+    "originalInputs": 127
+  },
+  "pathComparison": [
+    {
+      "mode": "verbatim executable and cwd",
+      "result": "0xc0000005",
+      "detail": "Unity cannot load built-in resources, including Internal-ErrorShader",
+      "log": ".engine-setup/native-startup-canonical-2/saves/Player.log"
+    },
+    {
+      "mode": "ordinary long executable and cwd",
+      "result": "engine initialized",
+      "detail": "Mono failed to load System.Runtime.CompilerServices.Unsafe from an over-260 path; this startup-only probe intentionally omitted prepared-data grants"
+    },
+    {
+      "mode": "existing short directory names, original executable basename",
+      "result": "engine and managed dependencies initialized",
+      "detail": "No verbatim paths are passed to the game; file verification and sandbox grants still use canonical paths"
+    }
+  ],
+  "installedGameSmoke": {
+    "entrypoint": "game::launch via native_game_probe",
+    "appContainer": true,
+    "networkPolicy": "Game",
+    "processLimit": 1,
+    "fullOriginalAndOutputHashVerification": true,
+    "aliveSeconds": 30,
+    "stoppedByDiagnostic": true,
+    "sdk": "Real wallet/signing APIs were not used; broker ends closed for the diagnostic",
+    "playerLogSha256": "c7cb674215b33d54ce71c6dabe92283fda8528ad98cf0c4cf615f9646b40921f",
+    "observations": [
+      "Initialize engine version: 6000.6.7f1 (b22767f04f04)",
+      "Mono path[0] = 'C:/Users/301FPS~1/AppData/Local/GHOSTP~1/LOCAL-~1/D11F46~1/releases/1D3F7F~1/files/cherno_Data/Managed'",
+      "[Dzmp] DATA root = C:\\Users\\301FPS~1\\AppData\\Local\\GHOSTP~1\\LOCAL-~1\\D11F46~1\\prepared\\7171E3~1\\data (dodged)",
+      "[Dzmp PRELOAD] resident: geometry 6/6, weapons 1, cached templates 9, textures 56 (62,7 MB), anim sets 1, uploaded 28 textures / 30,1 MB; carried item models 23/23, resident item models 94 (pinned 71) meshes 4,6 MB + textures 25,9 MB",
+      "[RBPERF] frames=160 fps avg=16.0 1%low=1.2 p50=14.14ms p99=867.37ms | cpu main=119.62 render=6.15 gpu=3.68 | remotes=0 full=0.0 reduced=0.0 root-only=0.0 offscreen=0.0 | loop=0.00ms [equip=0.00 queue=0.00 sample=0.00 pre=0.00 graph=0.00 graph.job=0.00 graph.pose=0.00 weapon=0.00 body.tick=0.00 sound=0.00 layers=0.00 l.melee=0.00 l.look=0.00 l.sick=0.00 l.hit=0.00 after=0.00 a.weapon=0.00 a.deferred=0.00 a.lean=0.00 lod.root+interp=0.00 graph.cpu=0.00] | draws=1021 batches=-1 setpass=76 shadowcasters=493 skinned=2 tris=1331k gc=-1B/frame | loop top: ScriptRunDelayedDynamicFrameRate=24.27 ScriptRunBehaviourUpdate=19.12 FinishFrameRendering=9.10 WaitForLastPresentationAndUpdateTime=6.84 ScriptRunBehaviourLateUpdate=2.04 PlayerUpdateCanvases=0.27 PhysicsFixedUpdate=0.23 UpdateAllSkinnedMeshes=0.12"
+    ],
+    "remainingGameArtifactIssue": "Catchable StackOverflowException from direct self-call in generated Dzmp.Runtime EarlyInit; fixed separately in an author candidate"
+  },
+  "checks": {
+    "coreLibrary": {
+      "passed": 85,
+      "ignored": 2,
+      "note": "Includes the final parallel-corruption regression. The two ignored native E2E scenarios were also run explicitly."
+    },
+    "packageLibrary": {
+      "passed": 15
+    },
+    "rolesLibrary": {
+      "passed": 17
+    },
+    "tauriBin": {
+      "passed": 100,
+      "ignored": 7,
+      "note": "Ignored external server/TON scenarios were not run."
+    },
+    "nativeByoaExplicit": {
+      "passed": 2
+    },
+    "uiNativeInstall": {
+      "passed": 14
+    },
+    "uiBuild": "TypeScript and Vite passed"
+  },
+  "limits": [
+    "This machine and its existing NTFS 8.3 names were tested. Without short names, fallback ordinary paths do not guarantee old Mono compatibility with paths longer than 260 characters.",
+    "No clean-PC installation, external multiplayer acceptance, VPS upload or TON release publication was performed."
+  ],
+  "candidateRepairEvidence": "2026-11-06-cherno-job-init-repair.json",
+  "candidateIlEvidence": "2026-11-06-cherno-job-init-il-verification.json"
+}

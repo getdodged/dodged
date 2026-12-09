@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-link-take"
+description = "Enables the link_take command without any pre-configured scope."
+commands.allow = ["link_take"]
+
+[[permission]]
+identifier = "deny-link-take"
+description = "Denies the link_take command without any pre-configured scope."
+commands.deny = ["link_take"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-change-accept"
+description = "Enables the change_accept command without any pre-configured scope."
+commands.allow = ["change_accept"]
+
+[[permission]]
+identifier = "deny-change-accept"
+description = "Denies the change_accept command without any pre-configured scope."
+commands.deny = ["change_accept"]

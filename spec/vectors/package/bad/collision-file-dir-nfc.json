@@ -1,0 +1,47 @@
+{
+  "case": "файл \u00e9 и каталог e+\u25cc\u0301",
+  "verdict": "bad",
+  "reason": "файл и каталог после NFC",
+  "error": "a file and a directory with one key",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "\u00e9",
+        "size": 10,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      {
+        "path": "e\u0301/x.bin",
+        "size": 10,
+        "blake3": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    ],
+    "packs": []
+  }
+}

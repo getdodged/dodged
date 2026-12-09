@@ -1,0 +1,31 @@
+{
+  "case": "список куратора с blocks/1",
+  "verdict": "bad",
+  "reason": "у списка нет content.json: запись blocks/1 ему не к чему отнести",
+  "error": "a curator list has no blocks",
+  "manifest": {
+    "format": 3,
+    "kind": "curator-list",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "list": "$list",
+      "objects": []
+    }
+  },
+  "list": {
+    "picks": [],
+    "labels": []
+  }
+}

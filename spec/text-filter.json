@@ -1,0 +1,140 @@
+{
+  "about": "DODGED (DODGED) text filter: the data of `text::spam` (launcher/crates/dodged-sdk-proto/src/text/filter.rs, mirror launcher/src/text.ts). Reference launcher policy, not protocol: the file is compiled into the launcher and changes only with a launcher version. Every list is written readable, in lower case; the code folds each entry with the same rule as the text. Vectors: spec/vectors/text.json, sections `spam` and `squeeze`.",
+
+  "drop": [
+    ["0300", "036F"],
+    ["FE00", "FE0F"],
+    ["E0100", "E01EF"]
+  ],
+
+  "rangesAbout": "[first, last, base, period], hex code points: a character in first..last becomes base + (code - first) % period; the first matching row wins. Rows: lower case of Latin, Latin-1, Greek and Cyrillic; full-width, mathematical, enclosed, squared and flag letters and digits; then spaces, punctuation, symbols and emoji, which all become a space.",
+  "ranges": [
+    ["0041", "005A", "0061", 26],
+    ["00C0", "00DE", "00E0", 31],
+    ["0391", "03A9", "03B1", 25],
+    ["0400", "040F", "0450", 16],
+    ["0410", "042F", "0430", 32],
+
+    ["FF21", "FF3A", "0061", 26],
+    ["FF41", "FF5A", "0061", 26],
+    ["FF10", "FF19", "0030", 10],
+    ["FF01", "FF5E", "0021", 94],
+    ["1D400", "1D6A3", "0061", 26],
+    ["1D7CE", "1D7FF", "0030", 10],
+    ["2460", "2468", "0031", 9],
+    ["249C", "24B5", "0061", 26],
+    ["24B6", "24E9", "0061", 26],
+    ["1F130", "1F149", "0061", 26],
+    ["1F150", "1F169", "0061", 26],
+    ["1F170", "1F189", "0061", 26],
+    ["1F1E6", "1F1FF", "0061", 26],
+
+    ["00A0", "00BF", "0020", 1],
+    ["2000", "2BFF", "0020", 1],
+    ["3000", "303F", "0020", 1],
+    ["FE10", "FE6F", "0020", 1],
+    ["FF5F", "FFEF", "0020", 1],
+    ["1F000", "1FAFF", "0020", 1]
+  ],
+
+  "charsAbout": "One character to its replacement. `cyrillic` and `greek` keys are letters of that script that look like the Latin letter on the right, in lower case or as capitals (В, Н, М, Т, К); `й` and `ё` lose their mark so that a composed and a decomposed spelling match. `latin` removes accents. `dots`: `·` is the masked dot (a dot only between two letters), the others are spellings of it or of a full stop. `spaces`: brackets and `÷` (the lower case of `×` by the Latin-1 row) are spaces, so `[.]` is a dot standing alone and `(dot)` a word.",
+  "chars": {
+    "cyrillic": {
+      "а": "a", "в": "b", "е": "e", "ё": "e", "ѐ": "e", "к": "k", "м": "m", "н": "h",
+      "о": "o", "р": "p", "с": "c", "т": "t", "у": "y", "х": "x", "ѕ": "s", "і": "i",
+      "ї": "i", "ј": "j", "ԁ": "d", "һ": "h", "ԛ": "q", "ԝ": "w", "ӏ": "l", "й": "и"
+    },
+    "greek": {
+      "α": "a", "β": "b", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p",
+      "τ": "t", "υ": "u", "χ": "x"
+    },
+    "latin": {
+      "à": "a", "á": "a", "â": "a", "ã": "a", "ä": "a", "å": "a", "ç": "c", "è": "e",
+      "é": "e", "ê": "e", "ë": "e", "ì": "i", "í": "i", "î": "i", "ï": "i", "ı": "i",
+      "ñ": "n", "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ö": "o", "ø": "o", "ù": "u",
+      "ú": "u", "û": "u", "ü": "u", "ý": "y", "ÿ": "y"
+    },
+    "dots": {
+      "·": "·", "•": "·", "‧": "·", "∙": "·",
+      "⋅": "·", "・": "·", "․": ".", "。": ". ", "｡": ". "
+    },
+    "spaces": {
+      "(": " ", ")": " ", "[": " ", "]": " ", "{": " ", "}": " ", "<": " ", ">": " ",
+      "÷": " "
+    }
+  },
+
+  "digitsAbout": "Digits read as letters; used only when words are compared.",
+  "digits": { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t" },
+
+  "dotsAbout": "Words that mean a dot when they stand as a whole word.",
+  "dots": ["dot", "точка", "тчк"],
+
+  "schemesAbout": "Scheme names that are a link even without `://`.",
+  "schemes": ["http", "https", "hxxp", "hxxps"],
+
+  "tldsAbout": "Endings that make `label.ending` a link. Chosen: the classic generic zones, the zones popular with games and startups, the zones of the Russian-speaking audience and its neighbours, the cheap zones that dominate spam statistics, gambling zones, and the two name systems of crypto wallets (.ton, .eth). Left out on purpose: file extensions that are also zones (zip, mov, sh, py, rs, md, pl), `co` (the Russian word `со` folds to it) and short everyday English words (it, in, is, to, us, by, one).",
+  "tlds": [
+    "com", "net", "org", "info", "biz",
+    "io", "gg", "app", "dev", "xyz", "me", "cc", "tv",
+    "ru", "su", "рф", "ua", "kz", "uk", "de", "eu",
+    "top", "site", "online", "link", "click", "club", "shop", "store", "live", "fun", "pro",
+    "vip", "icu", "lol", "tk", "cfd", "sbs", "buzz", "cyou",
+    "bet", "win", "casino",
+    "ton", "eth"
+  ],
+
+  "hostsAbout": "Messenger and short-link hosts: a link whatever their ending, also when the name is one letter (`t.me`).",
+  "hosts": [
+    "t.me", "telegram.me", "telegram.dog", "telegra.ph", "wa.me", "m.me", "vk.me", "vk.cc",
+    "vk.com", "discord.gg", "discord.com", "dsc.gg", "x.com", "t.co", "youtu.be",
+    "bit.ly", "goo.gl", "is.gd", "v.gd", "t.ly", "ow.ly", "cutt.ly", "rb.gy", "tiny.cc",
+    "tinyurl.com", "clck.ru", "lnk.to", "linktr.ee", "taplink.cc", "s.id", "u.to",
+    "shorturl.at"
+  ],
+
+  "contactsAbout": "Messenger names: a contact as a whole word.",
+  "contacts": [
+    "telegram", "tlgrm", "tg", "телеграм", "телеграмм", "телеграме", "телеграмме", "тг",
+    "discord", "дискорд", "дискорде",
+    "whatsapp", "ватсап", "вацап", "viber", "вайбер", "skype", "скайп", "wechat",
+    "vkontakte", "вконтакте", "вк"
+  ],
+
+  "wordsAbout": "Scam and junk vocabulary, matched as whole words or whole phrases. No more than 100 lines.",
+  "words": {
+    "giveaways": [
+      "airdrop", "air drop", "аирдроп", "эирдроп", "giveaway", "give away",
+      "free nitro", "free robux", "free v-bucks", "free skins", "free crypto", "free tokens",
+      "free money", "раздача крипты", "раздача токенов", "раздача монет", "раздача скинов",
+      "раздача nft", "раздаём крипту", "бесплатные скины", "бесплатная крипта", "халява",
+      "розыгрыш призов", "удвоим", "удвоение", "double your"
+    ],
+    "keys": [
+      "seed phrase", "seed фраза", "seed фразу", "сид фраза", "сид фразу",
+      "recovery phrase", "secret phrase", "mnemonic phrase", "секретная фраза",
+      "секретную фразу", "private key", "приватный ключ", "connect wallet",
+      "connect your wallet", "verify your wallet", "подключи кошелёк", "подключите кошелёк",
+      "claim now", "claim your"
+    ],
+    "gambling": [
+      "casino", "казино", "slots", "слоты", "betting", "bookmaker", "букмекер",
+      "ставки на спорт", "free spins", "freespins", "фриспины", "no deposit",
+      "бездепозитный бонус", "бонус за регистрацию", "welcome bonus", "1xbet", "1хбет",
+      "1win", "vavada", "вавада"
+    ],
+    "earnings": [
+      "заработок без вложений", "доход без вложений", "заработок в интернете",
+      "пассивный доход", "гарантированный доход", "гарантированная прибыль",
+      "лёгкие деньги", "быстрые деньги", "passive income", "guaranteed profit",
+      "guaranteed income", "make money online", "make money fast", "get rich quick",
+      "presale", "пресейл", "token sale", "токенсейл"
+    ],
+    "calls": [
+      "пиши в лс", "пишите в лс", "в личку", "dm me", "pm me", "message me", "contact me",
+      "подпишись на канал", "наш канал", "our channel", "ссылка в описании",
+      "ссылка в профиле", "переходи по ссылке", "link in bio", "link in description",
+      "click here", "жми сюда"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "case": "Stra\u00dfe и STRASSE — разные пути",
+  "verdict": "ok",
+  "reason": "простое свёртывание (C и S) оставляет \u00df; полное (F) дало бы ss",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "Stra\u00dfe.txt",
+        "size": 10,
+        "blake3": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      {
+        "path": "STRASSE.TXT",
+        "size": 10,
+        "blake3": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    ],
+    "packs": []
+  },
+  "expect": {
+    "pathKeys": {
+      "Stra\u00dfe.txt": "stra\u00dfe.txt",
+      "STRASSE.TXT": "strasse.txt",
+      "\u1e9e": "\u00df"
+    }
+  }
+}

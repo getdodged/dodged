@@ -1,0 +1,159 @@
+/*
+ * «Игровой профиль» — боковая колонка рядом с кошельком: аватар 112 слева —
+ * он сам кнопка выбора файла («Сменить» на нём по наведению и фокусу, на
+ * сенсорном экране — всегда), под ним тихое «Сбросить»; без картинки — первая
+ * буква ника. Справа две ровные строки «подпись над значением»: поле ника и
+ * DODGED ID. «Сохранить» — одна accent-button внизу справа, только когда есть
+ * изменения. Уже 520px аватар и «Сбросить» — строкой над полями.
+ * «Браузер серверов» — карточка под ними: список строк (§7), имя и мета,
+ * игроки и пинг одной колонкой, «Подключиться» — accent-button.small; ответ
+ * на него — в строке.
+ */
+.profile-editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-16);
+}
+.profile-fields {
+  display: grid;
+  gap: var(--s-16);
+  min-width: 0;
+}
+.profile-fields > .field {
+  max-width: 480px;
+}
+.profile-card {
+  display: flex;
+  flex-direction: column;
+}
+.profile-card > .actions {
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--s-12);
+}
+.profile-avatar-side {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-4);
+}
+/* Аватар — предмет: средний радиус, без своей рамки поверх. */
+.profile-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-item);
+  background: var(--row);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.profile-avatar:disabled {
+  cursor: default;
+}
+.profile-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* «Сменить» — полоса по низу аватара, видна по наведению и фокусу. */
+.profile-avatar > span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--s-4);
+  font: var(--type-small);
+  color: var(--on-accent);
+  background: var(--veil);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.profile-avatar:enabled:is(:hover, :focus-visible) > span {
+  opacity: 1;
+}
+@media (hover: none) {
+  .profile-avatar:enabled > span {
+    opacity: 1;
+  }
+}
+.profile-avatar > b {
+  font: 700 40px/1 var(--font);
+  color: var(--ink-2);
+}
+
+/* Серверы: выбор игры — действие шапки. */
+.server-browser .card-head > :not(h2) {
+  flex: 0 1 220px;
+  min-width: 0;
+}
+.server-empty {
+  color: var(--ink-2);
+}
+.server-rows > .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-4) var(--s-16);
+}
+.server-name {
+  min-width: 0;
+}
+.server-name h3 {
+  overflow: hidden;
+  font: 700 14px/20px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.server-name p {
+  overflow: hidden;
+  font: var(--type-small);
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.server-load {
+  display: grid;
+  justify-items: end;
+  min-width: 6ch;
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.server-load > :first-child {
+  color: var(--ink);
+}
+.server-load > .slow {
+  color: var(--warn);
+}
+.server-result {
+  grid-column: 1 / -1;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.server-result.bad {
+  color: var(--bad-ink);
+}
+@container page (max-width: 520px) {
+  .profile-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-avatar-side {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: var(--s-12);
+  }
+  .profile-avatar-side > .text-button {
+    align-self: center;
+  }
+  .server-rows > .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .server-rows > .row > button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}

@@ -1,0 +1,39 @@
+/*
+ * «Аккаунт» (docs/design-system.md §11): сверху Wallet.tsx — шапка,
+ * предупреждение, кошелёк и рядом «Игровой профиль» (wallet.css,
+ * profile.css); под ними браузер серверов и «Доход» (income.css) — карточки
+ * в потоке страницы. Здесь — только окно VIP. Кошелёк — обычное стекло
+ * карточки, без геля, растра и пиксельного шрифта.
+ */
+
+/* VIP: кнопка «VIP до 18.05 ›» в шапке кошелька. */
+.vip-button {
+  gap: var(--s-4);
+}
+
+/* Окно VIP: факты, получатели, плитки сумм 3 × 2, своя сумма. */
+.vip-games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.vip-sums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-8);
+  margin-top: var(--s-16);
+}
+.vip-dialog > .field-row {
+  margin-top: var(--s-12);
+}
+.vip-sum {
+  min-height: 56px;
+}
+.vip-sum .price {
+  font-size: 18px;
+}
+@media (max-width: 480px) {
+  .vip-sums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,324 @@
+/*
+ * «Аккаунт» и первый вход (docs/design-system.md §11): выбор, создание,
+ * импорт, резервная копия seed-фразы, кошелёк. Здесь деньги и ключи:
+ * декора нет, сумма — формулой Price, адрес — Address моноширинным (§9).
+ *
+ * Первый вход — один каркас для всех шагов (.entry-flow): полоса шагов,
+ * заголовок шага на фоне, одно предупреждение, одна стеклянная карточка.
+ * Страница «Аккаунт» — шапка, предупреждение, колонки 2 : 1: кошелёк с
+ * экспортом фразы и «Игровой профиль» (profile.css; account.css — порядок).
+ */
+.wallet-page > .notice {
+  margin-bottom: var(--s-24);
+}
+.wallet-page > .page-head {
+  margin-bottom: var(--s-24);
+}
+.wallet-page > .page-columns {
+  align-items: stretch;
+}
+.wallet-page > .page-columns > .page-column > .detail-card {
+  flex: 1;
+}
+/* Пара «кошелёк — профиль» складывается раньше общего порога (760):
+   левой колонке нужно ~540px, чтобы баланс и QR стояли рядом. */
+@container page (max-width: 880px) {
+  .wallet-page > .page-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Шаги мастера: «Аккаунт · Сохранение · Проверка» ----------
+   Пройденный и текущий отрезок — --accent, будущий — жёлоб; у текущего —
+   сфера-номер и жирная подпись --ink; подписи 13px. */
+.wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-8);
+  margin: 0 0 var(--s-24);
+  padding: 0;
+  list-style: none;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.wizard-steps > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.wizard-steps > li::before {
+  content: "";
+  flex: 1 0 100%;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  box-shadow: var(--groove);
+}
+.wizard-steps > :is(.complete, .current)::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+.wizard-step-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--row);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wizard-steps > .complete .wizard-step-number {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.wizard-steps > .current {
+  color: var(--ink);
+  font-weight: 700;
+}
+.wizard-steps > .current .wizard-step-number {
+  background: var(--orb-blue);
+  color: var(--on-accent);
+}
+
+/* «← Назад к выбору» над заголовком шага. */
+.entry-back {
+  margin-bottom: var(--s-8);
+}
+
+/* ---------- Выбор: два равноправных варианта-строки ----------
+   Строка нажимается целиком; варианты разделены воздухом, без зебры. */
+.account-options {
+  --card-step: var(--s-8);
+  padding: var(--s-8);
+}
+.account-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-16);
+  width: 100%;
+  min-height: 88px;
+  padding: var(--s-12) var(--s-16);
+  border: 0;
+  border-radius: calc(var(--r-card) - var(--s-8));
+  background: none;
+  color: var(--ink-3);
+  text-align: left;
+}
+.account-option:hover {
+  background: var(--row);
+}
+.account-option:focus-visible {
+  box-shadow: var(--ring);
+}
+.account-option-text strong,
+.account-option-text small {
+  display: block;
+}
+.account-option-text strong {
+  font: var(--type-card);
+  color: var(--ink);
+}
+.account-option-text small {
+  margin-top: var(--s-4);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+/* Сферы выбора: цвет макета, белый значок. */
+.orb-lg {
+  width: 56px;
+  height: 56px;
+  color: var(--on-accent);
+}
+.orb-blue {
+  background: var(--orb-blue);
+}
+.orb-rose {
+  background: var(--orb-pink);
+}
+
+/* ---------- Формы: создание, импорт, проверка слов ---------- */
+.wallet-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-16);
+}
+.wallet-form .actions,
+.wallet-onboarding > .actions {
+  justify-content: flex-end;
+}
+.phrase-paste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+  margin-top: var(--s-4);
+}
+.wallet-advanced {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: start;
+  gap: var(--s-16);
+}
+.backup-answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: start;
+  gap: var(--s-16);
+}
+
+/* Окно «Экспорт seed-фразы» (как окно VIP): шире обычного — слова стоят в
+   три колонки. */
+.seed-dialog {
+  width: min(600px, 100%);
+}
+
+/*
+ * Seed-фраза: слова крупно и моноширинно, с номерами, в ровной сетке на
+ * плотной нейтральной подложке. Колонок столько, сколько влезает ячеек по
+ * 140px: на 390 — две, а не одна длинная колонка.
+ */
+.seed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--s-8);
+  margin: 0;
+  padding: var(--s-12);
+  border-radius: var(--r-item);
+  background: var(--base);
+  list-style: none;
+}
+.seed-grid > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  min-width: 0;
+  padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-small);
+  background: var(--surface);
+  font: 400 18px/26px var(--mono);
+  color: var(--ink);
+}
+.seed-grid > li > span {
+  flex: none;
+  width: 2ch;
+  font: var(--type-small);
+  font-family: var(--mono);
+  color: var(--ink-3);
+  text-align: right;
+  user-select: none;
+}
+
+/* ---------- Кошелёк: «Кошелёк» и метка сети, баланс ключевой цифрой, сразу
+   под ним адрес с «Пополнить» (QR по кнопке) и «Экспорт seed-фразы» ---------- */
+.ton-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  object-position: left;
+}
+.wallet-balance {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-8);
+  min-width: 0;
+}
+/* Баланс — ключевая цифра экрана (§6): 40/44, единица и ≈ $ — по Price. */
+.wallet-amount > .price {
+  font: var(--type-figure);
+  font-variant-numeric: tabular-nums;
+}
+.wallet-balance > .notice {
+  justify-self: stretch;
+}
+.wallet-balance-caption {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+/* Тело карточки: слева баланс, адрес и действия — сверху вниз, низ на
+   линии низа QR; справа QR «Пополнить» на белом (qr.css), виден всегда,
+   подпись под ним по его ширине. Тесно — QR под ними. */
+.wallet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-24);
+  align-items: stretch;
+}
+.wallet-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-16);
+  min-width: 0;
+}
+.wallet-body > .address-qr {
+  width: min-content;
+  text-align: center;
+}
+/* Адрес целиком: одной строкой, пока помещается, иначе ровными строками. */
+.wallet-address {
+  margin-top: auto;
+  min-width: 0;
+}
+.wallet-address code {
+  overflow-wrap: anywhere;
+}
+.wallet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+@container page (max-width: 520px) {
+  .wallet-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wallet-body > .address-qr {
+    justify-self: center;
+  }
+}
+/* Загрузка: та же сетка 2 : 1 — блок высотой с карточку кошелька (полоса
+   без счёта) и пустое стекло на месте профиля; одна высота у
+   загрузки и готовой карточки, поэтому страница не прыгает. Высота — как у
+   профиля рядом на широком окне: низ двух карточек на одной линии. */
+.wallet-page {
+  --wallet-card-height: 272px;
+}
+.wallet-card,
+.wallet-loading {
+  min-height: var(--wallet-card-height);
+}
+.wallet-loading {
+  display: grid;
+  align-content: center;
+  gap: var(--s-12);
+  font: var(--type-small);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+@container page (max-width: 520px) {
+  .account-option {
+    gap: var(--s-12);
+    padding-inline: var(--s-8);
+  }
+  .orb-lg {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .wizard-steps > li::before {
+    background: GrayText;
+  }
+  .wizard-steps > :is(.complete, .current)::before {
+    background: CanvasText;
+  }
+}
+
+/* Ряд действий карточки шага — справа, главное правее всех (§4). */
+.entry-flow .detail-card > .actions {
+  justify-content: flex-end;
+}

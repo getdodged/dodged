@@ -1,0 +1,24 @@
+{
+  "product": "DODGED",
+  "version": "0.1.12",
+  "channel": "development-preview",
+  "paymentsEnabled": true,
+  "tonNetwork": "testnet",
+  "mainnetPaymentsEnabled": false,
+  "runtimeSandboxReady": false,
+  "sourceSha256": "f1b5fe48d774fc9ebcdf1eaf208d4a6f8aca04e4e1d9223b3fb7bda6a9412771",
+  "executable": {
+    "file": "DODGED/dodged.exe",
+    "bytes": 49082368,
+    "sha256": "0e8a9bc40108f704ba397aa1e37921022545c2fe812da778ab89a592766b4578"
+  },
+  "installer": {
+    "file": "DODGED-0.1.12-setup.exe",
+    "bytes": 34361930,
+    "sha256": "2a6ac5ab8a51c0ef27bacf66b7ab330586b65297291c0f323ba61b65aad429f4"
+  },
+  "candidateOnly": true,
+  "gamePublicationPending": true,
+  "fullOriginalsPreparationVerified": false,
+  "installedUserLauncherReplaced": false
+}

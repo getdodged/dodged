@@ -1,0 +1,30 @@
+{
+  "case": "миниатюра списка 1 MiB + 1",
+  "verdict": "bad",
+  "reason": "миниатюры — картинки",
+  "error": "image exceeds 1048576 bytes",
+  "manifest": {
+    "format": 3,
+    "kind": "curator-list",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "2026-11-10",
+    "requires": [],
+    "permissions": {},
+    "page": {
+      "title": "Список куратора"
+    },
+    "payload": {
+      "list": "$list",
+      "objects": [
+        {
+          "blake3": "2828282828282828282828282828282828282828282828282828282828282828",
+          "size": 1048577
+        }
+      ]
+    }
+  },
+  "list": {
+    "picks": [],
+    "labels": []
+  }
+}

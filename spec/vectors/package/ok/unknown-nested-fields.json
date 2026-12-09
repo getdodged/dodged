@@ -1,0 +1,117 @@
+{
+  "case": "незнакомые поля страницы, прав, payload, ссылок и атрибуции пропускаются",
+  "verdict": "ok",
+  "reason": "незнакомый флаг прав не выдаётся; незнакомое поле в {blake3,size} не меняет объект",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "byoa/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "camera": true
+    },
+    "page": {
+      "title": "Игра",
+      "trailer": {
+        "url": "later"
+      },
+      "cover": {
+        "blake3": "1414141414141414141414141414141414141414141414141414141414141414",
+        "size": 1000,
+        "mime": "image/webp"
+      },
+      "attribution": {
+        "independentProject": false,
+        "future": 1,
+        "sources": [
+          {
+            "source": "orig",
+            "title": "Original game",
+            "future": 2
+          }
+        ]
+      }
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "sandboxHints": [
+        "x"
+      ],
+      "prepare": {
+        "directory": "prepare",
+        "entrypoint": "prepare/convert.exe",
+        "abi": 1,
+        "future": true
+      },
+      "originalAssets": "$originalAssets"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "prepare/convert.exe",
+        "size": 2000,
+        "blake3": "3434343434343434343434343434343434343434343434343434343434343434"
+      }
+    ],
+    "packs": []
+  },
+  "originalAssets": {
+    "schema": 1,
+    "profile": "corpus-v1",
+    "sources": [
+      {
+        "id": "orig",
+        "product": {
+          "provider": "steam",
+          "appId": 480
+        },
+        "variants": [
+          {
+            "id": "v1",
+            "files": [
+              {
+                "path": "Addons/data.pbo",
+                "size": 4096,
+                "blake3": "3232323232323232323232323232323232323232323232323232323232323232"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "assets": [
+      {
+        "id": "tree",
+        "source": "orig",
+        "path": "Addons/data.pbo",
+        "usage": "prepared"
+      }
+    ],
+    "outputs": [
+      {
+        "path": "textures/tree.bin",
+        "size": 100,
+        "blake3": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ]
+  },
+  "expect": {
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    }
+  }
+}

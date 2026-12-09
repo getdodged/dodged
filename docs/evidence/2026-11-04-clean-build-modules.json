@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-04T15:16:14+00:00",
+  "fixture": "tests/fixtures/player-modules",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_binary": {
+    "file": "Godot_v4.7.2-stable_win64.exe",
+    "size": 180858888,
+    "sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+  },
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "dbf5ccbc90d12b71f5b07015ce00a3bd13dcd49aca966725ee76d4378ea504bb"
+  },
+  "pck": {
+    "size": 4568,
+    "sha256": "bd0f0f703a41ca21faea7ae5db413eb23e9c50f68dffda0d7d68cb1f45920ecf"
+  },
+  "runs": {
+    "headless": {
+      "requested_driver": null,
+      "driver_matches": true,
+      "exit_code": 0,
+      "checks": {
+        "limboai_classes": true,
+        "limboai_hsm": true,
+        "limboai_tree_succeeded": true,
+        "voxel_buffer": true,
+        "voxel_classes": true,
+        "voxel_terrain_node": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir_is_launcher_dir": true,
+      "save_written_to_launcher_dir": null,
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": []
+    }
+  }
+}

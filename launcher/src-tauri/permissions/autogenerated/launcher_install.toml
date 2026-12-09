@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-launcher-install"
+description = "Enables the launcher_install command without any pre-configured scope."
+commands.allow = ["launcher_install"]
+
+[[permission]]
+identifier = "deny-launcher-install"
+description = "Denies the launcher_install command without any pre-configured scope."
+commands.deny = ["launcher_install"]

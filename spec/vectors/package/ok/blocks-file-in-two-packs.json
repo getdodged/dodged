@@ -1,0 +1,66 @@
+{
+  "case": "файл из блоков в двух паках",
+  "verdict": "ok",
+  "reason": "блок называет свой пак; файл собирается из блоков по порядку",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 600,
+        "blake3": "3030303030303030303030303030303030303030303030303030303030303030",
+        "pack": 0,
+        "codec": "raw",
+        "stored": 600
+      },
+      {
+        "size": 400,
+        "blake3": "3131313131313131313131313131313131313131313131313131313131313131",
+        "pack": 1,
+        "codec": "zstd",
+        "stored": 100
+      }
+    ],
+    "packs": [
+      {
+        "size": 600,
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+      },
+      {
+        "size": 100,
+        "blake3": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+      }
+    ]
+  },
+  "expect": {
+    "files": 1,
+    "objects": 3
+  }
+}

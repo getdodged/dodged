@@ -1,0 +1,265 @@
+/*
+ * Кнопка (docs/design-system.md, §4). Материал — в materials.css; здесь
+ * форма, высота и состояния.
+ *   .primary-button    главная, гель — одна на экран и одна в диалоге
+ *   .accent-button     важная: серебро с текстом цвета действия
+ *   .secondary-button  рядовая, серебро
+ *   .danger-button     опасная: плоский красный, только в диалоге
+ *                      подтверждения необратимого
+ *   .text-button       текстовая, без тела («Отмена», «← Назад»)
+ *   .round-button      кнопка-значок (копировать, ↗, закрыть, удалить, папка):
+ *                      прозрачная, значок цвета текста, подсветка тоном
+ *                      под курсором; только значок и aria-label: 40,
+ *                      .small — 32. Над картинкой (соседняя с <img>
+ *                      или в .art) — серебро.
+ *   .small             в строке списка и в шапке карточки: 28
+ *   .large             главная в блоке действия игры и на последнем шаге: 48
+ *   [aria-busy="true"] занятая: тот же материал, значок вращения перед текстом
+ *   .actions           ряд кнопок: главное — правее всех, отмена — левее
+ * Выключенная главная не бывает: недоступное действие рисуется серебром
+ * (правило ниже), гель переходит к доступному шагу.
+ */
+.primary-button,
+.accent-button,
+.secondary-button,
+.danger-button,
+.round-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-8);
+  min-height: var(--control-h);
+  padding: 0 var(--s-16);
+  border-radius: var(--r-pill);
+  font: var(--type-text);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    transform var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease),
+    filter var(--fast) var(--ease);
+}
+.primary-button {
+  padding-inline: var(--s-24);
+}
+.accent-button {
+  color: var(--pearl-accent);
+}
+.round-button {
+  flex: none;
+  width: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+}
+.round-button:enabled:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: var(--ink);
+}
+/* В уведомлении значок — цвета его текста. */
+.notice .round-button {
+  color: inherit;
+}
+/* Над картинкой: соседняя с <img> кнопка или любая в шапке с картинкой
+   (.art — шапка страницы игры) — плотное матовое стекло, читаемое на любой
+   обложке. */
+:is(img, picture) ~ .round-button,
+.art .round-button {
+  background: var(--art-btn);
+  box-shadow: var(--lift-2);
+  color: var(--ink);
+  backdrop-filter: blur(12px);
+}
+:is(:is(img, picture) ~ .round-button, .art .round-button):enabled:hover {
+  background: var(--art-btn);
+  box-shadow: var(--lift-2);
+  color: var(--ink);
+  filter: brightness(1.16);
+}
+.round-button.small {
+  width: 32px;
+  min-height: 32px;
+}
+/* Опасная — плоский красный: без блика, градиента и обводки, это не
+   «главная». */
+.danger-button {
+  border: 0;
+  background: var(--bad);
+  color: var(--on-accent);
+}
+.danger-button:focus-visible {
+  box-shadow: var(--ring);
+}
+:is(.primary-button, .accent-button, .secondary-button, .danger-button).small {
+  min-height: var(--control-h-sm);
+  padding-inline: var(--s-12);
+  font: var(--type-label);
+}
+.primary-button.large {
+  min-height: var(--control-h-lg);
+  padding-inline: 32px;
+  font-weight: 700;
+}
+
+/* Выключенная главная — серебро без тени: геля на выключенном не бывает. */
+.primary-button:disabled {
+  background: var(--pearl);
+  color: var(--pearl-ink);
+  text-shadow: none;
+}
+.primary-button:disabled::before,
+.primary-button:disabled::after {
+  content: none;
+}
+:is(
+    .primary-button,
+    .accent-button,
+    .secondary-button,
+    .danger-button,
+    .round-button,
+    .text-button
+  ):disabled {
+  cursor: default;
+}
+
+/* Занятая: материал тот же и без прозрачности; перед текстом — значок
+   вращения 14px. */
+:is(
+    .primary-button,
+    .accent-button,
+    .secondary-button,
+    .danger-button,
+    .text-button
+  )[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+:is(
+    .primary-button,
+    .accent-button,
+    .secondary-button,
+    .danger-button,
+    .text-button
+  )[aria-busy="true"]::before {
+  content: "";
+  position: static;
+  z-index: auto;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  background: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [aria-busy="true"]:is(
+      .primary-button,
+      .accent-button,
+      .secondary-button,
+      .danger-button,
+      .text-button
+    )::before {
+    animation: button-spin 0.8s linear infinite;
+  }
+}
+@keyframes button-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Под курсором предмет поднимается на 1px, при нажатии уходит внутрь. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+      .primary-button,
+      .accent-button,
+      .secondary-button,
+      .danger-button
+    ):enabled:not([aria-busy="true"], [aria-pressed="true"]):hover {
+    transform: translateY(-1px);
+  }
+}
+:is(.secondary-button, .accent-button):enabled:not([aria-pressed="true"]):hover {
+  background: var(--pearl-hover);
+}
+:is(.primary-button, .danger-button):enabled:hover {
+  filter: brightness(1.06);
+}
+:is(
+    .primary-button,
+    .accent-button,
+    .secondary-button,
+    .danger-button,
+    .round-button
+  ):enabled:active {
+  transform: none;
+  box-shadow: var(--press);
+}
+/* Включённый переключатель («перенос», «✓ Подписан») остаётся нажатым:
+   жёлоб вместо серебра (materials.css), текст --ink, не поднимается. */
+.secondary-button[aria-pressed="true"] {
+  color: var(--ink);
+
+  &:focus-visible {
+    box-shadow: var(--ring), var(--sunken);
+  }
+}
+:is(.primary-button, .danger-button):enabled:active {
+  filter: brightness(0.94);
+}
+
+/* Высокая контрастность: гель и красная заливка отключены (base.css), и
+   белая надпись на них пропала бы — надпись берёт системный цвет. */
+@media (forced-colors: active) {
+  :is(.primary-button, .danger-button) {
+    color: ButtonText;
+  }
+  :is(.primary-button, .danger-button):disabled {
+    color: GrayText;
+  }
+}
+
+/* Текстовая: без тела, подчёркивание только под курсором. «Назад» — она же
+   со стрелкой и названием экрана возврата. */
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--s-4);
+  min-height: 24px;
+  padding: var(--s-4) 2px;
+  border: 0;
+  border-radius: var(--r-small);
+  background: none;
+  color: var(--accent-ink);
+  font: var(--type-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.text-button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.text-button:enabled:active {
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-12);
+}
+.actions > .text-button {
+  align-self: center;
+}
+/* Узкой карточке (до 520px) — кнопки ряда во всю её ширину: две короткие
+   делят строку, длинная стоит одна. Меряется сама карточка — контейнер
+   `card` (card.css). */
+@container card (max-width: 520px) {
+  .actions > button:not(.text-button, .round-button) {
+    flex: 1 1 auto;
+  }
+}

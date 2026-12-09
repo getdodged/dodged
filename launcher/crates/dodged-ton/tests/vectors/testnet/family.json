@@ -1,0 +1,316 @@
+{
+  "family": "dodged-open-1",
+  "network": "testnet",
+  "networkId": -3,
+  "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+  "treasuryOwner": "0:a737cdd3839fabfb6a31ad095447b6e798dcbcade9304063934b6580d8c1a425",
+  "treasuryDataHash": "467fb6d92fa70153ab1943aae981a94f8c58d218776c6ea0ad44fbf6c0766c50",
+  "treasuryDeploy": {
+    "reserve": "50000000",
+    "how": "before StoreRoot, by anyone: StateInit {code Treasury, data {owner, pendingOwner: none}}, empty body, bounce = 0"
+  },
+  "storeRoot": "0:06a6b6be792053b00f1319be525f9010685b4d140a095d838b5df60706ae92cd",
+  "storeRootDataHash": "c807d19a3afcdcf747576b6a4f70aa139d0256ed1b401c3de9211a947c1f7acf",
+  "registerDeposit": "5000000",
+  "storeRootDeploy": {
+    "reserve": "50000000",
+    "how": "by anyone: StateInit {code StoreRoot, data {network, gameCount: 1, treasury, deposit, codes}}, empty body, bounce = 0 (rule B)"
+  },
+  "usdRate": {
+    "address": "0:eb6e747132b511ce02af900b6083330fa1206c19e32655815db9aee28f2ce39d",
+    "dataHash": "4bc2d1957081925f145ef59055ac456c55e2b42ef50bac3a36f688dc3fc8bd9b",
+    "code": {
+      "hash": "5b1086c172d0ad6098cb5da3dbc64b996c2f38f622b398ed8f0eab9b991c0e96",
+      "depth": 10,
+      "boc": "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"
+    },
+    "sources": [
+      {
+        "format": "dedust-v2",
+        "address": "0:7d48576af623925ef3d9cdfb2cfab04a01f93f46df0875dd35c60bba21e41d0b",
+        "mock": {
+          "note": "TESTNET ONLY: a stand-in for the DeDust v2 pool: provide_pool_state → take_pool_state to the sender, 263 below what the pool demands; anyone sets its state (SetDedust), silent = takes requests and does not answer. It checks the mechanics of UsdRate, not the honesty of a rate.",
+          "contract": "MockDedust",
+          "dataHash": "b6e5ea44c346c65ee70e8d37383146a9855650966cd2b98d6ea8aa30b2e8fbf8",
+          "code": {
+            "hash": "160a4a9eed301cdf3bbeb6a0c569caec1fe267fe5cd0f672f9ba50455f6b1cf2",
+            "depth": 3,
+            "boc": "te6ccgEBBQEAvwABFP8A9KQT9LzyyAsBAgFiAgMBmND4kZEw4CDXScEgkTDg1ywjcSOUbJjTP9IAbYEAgY4W1ywiOogHhJLyP+H6APoA0gBVAoEAguIC0YEAgVi64wLIAfoCWPoCygDJ7VQEABmgdv3aiaH0AfQBpAGjAJpb+JeBJJZw+DZzgQaucPg4oL7y4QftRND6APoA0gDRkl8D4PiSixBAyM+S93UlUhXLP1AD+gIB+gISzsnIz4WIEvpScc8LbszJgED7AA=="
+          },
+          "data": {
+            "boc": "te6cckEBAQEADwAAGWxnVJOew+U1HOuzb0BKiGi+",
+            "fields": {
+              "reserve0": "218207042006078",
+              "reserve1": "228118475631",
+              "silent": false
+            }
+          },
+          "deploy": {
+            "reserve": "50000000",
+            "how": "before UsdRate, by anyone: StateInit {code MockDedust, data}, empty body, bounce = 0"
+          }
+        }
+      },
+      {
+        "format": "stonfi-v2",
+        "address": "0:4b72a27ffd7bf2b2b05a773cd6c71903dd015e813efb7b2742520f68540a3245",
+        "mock": {
+          "note": "TESTNET ONLY: a stand-in for the STON.fi v2 pool: getter_pool_data → getter_pool_data to the sender, whatever the value (IGNORE_ERRORS); anyone sets its state (SetSton), silent = takes requests and does not answer.",
+          "contract": "MockSton",
+          "dataHash": "674ee8f4c64c935fe578b13817940b82d4471cbfcdc1e6b91f4dd51bef1bb435",
+          "code": {
+            "hash": "6c7a0f48227b6cf512a609de3c0abdc6df21ea04cc99f007b1bd523d950e9aac",
+            "depth": 3,
+            "boc": "te6ccgEBBQEA1gABFP8A9KQT9LzyyAsBAgFiAgMBpND4kZEw4CDXScEgkTDg1ywhNvnP5JjTP21tbYEAgY4Y1ywiOogHjJLyP+HSAPoA+gDSAFUhgQCC4gTRgQCBUAS64wIByMoAAfoCAfoCygDJ7VQEAB2gXivaiaGkAfQB9AGkAaMAuF8D7UTQ0gD6APoA0gDRkl8E4PgoyM+QAAAAAlIQ+lJSEPpSz4gAIMkh+JIByPpSE/pSzM9QyM+Qm3zn8hbLPxTKAFj6AgH6AhLOycjPhYgS+lJxzwtuzMmAQvsA"
+          },
+          "data": {
+            "boc": "te6cckEBAQEADwAAGSmo512be2M6pJz2HyDANLLa",
+            "fields": {
+              "locked": false,
+              "reserve0": "228118475631",
+              "reserve1": "218207042006078",
+              "silent": false
+            }
+          },
+          "deploy": {
+            "reserve": "50000000",
+            "how": "before UsdRate, by anyone: StateInit {code MockSton, data}, empty body, bounce = 0"
+          }
+        }
+      },
+      {
+        "format": "tonco-v2",
+        "address": "0:55508cb9de4c811429f8a5e479d296ecca807914b1d2c397bde4026fbfdcb9a1",
+        "mock": {
+          "note": "TESTNET ONLY: a stand-in for the TONCO pool: pool_get_data → pool_report_data to reply_address with forward_payload echoed, whatever the value; anyone sets its state (SetTonco), silent = takes requests and does not answer.",
+          "contract": "MockTonco",
+          "dataHash": "efed4930488b4f27da833d7f09d8f1f4aa6af02333967ec0e55779d46dc976ac",
+          "code": {
+            "hash": "3cbc44e40cc472cbb04cb4696c2c4683a6b51f780f91a56172e410421b7c4903",
+            "depth": 3,
+            "boc": "te6ccgEBBQEAqgABFP8A9KQT9LzyyAsBAgFiAgMB9tD4kZEw4CDXScEgkTDg1ywmBilx3JnTP/pI9ASBAIGOFNcsIjqIB5SS8j/h05/Tf9IAgQCC4gHRgQCBuo467UTQ05/Tf9IA0ZJfBeCLCMjPk3t8emIWyz8Sy5/PjAAAAst/9AASzsnIz4WIEvpScc8LbszJgED7AOACyAQAGaBeK9qJoac/pv+kAaMAEsufy3/KAMntVA=="
+          },
+          "data": {
+            "boc": "te6cckEBAQEAJwAASQAAAAAAAAAACEb5iLDyo79LUjhEAAAAAAAAAAAAAAZqr83g7UAtoLBW",
+            "fields": {
+              "priceX96": "2561683276705646695221966916",
+              "liquidity": "7055285805293",
+              "silent": false
+            }
+          },
+          "deploy": {
+            "reserve": "50000000",
+            "how": "before UsdRate, by anyone: StateInit {code MockTonco, data}, empty body, bounce = 0"
+          }
+        }
+      }
+    ],
+    "minDepth": "50000000000",
+    "constants": {
+      "PENDING_TTL": 600,
+      "EARLY_TTL": 60,
+      "USD_UNIT": 1000000,
+      "AGREE_BPS": 300
+    },
+    "budgets": {
+      "rate": {
+        "gas": 82000,
+        "messages": 4,
+        "bits": 1016,
+        "cells": 3
+      },
+      "sources": [
+        {
+          "gas": 9366,
+          "messages": 1,
+          "bits": 1710,
+          "cells": 3
+        },
+        {
+          "gas": 9398,
+          "messages": 1,
+          "bits": 1817,
+          "cells": 2
+        },
+        {
+          "gas": 7857,
+          "messages": 1,
+          "bits": 441,
+          "cells": 2
+        }
+      ],
+      "spareGas": 8000
+    },
+    "quote": {
+      "bits": 5957,
+      "cells": 16
+    },
+    "deploy": {
+      "reserve": "200000000",
+      "how": "before StoreRoot and the Board, by anyone: StateInit {code UsdRate, data {^sources {dedust, ston, tonco}, minDepth, asked 0, waiting 0, lastRate 0, lastAt 0, pending empty}}, empty body, bounce = 0 (rule B); then one Quote of the deployer seeds lastRate (the three mocks first)"
+    }
+  },
+  "board": {
+    "address": "0:55d3483ee6ae366afecf89eddcde84c36627ecd98e956e35285f6f3682acddff",
+    "dataHash": "58f64af6714eaa6e08c8d47f5883cf90d4f24837ee6a49d33b2f23acb84c41b0",
+    "code": {
+      "hash": "7f3e8587a5b513a6147aacc596a1e4c2a9bb00068654b1be012b017b9a201f4d",
+      "depth": 6,
+      "boc": "te6ccgECEgEABEQAART/APSkE/S88sgLAQIBIAIDAgFIBAUB9vLXLCI6iAOU8r+DCNcY1NEg0PpI0//TH9Mf1NHtRND6SNTTB/QE0VNwgwf0Dm+h+CgbxwWTCcMAkjlw4vLhuQjTH/oA0//TH9Mf9AQx0fgjU1C88uG5DvkAVBDz+RDy4aOkKbqVU7e7wwCRcOKZK4EOEKAYu8MAkjdw4hACAs8GBwIBIAwNAeM+JGRMOD4kI4m+JIh10nCH5gB1wsfwwDDAJIxcOKfyM+FCPpScM8LbsmAQvsA4DDh7UTQ+kjU0wf0BNEi0PpI+gD6ANEH1ywiOogEjOMCbBLXLCI6iAOEjhUB8tG30z/T/9cL//iS+JdVCPABXwTg8j+AIAvU+CMhcFN5gwf0Dm+hjjNsIdMf+gDT/zHTH9MfMfQEMdFTI7vy4bZSM6GCAVGAqQQggwa+kltwlQGqAAGt4lADtgnjDvgnbxAkoXC2CYFXaYAyAYIQEswDAHD4N/gvoIFAdIEq+IAaAnD4NnBTAPg4oFlw+Dygp2SgonCAJCgCy+JJQA8cF8uGRAdM/MfpI+gDXTNDXLCI6iAOE8r/TP9P/0//R+JcklSbAAMMAkX/ikjQ1jhVQZIIID0JAqYYqqwC2CQqqABq2CAniEIkQeBBnVTAFBvABXwQA7jAqwQqTMwmkjmttKoMH9IZvpZCOTgHTH/oA0/8x0x8x0x8x9AQx0VMWu44tUmKhggFRgKkEIIMGvpJbcJUBqgABreImtgkibpF/lVMEucMA4pQyM1EgkTDikVviK4MH9HxvpehbNCNu8tGxUDmDB/RbMEkYAuIJAf62CSG2CIFXaYAy+CdvECehcLYJI6ACghASzAMAcPg3+C+gXLYJcvsConC2CYIAp/hwVFAh+DZUcRH4OKoAoFQSIPg8oCOgoBW+8uGYAYIIEnUAoG0ByMsfIvoCFsv/Essfz5AAAAACFPQAQEaDB/RDJ8j6UifPFCbPCwdSEPQACwB2ye1UUxK8jhcCoYARyM+FCFKA+lJY+gJwzwtqyQH7AJJsIeLIz4UIE/pSghDVMnbbzwuOyz/JgQCC+wAAgb0X9BAFP8OCooEPwbKjiI/BxVAFAqCRB8HlBAq7TAGQDBCAlmAYA4fBvAoDpAlXxADQE4fBs4KYB8HFAsuHweUEAgFYDg8AQ7TavaiaH0ka6ZofSR9AH0AaMEECTqAPTpBAKjAQIcIQDJAAH7QvXaiaH0kGOoY6YOY+gLAB/poLggFRgKAqu8MAkjtw4vLhuiTQcJQhxwCzjiIgwQTy4bsB1ywCltMfMdMPMZ3XLAaS8j/h1n8x0w8x4gGk6Fv4J28QgVdpgDIBghASzAMAcPg3+C+ggUB0gSr4gBoCcPg2cFMA+DigWXD4PKCgvvLhvPgAyMsfUAr6AhTL/xQRADjLHxbLHxX0AEADgwf0QwHI+lISzBLLB/QAye1U"
+    },
+    "prices": {
+      "usdRate": "0:eb6e747132b511ce02af900b6083330fa1206c19e32655815db9aee28f2ce39d",
+      "floorUsd": "100000",
+      "floorGram": "95655138"
+    },
+    "pricesCell": {
+      "boc": "te6cckEBAQEALAAAU4Adbc6OJlaiOcBV8gFsEGZh9CQNgzxkyrArtzXcUeWcc6YDDUCAtnKcUB16ETU=",
+      "hash": "38aac802a1abd776bba330e721869fadaa1576809d670f80c7cc991d74fa8e48",
+      "bits": 331,
+      "refs": 0
+    },
+    "constants": {
+      "PROPOSAL_TERM": 1209600,
+      "MAX_PROPOSALS": 10,
+      "PLACE_STEP": 86400,
+      "NODES_PER_PLACE": 4,
+      "NODES_INTERVAL": 86400,
+      "NODES_WINDOW": 3600,
+      "NODES_FUND_WRITES": 100
+    },
+    "budgets": {
+      "propose": {
+        "gas": 43000,
+        "messages": 2,
+        "bits": 0,
+        "cells": 0
+      },
+      "nodes": {
+        "gas": 16500,
+        "messages": 1,
+        "bits": 11000,
+        "cells": 26
+      }
+    },
+    "deploy": {
+      "reserve": "5000000",
+      "how": "after the Treasury and UsdRate are named, by anyone: StateInit {code Board, data {treasury, ^BoardPrices {usdRate, floorUsd, floorGram}, count 0, list empty}}, empty body, bounce = 0 (rule B)"
+    }
+  },
+  "codesHash": "af7dc59cb9727de5031a01363f8ce66f1dba98e0221c1da2742235b9eb2806c8",
+  "codes": {
+    "StoreRoot": {
+      "hash": "2915c18764d291edecf86c380fd2645bfa9f88f59e2f52a371569f31d2254204",
+      "depth": 5,
+      "boc": "te6ccgECCQEAAhkAART/APSkE/S88sgLAQIBYgIDAdzQ+JGOMtcsJ/////Tyv9dM0NcsIjqIAISOG9M/+kgwyM+FCPpSghBHUQBBzwuOyz/JgEL7AOAw4PiQjib4kiHXScIfmAHXCx/DAMMAkjFw4p/Iz4UI+lJwzwtuyYBC+wDgMOHXLCI6iAAM4wLyPwQCAVgHCAH+7UTQ0h/TP/pI+gDU1NTR+JeCAJhMgEz4J28QUAOhcLYJWYIQEswDAHD4N/gvoFy2CXL7AqJwtgn4l4IAknyASAGCEBLMAwBw+DcmtgmBSESCAOO8gGQCcPg2cFMA+DiqAKBZcPg8oKBYoL7y4ZgH0z/6APoA+kjT/9dMINDW/wUB/jHW/zHW/zHRKqQMyMofHMs/UpD6Uij6AifPFCbPFCzPFMntVPgobQHI+lIbyz8a9ADJ+JIJyPpSEvpSFcwazMnIz5EdRABCE8s/FvpSUAT6AlAE+gJQBvoCE8v/E8zMycjPiYgBUyPIz4TQzMz5Fs8L/8+EEHP6AoEAjc8LaxMGABLMzMzJgQCQ+wAAi7oqntRNDSHzHTPzH6SPoAMdTU1NECyMzMIc8U+Rb4KAPI+lLJbQTI+lIV+lLL/xPM9ADJAcjPhNDMzPkWyM+KAEDL/89QgAb7oMbtRNDSHzHTPzH6SDH6ADHU1DHUMdH4KG0ByPpSE8s/EvQAyQHIz4TQzMz5FsjPigBAy//PUI"
+    },
+    "GameSale": {
+      "hash": "378f434abff0611fcbfd32d945108c8f076614c1df55fde3e8767eeb5ef3a54d",
+      "depth": 9,
+      "boc": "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"
+    },
+    "Receipt": {
+      "hash": "e1ffc7dfe79d631beba0e160f2e27025cabca777525f3e79fa617f4784916355",
+      "depth": 6,
+      "boc": "te6ccgECDQEAAx4AART/APSkE/S88sgLAQIC0gIDA/U+JGOYdcsJ/////Tyv9dM0NcsIjqIAjSOSu1E0PpI+kjT/9IA0gAx0QPI+lJSIPpSy/8SygDPgcntVPiX+CdvEKJwtgly+wIB1ws/yM+FCBL6UoIQ1TJ2288Ljss/yYEAgvsA4DDg+JDjA+1E0PpI+kjT/9IA0gDRBYmAEBQYB9xwJ5MgbrOc0Nb/MdM/9ATRAqAB6DBQBbYJcJMnbrOOWgfQ1v/TP/QE0VKCqCOpBIEAlnBTAPg4qCG7jjkC1wv/cMjPhkDKB8v/z1DIz4UI+lIi+gKCEEdRAEXPC4omzws/Jc8LPyTPC/8nzwsHyYAR+wAIoAeSMDHiB+iAMAEz4kiHXScIfmAHXCx/DAMMAkjFw4p/Iz4UI+lJwzwtuyYBC+wDgMAAIR1EAQAKO1yfjAtcsIjqIAhyOLjXy4aoD1ws/+JLIz5EdRAESEss/E/pS+lISy//JyM+FCBL6UnHPC27MyYBC+wDg1ywiOogBnOMC8j8HCAL++JIlxwXy4ZHTP/oA+kjU9AVRJ8cF8uGmBI4dECRfBGwiyM+FCBL6UoIQR1EAQc8Ljss/yYBC+wDgBsj6UlJQ+lIkzwv/z4MXygDJ7VT4l/gnbxCicLYJcvsCAdDW/9M/0QHXC/9wyM+GQMoHy//PUCaBBdyogScQqQRRd6HIiQkKANj4kiTHBfLhkSGVIsAAwwCRcOLy4aoF8tGw+JeBMNRw+DZygQKAcPg4oKcD+C+gvvLhmCPI+lJSMPpSEsv/ygDPg8ntVALTP9cKAMjPhYgT+lLPhBBz+gKCEEdRAEbPC4XLPxL6UsoAyYBQ+wAAAUIB3s8WUiD6UgH6AoIQR1EARc8LiiPPCz8izws/JM8L/8+EAsmAEfsAJW6TNW1tlwXQ9AT0BNHiJ6sAgScQVHVGdPABF6FRZnBUdDVx8AFTYLyVWxAkbDHjDcjPhQgS+lKCENUydtvPC47LP8mBAIL7AAsAUBahyM+FCBX6UlAE+gKCEEdRAEXPC4ojzws/FMs/E8v/z4QKyYAR+wAABGxx"
+    },
+    "PlayerProfile": {
+      "hash": "fd81430e62678a936e918f8be8d4c26b63555b9095f5928fbc04b58960a12f1b",
+      "depth": 7,
+      "boc": "te6ccgECEAEABKEAART/APSkE/S88sgLAQIBIAIDAgFIBAUC9vLXLCI6iAQUmIMI1xjUgQCFjhLXLCI6iAQckvI/4fpIbVmBAIbiAdHtRND6SPpI0//U9ATRIG7y0bMg0DHTH9P/+gDTB9P/0w/0BNH4I4EAhVANuuMCbDM6U3K+8uGzKPpEMPLRlvgA+CdvEIIAw1CBC1h4AnD4NnBTAAoLAfjQ+JGOS9csJ/////Tyv9dM0NcsIjqIBAwxjjTtRND6SDH6SDHT/zHU9AQx0fiX+CdvEKJwtgly+wLQ+kjRgQCCyM+FCBL6UnDPC27JAfsA4OD4kI4m+JIh10nCH5gB1wsfwwDDAJIxcOKfyM+FCPpScM8LbsmAQvsA4DDhBgBhoUsb2omh9JBj9JBjp/5jqGPoCaJA3Spg4KjgAcGhpj+n//QBpg+n/mOmHmPoCGOisQEy7UTQ+kj6SNP/1PQE0QXXLCI6iAQE4wLyPwcB/viSJMcF8uGRI/pEAfLRlgHTP/oA0//XTCGfgQCWcFMA+DiopzIju8MAkXDi8uGX+C/4l4EsJHBUUCH4NlRxEfg4qgCgVBIg+DygJaAioL7y4ZgqbjsK8uGz0NP/0w/T/9MP0fgqIPkAAddlyM+IDAIlzwsPE8sPEssPJM8L/xIIAf7L/8v/z1D5Aii68uGoI4ELuKiBJxCpBFFEofgjgggnjQCgbQHIyx8Vy/8h+gLPhAITy//LDxL0AMkoyPpSOVJ5+lImzwv/NlJGzFJw9AA3BsntVPiXUEeg+CdvEFAHoXC2CVAGoHL7AtD6SNHIz4UI+lJQA/oCghBHUQBSzwuKCQBQIs8LP3DPCz8Ty//JgBH7AMjPhQgS+lKCENUydtvPC47LP8mBAIL7AAH+Uba58uGzK/kAVBDV+RDy4aMK0PpI0x/TP9Mf0fgoFMcFlVEWusMAkjFw4vLhtSLBIJUhwgDDAJFw4pkhgggnjQC7wwCRcOLy4bVTCoBA9A5voZjTH9EiufLhtY4fMHArgED0hm+lMpEBmwGkURyAQPR8b6Uy6DDBCPLhteL4AAwC/Pg4pwmgWXD4PKChcLYJI4IBUYCgGb6OGoEAlnBTAPg4qKoBKLyRcJmBAJZwUwD4OKjikXDibSjI+lJSgPpSF8v/Jc8UFvQAye1U+A8kwgCOFHPIz4UIGvpSJfoCcM8LaslQCfsAkTjiUGOhcCiAQPSGb6WQiuhbcFMJgED0hg0OAHoByMsfQBqAQPRDCKQDyMsfEsv/AfoCywcWy/8Wyw8T9ADJIcj6UjJSIvpSMlIyy/8zUhPMMVIQ9AAxye1UABwB0x/REqBRGYBA9HxvpQG2b6WQjq5TDIBA9HxvpSCZBNMf0SioJ6kElDRTdaHiUWaggQCWcFMA+DioJ7uSMzXjDVBC6BAkXwRsY1y8jhoC0PpI0QKhc8jPhQgT+lIB+gJwzwtqyQH7AOBfAw8AuG0tyPpSFcs/FPQAycjPjAgE0i/PCw8h12XPCw8rzwv/AfkAzwv/z1D5AnDIz4ZAygfL/89QVHbbyM+FiBT6Ulj6As+Bc/oCghBHUQCBzwuFyz/6Uslz+wBQRaAD"
+    },
+    "Treasury": {
+      "hash": "d417677f7c4e44b6cda7851e43f9c1db91f60deef41b52c7b79829c7c28f24c2",
+      "depth": 2,
+      "boc": "te6ccgEBBAEA+wABFP8A9KQT9LzyyAsBAvjT+JGRMOAg10nBIJF/mCDXCx/AAMMA4pEw4O1E0PpI+lDRAtcsIjqIApSSXwPg1ywiOogDBI4sMviSxwXy4ZGCCvrwgHL7AtM/+kgwyM+FCPpSghDVMnbbzwuOyz/JgQCC+wDg1ywiOogDDOMCMdcsIjqIAxTjAlv4kPJ/AgMAYjL4kiHHBfLhkQHTP/pQMALI+lIS+lTJ7VT4ksjPhQj6UoIQ1TJ2288Ljss/yYBC+wAAciFus5f4kljHBcMAkjFw4vLhkfiSbQHI+lL6VMntVNcLP/iSyM+FCPpSghDVMnbbzwuOyz/JgEL7AA=="
+    }
+  },
+  "compiler": {
+    "package": "@ton/tolk-js",
+    "version": "1.5.0"
+  },
+  "sources": {
+    "hash": "1f128034ec0896edd6a924c0a3343f9a09c4e44a6a9016baa2367a017b05740f",
+    "files": {
+      "src/accept.tolk": "e2c8a1f4d0789780946541239937c8121dec80fbf3881db08e879ba58f0d5a59",
+      "src/address.tolk": "445e184425340a4a1a7d24fc4f5ffff06489d954b3caed7dea0c0995bbc732f1",
+      "src/constants.tolk": "3e125fe6e5fc19a78c46bf0dc9ad3585564df7c77dd70a1cdcfa8fe8214afe88",
+      "src/game-sale.tolk": "cbdfbbe13ffade0895e8e3cbd544e664c4ed9bbe6d935dab7d8b38fe3885df2e",
+      "src/messages.tolk": "38fcd949bbfb3373c69f832c1af6cb2adf39d67dd0bac83c926bdaa8b22b0101",
+      "src/player-profile.tolk": "247f7247a4db1fdacef28dcdf2042519e540882dd82064ff0bd105c35030a23e",
+      "src/receipt.tolk": "17382b34995a0311f71060cf87134f2764d508a10cce43c1c87d9c5f823efcb3",
+      "src/split.tolk": "2b38c58b0eb70e4a18f08f7e65734117006f63f2d257eca8a7cd8f83b3dbcad8",
+      "src/storage.tolk": "43a572631c40d008df00ebf91467f7e9bf3eefceb916062022287c3b3432400a",
+      "src/store-root.tolk": "d8c86e60b71498aafac699de594977a0b4d06adbd02a861dc75c9a5489d3b21c",
+      "src/treasury.tolk": "8db132f185adf8d0793e4d5126ca69f8b658578f928ee97e7a4b01335dc01f38",
+      "src/usd-rate.tolk": "38f57890db65be1e1a23980fcb4310851f14519e709213d37da4a46ed7b4073b"
+    }
+  },
+  "constants": {
+    "NETWORK_BPS": 1500,
+    "VIP_FEE_BPS": 3000,
+    "CURATOR_PARTS": 2,
+    "MAX_CURATORS": 4,
+    "CURATOR_UNIT": 10000,
+    "TREASURY_RESERVE": "50000000",
+    "MAX_SEEDERS": 8,
+    "MIN_PAYOUT_FORWARDS": 150,
+    "TERMS_DELAY": 86400,
+    "VIP_TERM": 2592000,
+    "VIP_MIN_PAYOUTS": 50,
+    "MAX_VIP_GAMES": 8,
+    "MAX_VIP_MARKS": 32,
+    "VIP_KEEPER_GRACE": 86400,
+    "VIP_KEEPER_FLOOR": 4
+  },
+  "budgets": {
+    "purchase": {
+      "gas": 85000,
+      "messages": 16,
+      "bits": 22700,
+      "cells": 58
+    },
+    "register": {
+      "gas": 18500,
+      "messages": 2,
+      "bits": 58300,
+      "cells": 100
+    },
+    "vote": {
+      "gas": 12500,
+      "messages": 3,
+      "bits": 640,
+      "cells": 2
+    },
+    "buyVip": {
+      "gas": 11300,
+      "messages": 2,
+      "bits": 0,
+      "cells": 0
+    },
+    "distribute": {
+      "gas": 50000,
+      "messages": 9,
+      "bits": 2904,
+      "cells": 8
+    }
+  },
+  "rent": {
+    "years": 10,
+    "seconds": 315360000,
+    "states": {
+      "storeRoot": {
+        "bits": 38988,
+        "cells": 76
+      },
+      "record": {
+        "bits": 37500,
+        "cells": 72
+      },
+      "board": {
+        "bits": 22377,
+        "cells": 50
+      }
+    }
+  }
+}

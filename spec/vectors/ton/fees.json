@@ -1,0 +1,182 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Gas budgets of §3.9 priced by a config, and the minimum values the contracts accept (one nanogram less: 408). The formulas are in spec/README.md. buyVip / updatePlan / distributeVip: companion VipPass 30-day escrow budgets (up to MAX_VIP_UPDATES = 12 background plan updates and MAX_VIP_PAYOUTS = 24 Share messages, keeper reward, Treasury top-up, and Excess). rate: the own budget of UsdRate; sourceQueries: what each source demands and what UsdRate sends it (twice that and gasFee(spareGas)); vote: each of its `messages` steps is priced on its own (`formula`); rateFees = Σ sourceQueries.value + rate.fee, paid by every Quote on top of the payment and of its own forwarding.",
+  "config": {
+    "note": "Basechain prices of the @ton/sandbox default config: param 18 (the entry in force at NOW), 21, 25.",
+    "now": 1900000000,
+    "storage": {
+      "utimeSince": 1777500000,
+      "bitPricePs": "0",
+      "cellPricePs": "135"
+    },
+    "gas": {
+      "flatLimit": "100",
+      "flatGasPrice": "6667",
+      "gasPrice": "4369067"
+    },
+    "msg": {
+      "lumpPrice": "66667",
+      "bitPrice": "4369067",
+      "cellPrice": "436906667"
+    }
+  },
+  "budgets": [
+    {
+      "name": "purchase",
+      "gas": 85000,
+      "messages": 16,
+      "bits": 22700,
+      "cells": 58,
+      "fee": "8633341"
+    },
+    {
+      "name": "register",
+      "gas": 18500,
+      "messages": 2,
+      "bits": 26201,
+      "cells": 51,
+      "fee": "3453402"
+    },
+    {
+      "name": "vote",
+      "gas": 12500,
+      "messages": 3,
+      "bits": 640,
+      "cells": 2,
+      "fee": "2868006",
+      "formula": "messages × (gasFee(gas) + lumpPrice + fwd(bits, cells))"
+    },
+    {
+      "name": "buyVip",
+      "gas": 10500,
+      "messages": 2,
+      "bits": 416,
+      "cells": 1,
+      "fee": "867736"
+    },
+    {
+      "name": "updatePlan",
+      "gas": 58000,
+      "messages": 1,
+      "bits": 26000,
+      "cells": 62,
+      "fee": "6080002"
+    },
+    {
+      "name": "distributeVip",
+      "gas": 88000,
+      "messages": 27,
+      "bits": 10176,
+      "cells": 25,
+      "fee": "8511744"
+    },
+    {
+      "name": "rate",
+      "gas": 82000,
+      "messages": 4,
+      "bits": 1016,
+      "cells": 3,
+      "fee": "5821070"
+    }
+  ],
+  "sourceQueries": [
+    {
+      "format": "dedust-v2",
+      "gas": 9366,
+      "messages": 1,
+      "bits": 1710,
+      "cells": 3,
+      "demand": "825069",
+      "value": "2183472"
+    },
+    {
+      "format": "stonfi-v2",
+      "gas": 9398,
+      "messages": 1,
+      "bits": 1817,
+      "cells": 2,
+      "demand": "827668",
+      "value": "2188670"
+    },
+    {
+      "format": "tonco-v2",
+      "gas": 7857,
+      "messages": 1,
+      "bits": 441,
+      "cells": 2,
+      "demand": "633202",
+      "value": "1799738"
+    }
+  ],
+  "spareGas": 8000,
+  "rateFees": "11992950",
+  "minPayout": {
+    "forwards": 150,
+    "lumpPrice": "66667",
+    "value": "10000050"
+  },
+  "vipMin": {
+    "payouts": 25,
+    "value": "250001250"
+  },
+  "rentAhead": {
+    "storeRoot": {
+      "bits": 27882,
+      "cells": 54,
+      "seconds": 31536000,
+      "value": "3507957"
+    },
+    "record": {
+      "bits": 27047,
+      "cells": 53,
+      "seconds": 31536000,
+      "value": "3442995"
+    },
+    "board": {
+      "bits": 22345,
+      "cells": 50,
+      "seconds": 31536000,
+      "value": "3248108"
+    }
+  },
+  "quote": {
+    "bits": 5957,
+    "cells": 16,
+    "fee": "570468"
+  },
+  "minimums": [
+    {
+      "case": "Register in testnet: max(the deposit of its StoreRoot, 0 since 19.11, rentAhead(record)) + register budget + what the root lacks of its keep (here 0)",
+      "minimum": "6896397",
+      "belowExitCode": 408
+    },
+    {
+      "case": "Purchase Access of the license, P = 10 GRAM: P + purchase budget + what the record lacks of its keep (here 0)",
+      "minimum": "10008633341",
+      "belowExitCode": 408
+    },
+    {
+      "case": "Purchase ByInvoice of item 7, amount 2 GRAM: amount + purchase budget + what the record lacks of its keep (here 0)",
+      "minimum": "2008633341",
+      "belowExitCode": 408
+    },
+    {
+      "case": "Vote of a license without rent debt: the vote budget (a license in debt adds getStorageDuePayment, B-01)",
+      "minimum": "2868006",
+      "belowExitCode": 408
+    },
+    {
+      "case": "BuyVip of vipMin (50 % escrow, with vipKey): amount + buyVipFees + escrowReserve",
+      "minimum": "344436219",
+      "belowExitCode": 408
+    },
+    {
+      "case": "Quote to UsdRate: rateFees() + the forwarding of the Quote (0 here: a message put into the sandbox)",
+      "minimum": "11992950",
+      "belowExitCode": 408
+    }
+  ]
+}

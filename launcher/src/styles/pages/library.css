@@ -1,0 +1,14 @@
+/*
+ * «Библиотека» (docs/design-system.md, §11): шапка экрана с числом игр,
+ * сегменты-фильтры, ниже сетка коротких плиток Библиотеки (games.css,
+ * «Плитка Библиотеки»; мера колонки та же, что на витрине).
+ */
+.library-page {
+  display: grid;
+  gap: var(--s-24);
+}
+.lib-filters {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}

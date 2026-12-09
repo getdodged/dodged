@@ -1,0 +1,181 @@
+/*
+ * Оболочка окна: колонка «строка заголовка · док · страница · подвал»,
+ * контейнер страницы, подвал, экран первого входа.
+ * Док — components/nav.css (липкий, сверху или снизу); в окне уже 1100px
+ * оболочка — сетка: ряд знака и инструментов, липкий ряд пунктов, страница.
+ * Фон уровня 0 рисует <Atmosphere /> из src/decor (ставится в main.tsx).
+ */
+body {
+  padding-top: var(--titlebar-h);
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-16);
+  min-height: 100%;
+  padding: var(--s-12) var(--s-24) var(--s-24);
+}
+.app-shell > main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  order: 1;
+  width: 100%;
+  max-width: 1240px;
+  min-width: 0;
+  margin: 0 auto;
+}
+@media (max-width: 1099px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "brand tools"
+      "nav nav"
+      "main main";
+    align-items: center;
+    gap: var(--s-12) var(--s-8);
+  }
+  .app-shell[data-dock="bottom"] {
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "brand tools"
+      "main main"
+      "nav nav";
+  }
+  .app-shell > main {
+    grid-area: main;
+    align-self: stretch;
+  }
+}
+@media (max-width: 900px) {
+  .app-shell {
+    padding-inline: var(--s-16);
+  }
+}
+
+/* Контейнер страницы. Раскладка страниц складывается по его ширине, а не
+   по ширине окна (layout.css). */
+.page-content {
+  container: page / inline-size;
+  flex: 1;
+  padding: var(--s-8) 0 var(--s-24);
+  animation: arrive var(--fast) var(--ease);
+}
+.page-content > .notice {
+  margin-bottom: var(--s-24);
+}
+@keyframes arrive {
+  from {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+}
+
+
+/* Подвал — тихая строка по центру прямо на фоне, без блока. */
+.app-shell footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-8);
+  min-height: 44px;
+  font: var(--type-label);
+  color: var(--on-sky);
+  text-align: center;
+}
+.app-shell footer > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--good);
+}
+/* Строка обновления лаунчера: состояние и, если версия готова, кнопка. */
+.launcher-update-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-width: 0;
+  color: var(--on-sky);
+}
+.launcher-update-line > span {
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--row);
+  color: var(--ink-2);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.launcher-update-line > button {
+  flex-shrink: 0;
+}
+
+/*
+ * Первый вход (§11): одна колонка 680 на одном каркасе для всех шагов —
+ * знак и язык, полоса шагов, заголовок шага на фоне, одно предупреждение,
+ * одна стеклянная карточка шага. Колонка — тот же контейнер `page`, только
+ * узкий: колонки страниц на нём сложены всегда.
+ */
+.entry-shell {
+  min-height: 100%;
+  padding: clamp(var(--s-24), 5vw, var(--s-48)) var(--s-16) var(--s-48);
+}
+.entry-content {
+  container: page / inline-size;
+  width: min(680px, 100%);
+  margin: 0 auto;
+}
+.entry-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-16);
+  margin-bottom: var(--s-32);
+}
+.entry-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+}
+.entry-mark {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  margin: -8px;
+}
+.entry-logo > .wordmark {
+  font-size: 36px;
+  line-height: 1;
+}
+/* Проверка аккаунта при запуске: полоса без счёта шириной колонки и
+   подпись под ней — на месте будущей карточки. */
+.entry-loading {
+  display: grid;
+  gap: var(--s-12);
+  padding-top: var(--s-48);
+  font: var(--type-small);
+  color: var(--ink-2);
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .entry-mark {
+    width: 56px;
+    height: 56px;
+    margin: -6px;
+  }
+  .entry-logo > .wordmark {
+    font-size: 28px;
+  }
+}

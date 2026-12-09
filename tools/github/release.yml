@@ -1,0 +1,87 @@
+# The GitHub mirror of DODGED (policy §9, decision 13.11): its root is the
+# folder `tools/export_launcher_source.py` writes, plus this file as
+# `.github/workflows/release.yml`. It builds the release by the one script,
+# `tools/build_launcher.py`, and puts `dodged.exe` with its digests on the
+# release of a tag `v*`. The network of DODGED stays the source of versions;
+# the mirror is where a newcomer may take the first copy. Actions are pinned
+# by the commit, not by a tag that can be moved: the digests are counted in
+# the same job as the EXE.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Windows x64: the label of the image is updated by GitHub; the build
+    # takes only System32 of it (build_launcher.environment).
+    runs-on: windows-2022
+    steps:
+      # The files as they are in git: LF by .gitattributes of the root, and
+      # no core.autocrlf of the image on top.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      # A tag names the version it builds: `v` and the one version of the
+      # sources, `launcher/src-tauri/Cargo.toml`.
+      - name: Version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python -I -c "import os, tomllib; v = tomllib.load(open('launcher/src-tauri/Cargo.toml', 'rb'))['package']['version']; t = os.environ['TAG']; assert t == 'v' + v, f'tag {t} is not v{v}'"
+      # The toolchain and the dependencies. An archive is checked by its
+      # SHA-256 (the toolchain) or the lock files when it is downloaded; a
+      # tree unpacked earlier and restored from the cache is not checked again.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .toolchain
+          key: toolchain-${{ hashFiles('tools/launcher-toolchain.json', 'launcher/Cargo.lock', 'launcher/package-lock.json') }}
+      - name: Toolchain
+        run: python -I tools/launcher_toolchain.py
+      - name: Dependencies
+        run: python -I tools/build_launcher.py --fetch
+      # Mainnet only: the script refuses sources that turn on the feature
+      # testnet (build_launcher.testnet_features).
+      - name: Build
+        run: python -I tools/build_launcher.py --offline
+      - name: Digests
+        shell: pwsh
+        run: |
+          $exe = "launcher/target/release-files/dodged.exe"
+          python -I tools/launcher_digest.py $exe | Out-File -Encoding utf8 DIGESTS.txt
+          Get-Content DIGESTS.txt
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item $exe, DIGESTS.txt release/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dodged
+          path: release/
+          if-no-files-found: error
+
+  # Only a tag publishes; this job alone may write to the repository.
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dodged
+          path: release
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" release/dodged.exe release/DIGESTS.txt --title "DODGED $TAG" --notes-file release/DIGESTS.txt

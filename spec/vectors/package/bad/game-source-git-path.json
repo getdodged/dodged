@@ -1,0 +1,48 @@
+{
+  "case": "дерево исходников игры с папкой .git внутри",
+  "verdict": "bad",
+  "reason": "§4: компонент .git или .dodged в пути исходников — отказ релиза",
+  "error": ".git or .dodged",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "DODGED"
+    },
+    "payload": {
+      "entrypoint": "dodged.exe",
+      "content": "$content",
+      "source": "$source"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "dodged.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  },
+  "source": {
+    "files": [
+      {
+        "path": "addons/x/.Git/hooks/pre-commit",
+        "size": 3000,
+        "blake3": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+      }
+    ],
+    "packs": []
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "frames": [
+    {
+      "frame": "05000000a200010101",
+      "from": "game",
+      "note": "Hello: frame version 1"
+    },
+    {
+      "frame": "33000000a50002010102181f03a301010214030c0458205050505050505050505050505050505050505050505050505050505050505050",
+      "from": "launcher"
+    },
+    {
+      "frame": "52000000a400030101020303a30142b5ee025840070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070307",
+      "from": "game",
+      "note": "pay_invoice with the game's nonce 7: the same nonce comes back"
+    },
+    {
+      "frame": "2c000000a30004010102a201582057575757575757575757575757575757575757575757575757575757575757570207",
+      "from": "launcher"
+    },
+    {
+      "frame": "50000000a400030102020303a20142b5ee02584007070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707070707",
+      "from": "game",
+      "note": "pay_invoice without a nonce: the launcher's own (41 here) comes back"
+    },
+    {
+      "frame": "2d000000a30004010202a20158205757575757575757575757575757575757575757575757575757575757575757021829",
+      "from": "launcher"
+    },
+    {
+      "frame": "52000000a400030103020303a30142b5ee025840000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000308",
+      "from": "game",
+      "note": "pay_invoice, the player closed the window: NO_CONSENT"
+    },
+    {
+      "frame": "07000000a3000401030302",
+      "from": "launcher"
+    },
+    {
+      "frame": "2c000000a400030104020403a10158200101010101010101010101010101010101010101010101010101010101010101",
+      "from": "game",
+      "note": "check_receipt of a paid receipt"
+    },
+    {
+      "frame": "09000000a30004010402a101f5",
+      "from": "launcher"
+    },
+    {
+      "frame": "2c000000a400030105020403a10158200202020202020202020202020202020202020202020202020202020202020202",
+      "from": "game",
+      "note": "check_receipt of a receipt not paid yet"
+    },
+    {
+      "frame": "09000000a30004010502a101f4",
+      "from": "launcher"
+    },
+    {
+      "frame": "09000000a400030106020503a0",
+      "from": "game",
+      "note": "get_vip"
+    },
+    {
+      "frame": "0d000000a30004010602a1011a6b49d200",
+      "from": "launcher"
+    }
+  ],
+  "gameKey": "5050505050505050505050505050505050505050505050505050505050505050",
+  "note": "A launcher with every method of v1 (features 0x1f). It does not check the invoice: its receiptKey is gameKey xor the first signature byte (0x50 ^ 0x07 = 0x57 here), a signature starting with 0 means the player closed the window, receipt 0x01… is paid, the VIP runs to 1800000000. The bytes of the frames are what counts.",
+  "spec": "docs/open-protocol-v1.md §7.3: frame = u32 LE length ‖ deterministic CBOR; Hello {0: 1, 1: version}; Welcome {0: 2, 1: version, 2: features, 3: limits, 4: gameKey}"
+}

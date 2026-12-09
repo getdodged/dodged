@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-04T14:32:05+00:00",
+  "fixture": "player-isolation",
+  "editor": "4.7.2.stable.official.ed1daf0bf",
+  "editor_import_errors": [],
+  "editor_export_errors": [],
+  "player": {
+    "file": "godot.windows.template_release.x86_64.dodged_dev.exe",
+    "sha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57"
+  },
+  "pck": {
+    "size": 5032,
+    "sha256": "215ec448698804ebc6ecd0e536f376f52cdf573916c90e8ef9f50a4355a22649"
+  },
+  "probe": {
+    "file": "sandbox_probe.exe",
+    "sha256": "18cb7d514943b639d72c61ca54ede83a2bddb59af9ca3d07d89bd7801b763ed9"
+  },
+  "runs": {
+    "headless": {
+      "checks": {
+        "config_loaded": true,
+        "dynamic_script": true,
+        "outside_list_denied": true,
+        "outside_read_denied": true,
+        "outside_write_denied": true,
+        "readonly_write_denied": true,
+        "resource_roundtrip": true,
+        "save_roundtrip": true,
+        "sibling_list_denied": true,
+        "sibling_read_denied": true,
+        "sibling_write_denied": true,
+        "temp_roundtrip": true
+      },
+      "all_checks_passed": true,
+      "renderer": "vulkan/forward_plus",
+      "user_dir": "C:/Users/301 FPS/Desktop/game/store/.engine-setup/player-compat/player-isolation-20261104T143200025941Z/sandbox-headless/saves/game-a",
+      "validation_errors": [],
+      "error_lines": [],
+      "unexpected_error_lines": [],
+      "sandbox": {
+        "appContainerTokenVerified": true,
+        "created": 134382763253717540,
+        "elapsedMs": 200,
+        "exitCode": 0,
+        "fixture": "player-isolation",
+        "pid": 22104,
+        "playerSha256": "8e1c59d295799e3c547f61ba3e46646a82f760f4c25dc0018a1d475faa742f57",
+        "requestedDriver": "headless",
+        "success": true
+      },
+      "probe_exit_code": 0,
+      "sandbox_validation_errors": [],
+      "passed": true,
+      "logs": "C:\\Users\\301 FPS\\Desktop\\game\\store\\.engine-setup\\player-compat\\player-isolation-20261104T143200025941Z\\sandbox-headless"
+    }
+  },
+  "passed": true
+}

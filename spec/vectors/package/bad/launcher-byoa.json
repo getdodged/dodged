@@ -1,0 +1,63 @@
+{
+  "case": "лаунчер требует byoa/1",
+  "verdict": "bad",
+  "reason": "§4: у лаунчера byoa/1 — отказ",
+  "error": "a launcher cannot require byoa/1",
+  "manifest": {
+    "format": 3,
+    "kind": "launcher",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "byoa/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "DODGED"
+    },
+    "payload": {
+      "entrypoint": "dodged.exe",
+      "content": "$content",
+      "source": "$source",
+      "originalAssets": {
+        "blake3": "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+        "size": 100
+      }
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "dodged.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  },
+  "source": {
+    "files": [
+      {
+        "path": "Cargo.toml",
+        "size": 120,
+        "blake3": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+      },
+      {
+        "path": "src/main.rs",
+        "size": 3000,
+        "blake3": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+      },
+      {
+        "path": "vendor/serde/src/lib.rs",
+        "size": 9000,
+        "blake3": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c"
+      }
+    ],
+    "packs": []
+  }
+}

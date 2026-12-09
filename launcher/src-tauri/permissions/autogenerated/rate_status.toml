@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rate-status"
+description = "Enables the rate_status command without any pre-configured scope."
+commands.allow = ["rate_status"]
+
+[[permission]]
+identifier = "deny-rate-status"
+description = "Denies the rate_status command without any pre-configured scope."
+commands.deny = ["rate_status"]

@@ -1,0 +1,74 @@
+/*
+ * Диалог «Раздача» — окно-лист (dialog.css): метка, заголовок, состояние
+ * сети строками «подпись — значение», условия участия, переключение.
+ * Здесь только его содержимое.
+ */
+/* Блок условий заработка: цифра доли сверху и три короткие строки. */
+.earn-summary {
+  display: grid;
+  gap: var(--s-12);
+  padding: var(--s-16);
+  border-radius: var(--r-item);
+}
+.earn-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-4) var(--s-8);
+  padding-bottom: var(--s-12);
+  border-bottom: 1px solid var(--strip-edge);
+}
+.earn-rate > strong {
+  font: var(--type-card);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+}
+.earn-rate > span {
+  font: var(--type-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+.earn-points {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+.earn-points strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.earn-wallet-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  font: var(--type-small);
+  font-weight: 600;
+}
+.earn-dialog .network-state {
+  margin-inline: 0;
+}
+.earn-dialog .network-state dd {
+  color: var(--ink);
+}
+/* Состояние слева, кнопка справа на одной строке; в узком окне — в столбик,
+   кнопка во всю ширину. */
+.earn-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12) var(--s-16);
+  padding-top: var(--s-8);
+}
+.earn-action > .field-hint {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .earn-action > .primary-button {
+    width: 100%;
+  }
+}

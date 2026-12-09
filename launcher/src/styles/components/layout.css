@@ -1,0 +1,90 @@
+/*
+ * Раскладка страницы (docs/design-system.md, §11): колонки — в одном месте.
+ *   .page-head              заголовок экрана слева (.page-title), действия
+ *                           экрана справа на той же строке
+ *   .page-columns           основная колонка и боковая (2 : 1, боковая не
+ *                           уже 300px)
+ *   .page-columns.even      две равные колонки
+ *   .page-columns.contents  узкое оглавление слева, содержимое справа
+ *   .page-column            столбик блоков внутри колонки, шаг 24
+ *   .page-column.sticky     прилипает при прокрутке — только для короткого
+ *                           содержимого (оглавление, цена): столбик выше окна
+ *                           прилипать не должен, его низ станет недоступен.
+ *                           Оглавление помещается и в самое низкое окно
+ *                           (620) и прилипает всегда; боковая колонка с
+ *                           карточками в окне ниже 760 не прилипает
+ * Шаг между блоками задают сетка колонок и столбик: карточка в них стоит без
+ * своего поля «в потоке страницы». Прямой ребёнок сетки, который не столбик
+ * (название игры, блок «Обновления»), — блок самой страницы: место в сетке
+ * ему задаёт она.
+ * Колонки складываются в одну (в порядке разметки), когда содержимому
+ * страницы — контейнеру `page` (shell.css) — становится тесно: уже 760px.
+ * Меряется ширина содержимого, а не окна, поэтому раскладка одинаково верна
+ * при любом окне и при свёрнутом боковом меню. Свои складывания страницы
+ * пишут так же: `@container page (max-width: …)`. Экран первого входа — тот
+ * же контейнер `page`, только узкий: колонки на нём сложены всегда.
+ * Паре колонок, которой тесно раньше (кошелёк, мастер публикации), порог
+ * задаёт её страница: он считается из её содержимого.
+ */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-16);
+  margin-bottom: var(--s-24);
+}
+.page-head > .page-title {
+  margin-bottom: 0;
+}
+.page-head > :is(button, a, .actions) {
+  align-self: center;
+}
+.page-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: var(--s-24);
+}
+.page-columns.even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.page-columns.contents {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.page-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-24);
+  min-width: 0;
+}
+.page-columns > .detail-card,
+.page-column > .detail-card {
+  margin-top: 0;
+}
+.page-column.sticky {
+  position: sticky;
+  top: var(--s-16);
+}
+/* Док сверху: колонка встаёт под него. */
+.app-shell[data-dock="top"] .page-column.sticky {
+  top: calc(var(--dock-h) + var(--s-32));
+}
+
+@container page (max-width: 760px) {
+  .page-columns,
+  .page-columns.even,
+  .page-columns.contents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-column.sticky {
+    position: static;
+  }
+}
+/* Низкое окно: боковой колонке с карточками (блок действия — до 600px) в нём
+   не поместиться, и она не прилипает. Оглавление короткое и прилипает. */
+@media (max-height: 760px) {
+  .page-columns:not(.contents) > .page-column.sticky {
+    position: static;
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "case": "у игры payload.source — не ссылка на объект",
+  "verdict": "bad",
+  "reason": "§4: source — объект {blake3,size}",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "DODGED"
+    },
+    "payload": {
+      "entrypoint": "dodged.exe",
+      "content": "$content",
+      "source": "not an object reference"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "dodged.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  },
+  "error": "invalid type: string"
+}

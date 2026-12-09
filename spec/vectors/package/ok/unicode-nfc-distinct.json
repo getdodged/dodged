@@ -1,0 +1,53 @@
+{
+  "case": "пути с не-ASCII буквами",
+  "verdict": "ok",
+  "reason": "ключ — NFC и простое свёртывание регистра",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "Donn\u00e9es/\u00e9t\u00e9.txt",
+        "size": 10,
+        "blake3": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      {
+        "path": "Donn\u00e9es/Ёлка.txt",
+        "size": 10,
+        "blake3": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    ],
+    "packs": []
+  },
+  "expect": {
+    "pathKeys": {
+      "DONN\u00c9ES/\u00c9T\u00c9.TXT": "donn\u00e9es/\u00e9t\u00e9.txt",
+      "Donne\u0301es/e\u0301te\u0301.txt": "donn\u00e9es/\u00e9t\u00e9.txt",
+      "Ёлка": "ёлка"
+    }
+  }
+}

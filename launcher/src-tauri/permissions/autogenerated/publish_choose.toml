@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-choose"
+description = "Enables the publish_choose command without any pre-configured scope."
+commands.allow = ["publish_choose"]
+
+[[permission]]
+identifier = "deny-publish-choose"
+description = "Denies the publish_choose command without any pre-configured scope."
+commands.deny = ["publish_choose"]

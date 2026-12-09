@@ -1,0 +1,38 @@
+{
+  "observedAt": "2026-11-05T22:11:46.083365+00:00",
+  "deployment": {
+    "builtAt": "2026-11-05T21:59:46.914557+00:00",
+    "previous": "/srv/dzmp/releases/server-20261106-2",
+    "sha256": "c15f29181926fff0b0ed39f666f11bc4f1d97240918523de86264d32aebfad0c",
+    "fix": "Reject off-map actor territories; validate world persistence before deployment",
+    "playersAtDeploy": 0
+  },
+  "beforeRestart": {
+    "observedAt": "2026-11-05T22:09:16.006266+00:00",
+    "tick": 16950,
+    "persistence": {
+      "bytes": 27912403,
+      "failing": 0,
+      "last_error": null,
+      "pending": 0,
+      "rejected": 0,
+      "written": 1
+    }
+  },
+  "afterRestart": {
+    "ai": 1003,
+    "players": 0,
+    "tick": 21300,
+    "tick_faults": 0,
+    "persistence": {
+      "bytes": 27912377,
+      "failing": 0,
+      "last_error": null,
+      "pending": 0,
+      "rejected": 0,
+      "written": 1
+    }
+  },
+  "worldRestored": true,
+  "serverKeyUnchanged": true
+}

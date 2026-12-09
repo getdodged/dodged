@@ -1,0 +1,1162 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Message bodies of §3.3 from one sandbox run: \"client\" bodies were built by lib/family.mjs and lib/vip.mjs and accepted by the contracts, \"contract\" bodies were sent by them. bits/refs: the root cell; maxBits/maxRefs: the compiler upper bound.",
+  "messages": [
+    {
+      "case": "Register",
+      "name": "Register",
+      "op": "0x47510001",
+      "source": "client",
+      "from": "dev",
+      "to": "StoreRoot",
+      "boc": "te6cckEBAgEAuQABp0dRAAEAAAAAAAAAAVAlQL5AAIAeHlvFOov2EDtMc0n3dlvzE4k44DVmUQ3h+3NVufESDF1JTYx8U4pBV96qD2Jl2L8yqO7V19fPckhD3U0iiNpFkAEAwBERERERERERERERERERERERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM+3YDms=",
+      "hash": "e50079be84327742ea38cafbf2187c687c4c81bc18511aed1fd0c2f2eefea814",
+      "bits": 667,
+      "refs": 1,
+      "maxBits": 867,
+      "maxRefs": 1,
+      "fields": {
+        "queryId": "1",
+        "price": "10000000000",
+        "priceUsd": "0",
+        "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+        "invoiceKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+        "keys": {
+          "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+          "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sellerPayout": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      }
+    },
+    {
+      "case": "ConfigureGame",
+      "name": "ConfigureGame",
+      "op": "0x47510010",
+      "source": "contract",
+      "from": "StoreRoot",
+      "to": "GameSale",
+      "boc": "te6cckECEAEABB4AAqdHUQAQAAAAAAAAAAGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIgoEqBfIAB1JTYx8U4pBV96qD2Jl2L8yqO7V19fPckhD3U0iiNpFkBAgDAEREREREREREREREREREREREREREREREREREREREREREiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIjMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzAYWAFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QA8PLeKdRfsIHaY5pPu7LfmJxJxwGrMohvD9uarc+IkGKAwEU/wD0pBP0vPLICwQCAtIFDgP1PiRjmHXLCf////08r/XTNDXLCI6iAI0jkrtRND6SPpI0//SANIAMdEDyPpSUiD6Usv/EsoAz4HJ7VT4l/gnbxCicLYJcvsCAdcLP8jPhQgS+lKCENUydtvPC47LP8mBAIL7AOAw4PiQ4wPtRND6SPpI0//SANIA0QWJgBgcIAEz4kiHXScIfmAHXCx/DAMMAkjFw4p/Iz4UI+lJwzwtuyYBC+wDgMAAIR1EAQAKO1yfjAtcsIjqIAhyOLjXy4aoD1ws/+JLIz5EdRAESEss/E/pS+lISy//JyM+FCBL6UnHPC27MyYBC+wDg1ywiOogBnOMC8j8JDQL++JIlxwXy4ZHTP/oA+kjU9AVRJ8cF8uGmBI4dECRfBGwiyM+FCBL6UoIQR1EAQc8Ljss/yYBC+wDgBsj6UlJQ+lIkzwv/z4MXygDJ7VT4l/gnbxCicLYJcvsCAdDW/9M/0QHXC/9wyM+GQMoHy//PUCaBBdyogScQqQRRd6HIiQoLAAFCAd7PFlIg+lIB+gKCEEdRAEXPC4ojzws/Is8LPyTPC//PhALJgBH7ACVukzVtbZcF0PQE9ATR4ierAIEnEFR1RnTwARehUWZwVHQ1cfABU2C8lVsQJGwx4w3Iz4UIEvpSghDVMnbbzwuOyz/JgQCC+wAMAFAWocjPhQgV+lJQBPoCghBHUQBFzwuKI88LPxTLPxPL/8+ECsmAEfsAANj4kiTHBfLhkSGVIsAAwwCRcOLy4aoF8tGw+JeBMNRw+DZygQKAcPg4oKcD+C+gvvLhmCPI+lJSMPpSEsv/ygDPg8ntVALTP9cKAMjPhYgT+lLPhBBz+gKCEEdRAEbPC4XLPxL6UsoAyYBQ+wAB9xwJ5MgbrOc0Nb/MdM/9ATRAqAB6DBQBbYJcJMnbrOOWgfQ1v/TP/QE0VKCqCOpBIEAlnBTAPg4qCG7jjkC1wv/cMjPhkDKB8v/z1DIz4UI+lIi+gKCEEdRAEXPC4omzws/Jc8LPyTPC/8nzwsHyYAR+wAIoAeSMDHiB+iAPAARsca9cB/I=",
+      "hash": "f0b6677ab97642160f745a10b022f28011a4f7a49616e85c98dd8e1807f3a677",
+      "bits": 671,
+      "refs": 2,
+      "maxBits": 991,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "1",
+        "registrant": "0:1111111111111111111111111111111111111111111111111111111111111111",
+        "deposit": "0",
+        "price": "10000000000",
+        "priceUsd": "0",
+        "invoiceKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+        "keys": {
+          "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+          "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+          "sellerPayout": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        "codes": {
+          "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+          "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+          "receiptCode": "code:Receipt"
+        }
+      }
+    },
+    {
+      "case": "Purchase (Access, curators)",
+      "name": "Purchase",
+      "op": "0x47510020",
+      "source": "client",
+      "from": "ref1",
+      "to": "GameSale",
+      "boc": "te6cckEBAwEARAABI0dRACAAAAAAAAAABRQJUC+QAwEBAWACAFFiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYgAAAAAAACcQQGuyWuQ=",
+      "hash": "b752c70ad4c54a03a38baebf7f109f8ccd28ac1ca8be3962a5e1d2abd351b9ff",
+      "bits": 143,
+      "refs": 1,
+      "maxBits": 611,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "5",
+        "what": {
+          "Access": {
+            "expectedPrice": "10000000000"
+          }
+        },
+        "refs": {
+          "report": null,
+          "curators": {
+            "seeder": "6262626262626262626262626262626262626262626262626262626262626262",
+            "size": "10000",
+            "next": null
+          }
+        }
+      }
+    },
+    {
+      "case": "Purchase (Access, report)",
+      "name": "Purchase",
+      "op": "0x47510020",
+      "source": "client",
+      "from": "ref2",
+      "to": "GameSale",
+      "boc": "te6cckEBAwEARAABI0dRACAAAAAAAAAABBQJUC+QAwEBAaACAFFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUQAAAAAAD0JDQMqunVw=",
+      "hash": "b5a72c14a33642a0e3714bcda951aacf995b1e2b832125df4345aff1344dd3a9",
+      "bits": 143,
+      "refs": 1,
+      "maxBits": 611,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "4",
+        "what": {
+          "Access": {
+            "expectedPrice": "10000000000"
+          }
+        },
+        "refs": {
+          "report": {
+            "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+            "size": "1000003",
+            "next": null
+          },
+          "curators": null
+        }
+      }
+    },
+    {
+      "case": "Purchase (Access)",
+      "name": "Purchase",
+      "op": "0x47510020",
+      "source": "client",
+      "from": "ref3",
+      "to": "GameSale",
+      "boc": "te6cckEBAQEAFAAAI0dRACAAAAAAAAAAAxQJUC+QAZDzlJA=",
+      "hash": "60fc9f91259e83ad746c3db0b57ecd36919cc6bf12ec3dc163d323ba0c5fe7ff",
+      "bits": 143,
+      "refs": 0,
+      "maxBits": 611,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "3",
+        "what": {
+          "Access": {
+            "expectedPrice": "10000000000"
+          }
+        },
+        "refs": null
+      }
+    },
+    {
+      "case": "Purchase (ByInvoice, report + curators)",
+      "name": "Purchase",
+      "op": "0x47510020",
+      "source": "client",
+      "from": "buyer",
+      "to": "GameSale",
+      "boc": "te6cckECEAEAAvEAAplHUQAgAAAAAAAAAAaa9DAGduU7D8IJY5w6xOaJYRfbHrnJufF0QHPw6HtUbrm11dOD8oxP7ci60yDGvpvrjN/Kwo3X2hm1afzryE4DcAEDAeFHUEkygBNl0/a4BNlN6x/Kn+lESB+Edsek7C+GYptIrrsRCPs4oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABqBKgXyAEAEREREREREREREREREREREREREREREREREREREREREREcT+1WOAIALtCc0LXRhyDRgNCw0YHRgdCy0LXRgtCwAgHgBAwBUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRAAAAAAAPQkPABQFRUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlIAAAAAAB6EhsAGAVFTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTUwAAAAAALcbJwAcBUVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUAAAAAAA9CQzACAFRVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUAAAAAAExLT8AJAVFWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVgAAAAAAW42SwAoBUVdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXAAAAAABqz9XACwBRWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFgAAAAAAHoSGEABUWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhAAAAAAAAJxDADQFRYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIAAAAAAAATiMAOAVFjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYwAAAAAAAA0FwA8AUXd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3AAAAAAAACcRAGPQ49Q==",
+      "hash": "d878e16a7bb47c48e269a8bc3eb39d970c551f1e1aec6940715803295c79e360",
+      "bits": 611,
+      "refs": 2,
+      "maxBits": 611,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "6",
+        "what": {
+          "ByInvoice": {
+            "signature": "6bd0c019db94ec3f08258e70eb139a25845f6c7ae726e7c5d101cfc3a1ed51bae6d7574e0fca313fb722eb4c831afa6fae337f2b0a375f6866d5a7f3af21380d",
+            "invoice": {
+              "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+              "item": "0000000000000000000000000000000000000000000000000000000000000003",
+              "amount": "10000000000",
+              "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "validUntil": 1900000600,
+              "repeatable": true,
+              "meta": {
+                "title": "Меч рассвета"
+              }
+            }
+          }
+        },
+        "refs": {
+          "report": {
+            "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+            "size": "1000003",
+            "next": {
+              "seeder": "5252525252525252525252525252525252525252525252525252525252525252",
+              "size": "2000006",
+              "next": {
+                "seeder": "5353535353535353535353535353535353535353535353535353535353535353",
+                "size": "3000009",
+                "next": {
+                  "seeder": "5454545454545454545454545454545454545454545454545454545454545454",
+                  "size": "4000012",
+                  "next": {
+                    "seeder": "5555555555555555555555555555555555555555555555555555555555555555",
+                    "size": "5000015",
+                    "next": {
+                      "seeder": "5656565656565656565656565656565656565656565656565656565656565656",
+                      "size": "6000018",
+                      "next": {
+                        "seeder": "5757575757575757575757575757575757575757575757575757575757575757",
+                        "size": "7000021",
+                        "next": {
+                          "seeder": "5858585858585858585858585858585858585858585858585858585858585858",
+                          "size": "8000024",
+                          "next": null
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "curators": {
+            "seeder": "6161616161616161616161616161616161616161616161616161616161616161",
+            "size": "10000",
+            "next": {
+              "seeder": "6262626262626262626262626262626262626262626262626262626262626262",
+              "size": "5000",
+              "next": {
+                "seeder": "6363636363636363636363636363636363636363636363636363636363636363",
+                "size": "3333",
+                "next": {
+                  "seeder": "7777777777777777777777777777777777777777777777777777777777777777",
+                  "size": "2500",
+                  "next": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "Purchase (ByInvoice)",
+      "name": "Purchase",
+      "op": "0x47510020",
+      "source": "client",
+      "from": "buyer2",
+      "to": "GameSale",
+      "boc": "te6cckEBAgEAoQABmUdRACAAAAAAAAAAB4sf+vNUkxsLMDG/tOrZ+ZTyfk1iKXlf9vhzw7UhrEcbIoor0OxVQp1H5TcO9zuzYl3hJ1UKbd9bCBmk2XpCA0HQAQCdR1BJMoATZdP2uATZTesfyp/pREgfhHbHpOwvhmKbSK67EQj7OKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiHc1lAA4n9qsEHfxb4I=",
+      "hash": "9ad2f74c1002e092f34417412bcbb89a5cc1d3509df8a49c9c4d709f5e968d84",
+      "bits": 611,
+      "refs": 1,
+      "maxBits": 611,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "7",
+        "what": {
+          "ByInvoice": {
+            "signature": "2c7febcd524c6c2cc0c6fed3ab67e653c9f93588a5e57fdbe1cf0ed486b11c6c8a28af43b1550a751f94dc3bdceecd8977849d5429b77d6c20669365e9080d07",
+            "invoice": {
+              "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+              "item": "0000000000000000000000000000000000000000000000000000000000000004",
+              "amount": "1000000000",
+              "payer": null,
+              "validUntil": 1900000600,
+              "repeatable": false,
+              "meta": null
+            }
+          }
+        },
+        "refs": null
+      }
+    },
+    {
+      "case": "Publish",
+      "name": "Publish",
+      "op": "0x47510030",
+      "source": "client",
+      "from": "dev",
+      "to": "GameSale",
+      "boc": "te6cckEBAQEALgAAWEdRADAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAq8iPITGw==",
+      "hash": "238840d8ae2463d9cb2cf05f846f0c3478cc3ff9fce7406ce15223165f527baa",
+      "bits": 352,
+      "refs": 0,
+      "maxBits": 352,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "2",
+        "manifestHash": "0000000000000000000000000000000000000000000000000000000000000abc"
+      }
+    },
+    {
+      "case": "SetPrice",
+      "name": "SetPrice",
+      "op": "0x47510031",
+      "source": "client",
+      "from": "dev",
+      "to": "GameSale",
+      "boc": "te6cckEBAQEANgAAZ0dRADEAAAAAAAAAClBKgXyAAIAeHlvFOov2EDtMc0n3dlvzE4k44DVmUQ3h+3NVufESDFD2TJZr",
+      "hash": "e96a6a7f98d0669c889717fbf8431793adc9df3f5643dac387bfd049931515c1",
+      "bits": 411,
+      "refs": 0,
+      "maxBits": 611,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "10",
+        "price": "20000000000",
+        "priceUsd": "0",
+        "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062"
+      }
+    },
+    {
+      "case": "Guard (all fields)",
+      "name": "Guard",
+      "op": "0x47510032",
+      "source": "client",
+      "from": "guardian",
+      "to": "GameSale",
+      "boc": "te6cckEBAQEAbwAA2UdRADIAAAAAAAAAC4iIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIyIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIi9SU2MfFOKQVfeqg9iZdi/Mqju1dfXz3JIQ91NIojaRZfZE+Hp",
+      "hash": "4754f2c53281f6a5800325f40fa2e3634649689d2b15ec2563061827c986edc3",
+      "bits": 871,
+      "refs": 0,
+      "maxBits": 871,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "11",
+        "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+        "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+        "invoiceKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+        "frozen": false,
+        "listed": true
+      }
+    },
+    {
+      "case": "Guard (no fields)",
+      "name": "Guard",
+      "op": "0x47510032",
+      "source": "client",
+      "from": "guardian",
+      "to": "GameSale",
+      "boc": "te6cckEBAQEADwAAGUdRADIAAAAAAAAADARoLJsp",
+      "hash": "91911f738bc4a151e9476aea2ae2d755d75cc923c9e72d9e0bb74fdcf0ce9c27",
+      "bits": 101,
+      "refs": 0,
+      "maxBits": 871,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "12",
+        "publisher": null,
+        "guardian": null,
+        "invoiceKey": null,
+        "frozen": null,
+        "listed": null
+      }
+    },
+    {
+      "case": "Vote",
+      "name": "Vote",
+      "op": "0x47510033",
+      "source": "client",
+      "from": "ref3",
+      "to": "Receipt",
+      "boc": "te6cckEBAQEADwAAGUdRADMAAAAAAAAAD8CPTj3S",
+      "hash": "79c7d272f2dd7a3c21d4243612c7c5d56f1446570db2fd447d199c06f4ec9a6b",
+      "bits": 97,
+      "refs": 0,
+      "maxBits": 97,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "15",
+        "like": true
+      }
+    },
+    {
+      "case": "SetPayout",
+      "name": "SetPayout",
+      "op": "0x47510034",
+      "source": "client",
+      "from": "seller",
+      "to": "GameSale",
+      "boc": "te6cckEBAQEALgAAWEdRADQAAAAAAAAAEDMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMz41wkgA==",
+      "hash": "43619bbfea6be4815b43cf78894dbb93945a4a7187d90fe084bf7a7f71f9cfe2",
+      "bits": 352,
+      "refs": 0,
+      "maxBits": 352,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "16",
+        "payout": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "case": "Grant (no refs)",
+      "name": "Grant",
+      "op": "0x47510040",
+      "source": "contract",
+      "from": "GameSale",
+      "to": "Receipt",
+      "boc": "te6cckEBAgEAYAABZkdRAEAAAAAAAAAAA1AlQL5ACADGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxgEAUDMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzAAAAAAAAAAFd9rJj",
+      "hash": "9a21c3e657ab013ac1076cac50ebcedb8b4d050252b487708e19a3299a3d1175",
+      "bits": 408,
+      "refs": 1,
+      "maxBits": 488,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "3",
+        "amount": "10000000000",
+        "owner": "0:6363636363636363636363636363636363636363636363636363636363636363",
+        "sale": {
+          "seller": "3333333333333333333333333333333333333333333333333333333333333333",
+          "gameId": "1"
+        },
+        "refs": null
+      }
+    },
+    {
+      "case": "Grant (refs)",
+      "name": "Grant",
+      "op": "0x47510040",
+      "source": "contract",
+      "from": "GameSale",
+      "to": "Receipt",
+      "boc": "te6cckEBBAEAkAACZkdRAEAAAAAAAAAABFAlQL5ACADExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExQECAFAzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwAAAAAAAAABAQGgAwBRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVEAAAAAAA9CQ0C4bIVf",
+      "hash": "60d55338b731a97727b84d0a2fac400f004ae88e9026f00be7a32868f611fd8a",
+      "bits": 408,
+      "refs": 2,
+      "maxBits": 488,
+      "maxRefs": 2,
+      "fields": {
+        "queryId": "4",
+        "amount": "10000000000",
+        "owner": "0:6262626262626262626262626262626262626262626262626262626262626262",
+        "sale": {
+          "seller": "3333333333333333333333333333333333333333333333333333333333333333",
+          "gameId": "1"
+        },
+        "refs": {
+          "report": {
+            "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+            "size": "1000003",
+            "next": null
+          },
+          "curators": null
+        }
+      }
+    },
+    {
+      "case": "Refund (from GameSale)",
+      "name": "Refund",
+      "op": "0x47510041",
+      "source": "contract",
+      "from": "GameSale",
+      "to": "other",
+      "boc": "te6cckEBAQEADgAAGEdRAEEAAAAAAAAADUNZVD0=",
+      "hash": "645b4b1f092052f30ea7565e5d4a153607e0051a7f3765cc0b4b3fc8b5eb3c4d",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "13"
+      }
+    },
+    {
+      "case": "Refund (from Receipt)",
+      "name": "Refund",
+      "op": "0x47510041",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "ref3",
+      "boc": "te6cckEBAQEADgAAGEdRAEEAAAAAAAAACF9NpQg=",
+      "hash": "906d1c314ba7e03b81de197d139cba01a77d0c90deba892dbb18b07e3a31b56e",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "8"
+      }
+    },
+    {
+      "case": "Refund (from StoreRoot)",
+      "name": "Refund",
+      "op": "0x47510041",
+      "source": "contract",
+      "from": "StoreRoot",
+      "to": "dev",
+      "boc": "te6cckEBAQEADgAAGEdRAEEAAAAAAAAADreqBC4=",
+      "hash": "acce45e6ad08692a4f40a3e12b4807cc99f4581d645cdfa97043f12ff51a8e51",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "14"
+      }
+    },
+    {
+      "case": "ProveReceipt",
+      "name": "ProveReceipt",
+      "op": "0x47510043",
+      "source": "client",
+      "from": "other",
+      "to": "Receipt",
+      "boc": "te6cckEBAQEADgAAGEdRAEMAAAAAAAAACT0UXxc=",
+      "hash": "063b1fa22476b5f05f26675613bb79f82da6c92a202aba4bbc288e4a1f8ef215",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "9"
+      }
+    },
+    {
+      "case": "ReceiptProof",
+      "name": "ReceiptProof",
+      "op": "0x47510044",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "other",
+      "boc": "te6cckEBAQEAcQAA3UdRAEQAAAAAAAAACYATZdP2uATZTesfyp/pREgfhHbHpOwvhmKbSK67EQj7OLABjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgVeRUA=",
+      "hash": "7026578db12e166a3c60b1026a7506e88f9cf353016d245cfe4c80ff0abbe81f",
+      "bits": 886,
+      "refs": 0,
+      "maxBits": 886,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "9",
+        "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+        "owner": "0:6363636363636363636363636363636363636363636363636363636363636363",
+        "key": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "case": "Share (role 0)",
+      "name": "Share",
+      "op": "0x47510045",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "seller",
+      "boc": "te6cckEBAQEANwAAakdRAEUAAAAAAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVQDt3g==",
+      "hash": "5f4768037b8bc92a6213ef664a1a7f2f2a8641151289d1c0e9350a49885bcec5",
+      "bits": 424,
+      "refs": 0,
+      "maxBits": 424,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "3",
+        "gameId": "1",
+        "key": "0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 0
+      }
+    },
+    {
+      "case": "Share (role 1)",
+      "name": "Share",
+      "op": "0x47510045",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "seed1",
+      "boc": "te6cckEBAQEANwAAakdRAEUAAAAAAAAABAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRP94/A==",
+      "hash": "6a5bed02fe16fbd8e3386385ce3bb472c2e9d3e5d8e3343217ff3c16f90c4b79",
+      "bits": 424,
+      "refs": 0,
+      "maxBits": 424,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "4",
+        "gameId": "1",
+        "key": "0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 1
+      }
+    },
+    {
+      "case": "Share (role 2)",
+      "name": "Share",
+      "op": "0x47510045",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "seller",
+      "boc": "te6cckEBAQEANwAAakdRAEUAAAAAAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAConDWPw==",
+      "hash": "1ba24d79561841b48f48b2ed20bce5c1e339ba6b39498f1834b7a693158cb093",
+      "bits": 424,
+      "refs": 0,
+      "maxBits": 424,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "3",
+        "gameId": "1",
+        "key": "0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 2
+      }
+    },
+    {
+      "case": "Share (role 4)",
+      "name": "Share",
+      "op": "0x47510045",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "ref2",
+      "boc": "te6cckEBAQEANwAAakdRAEUAAAAAAAAABQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEyG1eOg==",
+      "hash": "eeb29a93c68f9e77ad6872ef0dde5ece5fec43a90cabd1b829367b2efa29daf4",
+      "bits": 424,
+      "refs": 0,
+      "maxBits": 424,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "5",
+        "gameId": "1",
+        "key": "0000000000000000000000000000000000000000000000000000000000000000",
+        "role": 4
+      }
+    },
+    {
+      "case": "Share (role 6)",
+      "name": "Share",
+      "op": "0x47510045",
+      "source": "contract",
+      "from": "VipPass",
+      "to": "seed1",
+      "boc": "te6cckEBAQEANwAAakdRAEUAAAAAcWdAAAAAAAAAAAAERkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkYGbU0zcw==",
+      "hash": "c7196eac077b9bb4b2753dcc767f33543e1bfdc0db0a8d9ca18365ff5a2f5426",
+      "bits": 424,
+      "refs": 0,
+      "maxBits": 424,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "1902592000",
+        "gameId": "4",
+        "key": "4646464646464646464646464646464646464646464646464646464646464646",
+        "role": 6
+      }
+    },
+    {
+      "case": "Share (role 7)",
+      "name": "Share",
+      "op": "0x47510045",
+      "source": "contract",
+      "from": "VipPass",
+      "to": "seed2",
+      "boc": "te6cckEBAQEANwAAakdRAEUAAAAAcWdAAAAAAAAAAAAERkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkYHbs5YgQ==",
+      "hash": "3dd30ed40ab08e4e127e4db6700f9f4f8e9396f007968052a3124cbb1fc6c4d4",
+      "bits": 424,
+      "refs": 0,
+      "maxBits": 424,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "1902592000",
+        "gameId": "4",
+        "key": "4646464646464646464646464646464646464646464646464646464646464646",
+        "role": 7
+      }
+    },
+    {
+      "case": "Share (role 8)",
+      "name": "Share",
+      "op": "0x47510045",
+      "source": "contract",
+      "from": "VipPass",
+      "to": "ref1",
+      "boc": "te6cckEBAQEANwAAakdRAEUAAAAAcWdAAAAAAAAAAAAERkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkYISvJL3w==",
+      "hash": "0873390f3116bdd10ff47f43e08cf57ce21528688e73b9dfc135788759d575e4",
+      "bits": 424,
+      "refs": 0,
+      "maxBits": 424,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "1902592000",
+        "gameId": "4",
+        "key": "4646464646464646464646464646464646464646464646464646464646464646",
+        "role": 8
+      }
+    },
+    {
+      "case": "Rate",
+      "name": "Rate",
+      "op": "0x47510046",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "GameSale",
+      "boc": "te6cckEBAQEAMAAAW0dRAEYAAAAAAAAAD4AMbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbHgKZapT",
+      "hash": "499ff15cdd1f6108e311242f245e258519d848b9ec77af9e66ea7e12e955a5e2",
+      "bits": 364,
+      "refs": 0,
+      "maxBits": 364,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "15",
+        "owner": "0:6363636363636363636363636363636363636363636363636363636363636363",
+        "like": true
+      }
+    },
+    {
+      "case": "Fee (of a VIP payment, from VipPass)",
+      "name": "Fee",
+      "op": "0x47510052",
+      "source": "contract",
+      "from": "VipPass",
+      "to": "Treasury",
+      "boc": "te6cckEBAQEANgAAaEdRAFIAAAAAAAAAFAAAAABxZ0AARkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkYC6jjh",
+      "hash": "a895559610023bf0077f62bbc815f922128c34756a242a839bcfe42f2cf0fe12",
+      "bits": 416,
+      "refs": 0,
+      "maxBits": 416,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "20",
+        "gameId": "1902592000",
+        "key": "4646464646464646464646464646464646464646464646464646464646464646"
+      }
+    },
+    {
+      "case": "Withdraw",
+      "name": "Withdraw",
+      "op": "0x47510060",
+      "source": "client",
+      "from": "treasurer",
+      "to": "Treasury",
+      "boc": "te6cckEBAQEAMAAAW0dRAGAAAAAAAAAAEYAU5vm6cHP1f21GNaEqiPbc8xuXlb0mCAxyaWywGxg0hLC+ezK0",
+      "hash": "b6168a4a9a35fa2c2daddd24a9cea5950033b7cae2ec249356b3ae50079b0c97",
+      "bits": 363,
+      "refs": 0,
+      "maxBits": 363,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "17",
+        "to": "0:a737cdd3839fabfb6a31ad095447b6e798dcbcade9304063934b6580d8c1a425"
+      }
+    },
+    {
+      "case": "TransferTreasury",
+      "name": "TransferTreasury",
+      "op": "0x47510061",
+      "source": "client",
+      "from": "treasurer",
+      "to": "Treasury",
+      "boc": "te6cckEBAQEAMAAAW0dRAGEAAAAAAAAAEoARERERERERERERERERERERERERERERERERERERERERERDa4Lw6",
+      "hash": "c857b90cbbc7e86e381d96775f1684a298a1827d062844c1ac9047b9cb4e0b5d",
+      "bits": 363,
+      "refs": 0,
+      "maxBits": 363,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "18",
+        "next": "0:8888888888888888888888888888888888888888888888888888888888888888"
+      }
+    },
+    {
+      "case": "AcceptTreasury",
+      "name": "AcceptTreasury",
+      "op": "0x47510062",
+      "source": "client",
+      "from": "heir",
+      "to": "Treasury",
+      "boc": "te6cckEBAQEADgAAGEdRAGIAAAAAAAAAE5wKynI=",
+      "hash": "9cc9b072d34aebba1936f6adcc9a8aaa7c3386e2043342ad7a0db993012fd94d",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "19"
+      }
+    },
+    {
+      "case": "BuyVip",
+      "name": "BuyVip",
+      "op": "0x47510085",
+      "source": "client",
+      "from": "buyer3",
+      "to": "VipPass",
+      "boc": "te6cckEBAQEANQAAZUdRAIUAAAAAAAAAFEO5rKABOI6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iyO8bTJA=",
+      "hash": "2d4e38027cd42121b5e95f101f8008e9f6b05774f33dbfd5dd5a03245a72ebec",
+      "bits": 404,
+      "refs": 0,
+      "fields": {
+        "queryId": "20",
+        "amount": "1000000000",
+        "treasuryBps": 5000,
+        "vipKey": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c"
+      }
+    },
+    {
+      "case": "UpdatePlan",
+      "name": "UpdatePlan",
+      "op": "0x47510086",
+      "source": "external",
+      "from": "nobody",
+      "to": "VipPass",
+      "boc": "te6cckECBQEAAQQAAYhHUQCGaAiZeimvnXCURrLyfGxSjtRHFCXneR9eji00UtnuDNjyWVaSKa3w12bNtIhNnUbfjNwhxp5jfnzqHNH5TUjmDAEBW4AF0jJP6sJPGjHTWc8JHLMtIp84HOI5LzVutlGqMw01VS4s6AAAAAAALif2qxgCAVdRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRURtYAAAAAAAAAAQGwAMBV1JSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSB9AAAAAAAAAABAfABABXYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWED6AAAAAAAAAAECEDL+9HD",
+      "hash": "5f5a973bc947b67943e1ea05779d954f39c96d99b86d0b102f8d9e6623ff9b3f",
+      "bits": 544,
+      "refs": 1,
+      "fields": {
+        "signature": "6808997a29af9d709446b2f27c6c528ed4471425e7791f5e8e2d3452d9ee0cd8f259569229adf0d766cdb4884d9d46df8cdc21c69e637e7cea1cd1f94d48e60c",
+        "entry": {
+          "vipPass": "0:2e91927f561278d18e9ace7848e5996914f9c0e711c979ab75b28d519869aaa9",
+          "until": 1902592000,
+          "seq": 1,
+          "validUntil": 1900000600,
+          "plan": {
+            "dest": "5151515151515151515151515151515151515151515151515151515151515151",
+            "bps": 7000,
+            "gameId": "4",
+            "role": 6,
+            "next": {
+              "dest": "5252525252525252525252525252525252525252525252525252525252525252",
+              "bps": 2000,
+              "gameId": "4",
+              "role": 7,
+              "next": {
+                "dest": "6161616161616161616161616161616161616161616161616161616161616161",
+                "bps": 1000,
+                "gameId": "4",
+                "role": 8,
+                "next": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "Distribute",
+      "name": "Distribute",
+      "op": "0x47510087",
+      "source": "external",
+      "from": "nobody",
+      "to": "VipPass",
+      "boc": "te6cckEBAQEAKAAAS0dRAIeADu7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7wa6ax6w==",
+      "hash": "2c8a7b05c9e95633161752dd15a7d9df483be30a984f12f9a33855c717902894",
+      "bits": 299,
+      "refs": 0,
+      "fields": {
+        "keeper": "0:7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    },
+    {
+      "case": "Priced",
+      "name": "Priced",
+      "op": "0x47510091",
+      "source": "contract",
+      "from": "UsdRate",
+      "to": "GameSale",
+      "boc": "te6cckEBAgEASQABY0dRAJEAAAAAAAAAAYAI6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6OhyB6GlAQAjR1EAIAAAAAAAAAAVFAlQL5ABWRSUig==",
+      "hash": "6f3081e85db4cf84ad290e6ec6168dec2aab802358269a3d9140cc8f61adfaf7",
+      "bits": 399,
+      "refs": 1,
+      "maxBits": 487,
+      "maxRefs": 1,
+      "fields": {
+        "queryId": "1",
+        "payer": "0:4747474747474747474747474747474747474747474747474747474747474747",
+        "rate": "956551378",
+        "body": {
+          "hash": "2b716dafde8c6482af225e375ba59fb65598a1d93d557e035d84112c3a2fb946"
+        }
+      }
+    },
+    {
+      "case": "Excess (from GameSale)",
+      "name": "Excess",
+      "op": "0xd53276db",
+      "source": "contract",
+      "from": "GameSale",
+      "to": "dev",
+      "boc": "te6cckEBAQEADgAAGNUydtsAAAAAAAAAAfRC8y4=",
+      "hash": "41ad30db1838db003db5abab3bf68254ea864f38ce78fdc4a730f64a5eed4ecb",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "1"
+      }
+    },
+    {
+      "case": "Excess (from Receipt)",
+      "name": "Excess",
+      "op": "0xd53276db",
+      "source": "contract",
+      "from": "Receipt",
+      "to": "ref3",
+      "boc": "te6cckEBAQEADgAAGNUydtsAAAAAAAAAAwMyyM8=",
+      "hash": "f2ebb1ef9746e62795f9aa0de74a224e31723731daacdcde7be8300c697c9b83",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "3"
+      }
+    },
+    {
+      "case": "Excess (from Treasury)",
+      "name": "Excess",
+      "op": "0xd53276db",
+      "source": "contract",
+      "from": "Treasury",
+      "to": "treasurer",
+      "boc": "te6cckEBAQEADgAAGNUydtsAAAAAAAAAEZuFrT4=",
+      "hash": "1f4c864c8a4aa47aeb51246fd851b3c24c0d7de5c5ab693600452d8559131c4c",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "17"
+      }
+    },
+    {
+      "case": "Excess (from VipPass)",
+      "name": "Excess",
+      "op": "0xd53276db",
+      "source": "contract",
+      "from": "VipPass",
+      "to": "buyer3",
+      "boc": "te6cckEBAQEADgAAGNUydtsAAAAAcWdAAL5I/Dk=",
+      "hash": "e75d12eeacf1d1e15d808d2a2d5d816c1a2aa086a3b1b324f4b57b271ba86924",
+      "bits": 96,
+      "refs": 0,
+      "maxBits": 96,
+      "maxRefs": 0,
+      "fields": {
+        "queryId": "1902592000"
+      }
+    }
+  ],
+  "cells": [
+    {
+      "name": "Keys",
+      "boc": "te6cckEBAQEAYgAAwBERERERERERERERERERERERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM5GqKUk=",
+      "hash": "118db4635ec086dd76cba15557c91b672bad7d1b18408b7fda812c1534fd55f0",
+      "bits": 768,
+      "refs": 0,
+      "maxBits": 768,
+      "maxRefs": 0,
+      "fields": {
+        "publisher": "1111111111111111111111111111111111111111111111111111111111111111",
+        "guardian": "2222222222222222222222222222222222222222222222222222222222222222",
+        "sellerPayout": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "name": "Codes",
+      "boc": "te6cckECDgEAA2QAAYWAFQDPaqaeSk2V9EligQp3RSboCVeQPsNfPJBsqsFFOF6QA8PLeKdRfsIHaY5pPu7LfmJxJxwGrMohvD9uarc+IkGKAQEU/wD0pBP0vPLICwICAtIDDAP1PiRjmHXLCf////08r/XTNDXLCI6iAI0jkrtRND6SPpI0//SANIAMdEDyPpSUiD6Usv/EsoAz4HJ7VT4l/gnbxCicLYJcvsCAdcLP8jPhQgS+lKCENUydtvPC47LP8mBAIL7AOAw4PiQ4wPtRND6SPpI0//SANIA0QWJgBAUGAEz4kiHXScIfmAHXCx/DAMMAkjFw4p/Iz4UI+lJwzwtuyYBC+wDgMAAIR1EAQAKO1yfjAtcsIjqIAhyOLjXy4aoD1ws/+JLIz5EdRAESEss/E/pS+lISy//JyM+FCBL6UnHPC27MyYBC+wDg1ywiOogBnOMC8j8HCwL++JIlxwXy4ZHTP/oA+kjU9AVRJ8cF8uGmBI4dECRfBGwiyM+FCBL6UoIQR1EAQc8Ljss/yYBC+wDgBsj6UlJQ+lIkzwv/z4MXygDJ7VT4l/gnbxCicLYJcvsCAdDW/9M/0QHXC/9wyM+GQMoHy//PUCaBBdyogScQqQRRd6HIiQgJAAFCAd7PFlIg+lIB+gKCEEdRAEXPC4ojzws/Is8LPyTPC//PhALJgBH7ACVukzVtbZcF0PQE9ATR4ierAIEnEFR1RnTwARehUWZwVHQ1cfABU2C8lVsQJGwx4w3Iz4UIEvpSghDVMnbbzwuOyz/JgQCC+wAKAFAWocjPhQgV+lJQBPoCghBHUQBFzwuKI88LPxTLPxPL/8+ECsmAEfsAANj4kiTHBfLhkSGVIsAAwwCRcOLy4aoF8tGw+JeBMNRw+DZygQKAcPg4oKcD+C+gvvLhmCPI+lJSMPpSEsv/ygDPg8ntVALTP9cKAMjPhYgT+lLPhBBz+gKCEEdRAEbPC4XLPxL6UsoAyYBQ+wAB9xwJ5MgbrOc0Nb/MdM/9ATRAqAB6DBQBbYJcJMnbrOOWgfQ1v/TP/QE0VKCqCOpBIEAlnBTAPg4qCG7jjkC1wv/cMjPhkDKB8v/z1DIz4UI+lIi+gKCEEdRAEXPC4omzws/Jc8LPyTPC/8nzwsHyYAR+wAIoAeSMDHiB+iANAARsca21UpY=",
+      "hash": "2b6aa45d44dccb0ea9875738e954702244921220d8d3297ae5d3b2c53e74a44e",
+      "bits": 534,
+      "refs": 1,
+      "maxBits": 534,
+      "maxRefs": 1,
+      "fields": {
+        "treasury": "0:a8067b5534f2526cafa24b140853ba2937404abc81f61af9e48365560a29c2f4",
+        "usdRate": "0:f0f2de29d45fb081da639a4fbbb2df989c49c701ab32886f0fdb9aadcf889062",
+        "receiptCode": "code:Receipt"
+      }
+    },
+    {
+      "name": "Invoice",
+      "boc": "te6cckEBAgEAjQAB4UdQSTKAE2XT9rgE2U3rH8qf6URIH4R2x6TsL4Zim0iuuxEI+zigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoEqBfIAQARERERERERERERERERERERERERERERERERERERERERERxP7VY4AQAu0JzQtdGHINGA0LDRgdGB0LLQtdGC0LBKyMSO",
+      "hash": "a75a9e58f149b518268fec89a02774b3ec72f7486a995765786f5f0f1f8cc10b",
+      "bits": 900,
+      "refs": 1,
+      "maxBits": 980,
+      "maxRefs": 1,
+      "fields": {
+        "sale": "0:9b2e9fb5c026ca6f58fe54ff4a2240fc23b63d27617c3314da4575d88847d9c5",
+        "item": "0000000000000000000000000000000000000000000000000000000000000003",
+        "amount": "10000000000",
+        "payer": "0:4444444444444444444444444444444444444444444444444444444444444444",
+        "validUntil": 1900000600,
+        "repeatable": true,
+        "meta": {
+          "title": "Меч рассвета"
+        }
+      }
+    },
+    {
+      "name": "InvoiceMeta",
+      "boc": "te6cckEBAQEAGQAALtCc0LXRhyDRgNCw0YHRgdCy0LXRgtCwv9oqnw==",
+      "hash": "7f46f8ba5ef8a41203edc9a34755e6611cfae714dbd3ea019d670b809e1211cd",
+      "bits": 184,
+      "refs": 0,
+      "maxBits": null,
+      "maxRefs": null,
+      "fields": {
+        "title": "Меч рассвета"
+      }
+    },
+    {
+      "name": "Refs",
+      "boc": "te6cckECDQEAAhMAAgHgAQkBUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRAAAAAAAPQkPAAgFRUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlIAAAAAAB6EhsADAVFTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTUwAAAAAALcbJwAQBUVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUAAAAAAA9CQzABQFRVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUAAAAAAExLT8AGAVFWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVgAAAAAAW42SwAcBUVdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXAAAAAABqz9XACABRWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFgAAAAAAHoSGEABUWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhAAAAAAAAJxDACgFRYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIAAAAAAAATiMALAVFjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYwAAAAAAAA0FwAwAUXd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3AAAAAAAACcRA+RactQ==",
+      "hash": "cdb604915ed4da4852a83c9b96d892ba4723837c929a4e2440e1fb2d4320b3ae",
+      "bits": 2,
+      "refs": 2,
+      "maxBits": 2,
+      "maxRefs": 2,
+      "fields": {
+        "report": {
+          "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+          "size": "1000003",
+          "next": {
+            "seeder": "5252525252525252525252525252525252525252525252525252525252525252",
+            "size": "2000006",
+            "next": {
+              "seeder": "5353535353535353535353535353535353535353535353535353535353535353",
+              "size": "3000009",
+              "next": {
+                "seeder": "5454545454545454545454545454545454545454545454545454545454545454",
+                "size": "4000012",
+                "next": {
+                  "seeder": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "size": "5000015",
+                  "next": {
+                    "seeder": "5656565656565656565656565656565656565656565656565656565656565656",
+                    "size": "6000018",
+                    "next": {
+                      "seeder": "5757575757575757575757575757575757575757575757575757575757575757",
+                      "size": "7000021",
+                      "next": {
+                        "seeder": "5858585858585858585858585858585858585858585858585858585858585858",
+                        "size": "8000024",
+                        "next": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "curators": {
+          "seeder": "6161616161616161616161616161616161616161616161616161616161616161",
+          "size": "10000",
+          "next": {
+            "seeder": "6262626262626262626262626262626262626262626262626262626262626262",
+            "size": "5000",
+            "next": {
+              "seeder": "6363636363636363636363636363636363636363636363636363636363636363",
+              "size": "3333",
+              "next": {
+                "seeder": "7777777777777777777777777777777777777777777777777777777777777777",
+                "size": "2500",
+                "next": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delivery",
+      "boc": "te6cckECCAEAAV8AAVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUQAAAAAAD0JDwAEBUVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSAAAAAAAehIbAAgFRU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1MAAAAAAC3GycADAVFUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVAAAAAAAPQkMwAQBUVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVAAAAAABMS0/ABQFRVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlYAAAAAAFuNksAGAVFXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXVwAAAAAAas/VwAcAUVhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYAAAAAAB6EhhAqLOnuQ==",
+      "hash": "1f5e18d0719fe7115d3d0ada57b3ceeb715f2fbd7278ed29389b10659b6da4db",
+      "bits": 321,
+      "refs": 1,
+      "maxBits": 321,
+      "maxRefs": 1,
+      "fields": {
+        "seeder": "5151515151515151515151515151515151515151515151515151515151515151",
+        "size": "1000003",
+        "next": {
+          "seeder": "5252525252525252525252525252525252525252525252525252525252525252",
+          "size": "2000006",
+          "next": {
+            "seeder": "5353535353535353535353535353535353535353535353535353535353535353",
+            "size": "3000009",
+            "next": {
+              "seeder": "5454545454545454545454545454545454545454545454545454545454545454",
+              "size": "4000012",
+              "next": {
+                "seeder": "5555555555555555555555555555555555555555555555555555555555555555",
+                "size": "5000015",
+                "next": {
+                  "seeder": "5656565656565656565656565656565656565656565656565656565656565656",
+                  "size": "6000018",
+                  "next": {
+                    "seeder": "5757575757575757575757575757575757575757575757575757575757575757",
+                    "size": "7000021",
+                    "next": {
+                      "seeder": "5858585858585858585858585858585858585858585858585858585858585858",
+                      "size": "8000024",
+                      "next": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Sale",
+      "boc": "te6cckEBAQEAKgAAUDMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzAAAAAAAAAAGq3NhX",
+      "hash": "58cc533ffb7f22ecc900a53c1c345b2544007345079b26921d342ea90658abce",
+      "bits": 320,
+      "refs": 0,
+      "maxBits": 320,
+      "maxRefs": 0,
+      "fields": {
+        "seller": "3333333333333333333333333333333333333333333333333333333333333333",
+        "gameId": "1"
+      }
+    },
+    {
+      "name": "PlanEntry",
+      "boc": "te6cckEBBAEAvQABW4AF0jJP6sJPGjHTWc8JHLMtIp84HOI5LzVutlGqMw01VS4s6AAAAAAALif2qxgBAVdRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRURtYAAAAAAAAAAQGwAIBV1JSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSB9AAAAAAAAAABAfAAwBXYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWED6AAAAAAAAAAECED2/CPQ",
+      "hash": "6921711bf505b0a61a91aeb026b994c01f28a3c1284be464a7371ee362dbe7f8",
+      "bits": 364,
+      "refs": 1,
+      "maxBits": null,
+      "maxRefs": null,
+      "fields": {
+        "vipPass": "0:2e91927f561278d18e9ace7848e5996914f9c0e711c979ab75b28d519869aaa9",
+        "until": 1902592000,
+        "seq": 1,
+        "validUntil": 1900000600,
+        "plan": {
+          "dest": "5151515151515151515151515151515151515151515151515151515151515151",
+          "bps": 7000,
+          "gameId": "4",
+          "role": 6,
+          "next": {
+            "dest": "5252525252525252525252525252525252525252525252525252525252525252",
+            "bps": 2000,
+            "gameId": "4",
+            "role": 7,
+            "next": {
+              "dest": "6161616161616161616161616161616161616161616161616161616161616161",
+              "bps": 1000,
+              "gameId": "4",
+              "role": 8,
+              "next": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VipPlanLine",
+      "boc": "te6cckEBAwEAjAABV1FRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRG1gAAAAAAAAABAbAAQFXUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlIH0AAAAAAAAAAEB8ACAFdhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQPoAAAAAAAAAAQIQMuxo9w=",
+      "hash": "705154b283e7908b9d3c5b5973fee2ed43c2a8f4d732b2183c843f3153009b47",
+      "bits": 345,
+      "refs": 1,
+      "maxBits": null,
+      "maxRefs": null,
+      "fields": {
+        "dest": "5151515151515151515151515151515151515151515151515151515151515151",
+        "bps": 7000,
+        "gameId": "4",
+        "role": 6,
+        "next": {
+          "dest": "5252525252525252525252525252525252525252525252525252525252525252",
+          "bps": 2000,
+          "gameId": "4",
+          "role": 7,
+          "next": {
+            "dest": "6161616161616161616161616161616161616161616161616161616161616161",
+            "bps": 1000,
+            "gameId": "4",
+            "role": 8,
+            "next": null
+          }
+        }
+      }
+    }
+  ]
+}

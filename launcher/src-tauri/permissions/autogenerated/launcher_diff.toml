@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-launcher-diff"
+description = "Enables the launcher_diff command without any pre-configured scope."
+commands.allow = ["launcher_diff"]
+
+[[permission]]
+identifier = "deny-launcher-diff"
+description = "Denies the launcher_diff command without any pre-configured scope."
+commands.deny = ["launcher_diff"]

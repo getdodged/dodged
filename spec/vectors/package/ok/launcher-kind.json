@@ -1,0 +1,63 @@
+{
+  "case": "запись лаунчера",
+  "verdict": "ok",
+  "reason": "kind launcher: payload как у игры и обязательный payload.source — content.json дерева исходников (§4)",
+  "manifest": {
+    "format": 3,
+    "kind": "launcher",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "source": "$source"
+    }
+  },
+  "expect": {
+    "kind": "launcher",
+    "files": 1,
+    "objects": 2,
+    "sourceFiles": 3
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  },
+  "source": {
+    "files": [
+      {
+        "path": "Cargo.toml",
+        "size": 120,
+        "blake3": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+      },
+      {
+        "path": "src/main.rs",
+        "size": 3000,
+        "blake3": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+      },
+      {
+        "path": "vendor/serde/src/lib.rs",
+        "size": 9000,
+        "blake3": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c"
+      }
+    ],
+    "packs": []
+  }
+}

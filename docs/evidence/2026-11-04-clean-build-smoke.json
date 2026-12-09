@@ -1,0 +1,58 @@
+{
+  "version": "4.7.2.stable.custom_build.ed1daf0bf",
+  "missingContextRejected": true,
+  "buildReceiptFingerprint": "d17558f35cd42df56c03f6194ab8a53665e1e0923338fe898894e02458ab7dac",
+  "fixtureIdentity": {
+    "size": 6888,
+    "sha256": "bb1300d086df19a41aab3a96a2a290448d979c238816fffc3be05217260f00fa"
+  },
+  "fixtureExportInputs": {
+    "sourceFiles": [
+      {
+        "path": "README.md",
+        "size": 833,
+        "sha256": "81250071cc5b084763a4ef1a9e3cbfc7663438495ba9ce2dae323762e3e3608a"
+      },
+      {
+        "path": "export_presets.cfg",
+        "size": 380,
+        "sha256": "b70f78d3c610fe592e5f1ade13f5113601c2496a1587d677395de783d8485a2c"
+      },
+      {
+        "path": "main.gd",
+        "size": 4230,
+        "sha256": "522ced1b5fc71698eec317d0810817d42bc41985ce47342e2faf4869d7820a1b"
+      },
+      {
+        "path": "main.tscn",
+        "size": 266,
+        "sha256": "4a7559d9642b7a0d38cb0d811df7487008dfb84943abad6b6699e5ef77e6c5e7"
+      },
+      {
+        "path": "project.godot",
+        "size": 776,
+        "sha256": "7c9080d923b63572eb512d24b04a6ba83490ed8e8db06e1c43396784bbeb5c30"
+      }
+    ],
+    "editor": {
+      "size": 180858888,
+      "sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    "exporterSha256": "030e8bfaf0f5385796ffdc8b8e5aedc19e53f2e2beb1843749fd4a2be339e1a3"
+  },
+  "fixtureExportFingerprint": "621b1055ea34c0dd388fc1c5b202fe2f15f72cca56ba39406c101cf4ebfe0d75",
+  "verificationToolSha256": "fe009ce9be754187eb51331d0419256d3d4819ebcf95fd720d2d408f4cc4d77a",
+  "resultSha256": "dbf5ccbc90d12b71f5b07015ce00a3bd13dcd49aca966725ee76d4378ea504bb",
+  "relativePathRejected": true,
+  "fixtureSavedAndRead": true,
+  "saveRootSelectedByLauncher": true,
+  "projectSaveOverrideIgnored": true,
+  "automaticFileLoggingDisabled": true,
+  "securityScope": "development bootstrap only; no AppContainer or complete StorePolicy",
+  "fixture": {
+    "engineVersion": "4.7.2-stable (custom_build)",
+    "saveRead": true,
+    "saveRoot": "C:/Users/301 FPS/Desktop/game/store/runtime/build-output/runtime-candidate-stage1/runtime-check/requested-saves",
+    "saveWrite": true
+  }
+}

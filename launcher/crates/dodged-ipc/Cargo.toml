@@ -1,0 +1,19 @@
+[package]
+name = "dodged-ipc"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The data folder of a developer's testnet build of the launcher.
+testnet = []
+
+[dependencies]
+dirs = "6"
+postcard.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+dodged-sdk-proto = { path = "../dodged-sdk-proto", features = ["ticket"] }

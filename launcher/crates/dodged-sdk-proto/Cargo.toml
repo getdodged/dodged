@@ -1,0 +1,30 @@
+[package]
+name = "dodged-sdk-proto"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Login ticket and the wallet's device delegation (launcher main, SERVER).
+ticket = ["dep:blake3", "dep:ed25519-dalek"]
+# Acceptance of a `DGWHO1` answer and of a `peers/1` record: their Ed25519
+# signatures (role `net`).
+whoami = ["dep:ed25519-dalek"]
+# The game server beacon `DGSRV1` and the server's hello: their Ed25519
+# signatures (server browser, a game, a game server).
+beacon = ["dep:ed25519-dalek"]
+
+[dependencies]
+blake3 = { workspace = true, optional = true }
+ed25519-dalek = { workspace = true, features = ["std"], optional = true }
+# The player id (`ids::player_id`), the receipt key and the delegation hash.
+sha2.workspace = true
+# DHT keys v2 (`dht`).
+sha1_smol = "=1.0.1"
+# `permissions`, `context.json` (`context`) and the beacon info (`beacon`).
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+dodged-sdk-proto = { path = ".", features = ["ticket", "whoami", "beacon"] }

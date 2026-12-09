@@ -1,0 +1,1192 @@
+diff --git crates.io/librqbit-dht-9.1.0/src/bprotocol.rs librqbit-dht/src/bprotocol.rs
+index bbaf056..da2d2c9 100644
+--- crates.io/librqbit-dht-9.1.0/src/bprotocol.rs
++++ librqbit-dht/src/bprotocol.rs
+@@ -1,3 +1,4 @@
++// DODGED: modified 2026-11-01, 2026-11-03 — BEP 43 read-only flag ("ro") in outgoing queries. See launcher/vendor/PATCHES.md.
+ use std::{
+     io::Write,
+     marker::PhantomData,
+@@ -168,6 +169,9 @@ struct RawMessage<BufT, Args = IgnoredAny, Resp = IgnoredAny> {
+     version: Option<BufT>,
+     #[serde(rename = "ip", skip_serializing_if = "Option::is_none")]
+     ip: Option<CompactSocketAddr>,
++    // DODGED: BEP 43. Set to 1 in queries sent by a read-only node.
++    #[serde(rename = "ro", default, skip_serializing_if = "Option::is_none")]
++    read_only: Option<u8>,
+ }
+ 
+ pub struct Node<A> {
+@@ -405,18 +409,34 @@ impl<BufT: ByteBufT> core::fmt::Debug for MessageKind<BufT> {
+     }
+ }
+ 
++// DODGED: kept for upstream tests; the DHT worker uses `serialize_message_read_only`.
++#[allow(dead_code)]
+ pub fn serialize_message<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
+     writer: &mut W,
+     transaction_id: BufT,
+     version: Option<BufT>,
+     ip: Option<SocketAddr>,
+     kind: MessageKind<BufT>,
++) -> crate::Result<()> {
++    serialize_message_read_only(writer, transaction_id, version, ip, kind, false)
++}
++
++/// DODGED: same as `serialize_message`, but a read-only node (BEP 43) marks its queries with "ro": 1.
++pub fn serialize_message_read_only<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
++    writer: &mut W,
++    transaction_id: BufT,
++    version: Option<BufT>,
++    ip: Option<SocketAddr>,
++    kind: MessageKind<BufT>,
++    read_only: bool,
+ ) -> crate::Result<()> {
+     let ip = ip.map(Compact);
++    let query_read_only = read_only.then_some(1u8);
+     match kind {
+         MessageKind::Error(e) => {
+             let msg: RawMessage<BufT, (), ()> = RawMessage {
+                 message_type: MessageType::Error,
++                read_only: None,
+                 transaction_id,
+                 error: Some(e),
+                 response: None,
+@@ -430,6 +450,7 @@ pub fn serialize_message<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
+         MessageKind::GetPeersRequest(req) => {
+             let msg: RawMessage<BufT, _, ()> = RawMessage {
+                 message_type: MessageType::Request,
++                read_only: query_read_only,
+                 transaction_id,
+                 error: None,
+                 response: None,
+@@ -443,6 +464,7 @@ pub fn serialize_message<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
+         MessageKind::FindNodeRequest(req) => {
+             let msg: RawMessage<BufT, _, ()> = RawMessage {
+                 message_type: MessageType::Request,
++                read_only: query_read_only,
+                 transaction_id,
+                 error: None,
+                 response: None,
+@@ -456,6 +478,7 @@ pub fn serialize_message<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
+         MessageKind::Response(resp) => {
+             let msg: RawMessage<BufT, (), _> = RawMessage {
+                 message_type: MessageType::Response,
++                read_only: None,
+                 transaction_id,
+                 error: None,
+                 response: Some(resp),
+@@ -469,6 +492,7 @@ pub fn serialize_message<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
+         MessageKind::PingRequest(ping) => {
+             let msg: RawMessage<BufT, _, ()> = RawMessage {
+                 message_type: MessageType::Request,
++                read_only: query_read_only,
+                 transaction_id,
+                 error: None,
+                 response: None,
+@@ -482,6 +506,7 @@ pub fn serialize_message<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
+         MessageKind::AnnouncePeer(announce) => {
+             let msg: RawMessage<BufT, _, ()> = RawMessage {
+                 message_type: MessageType::Request,
++                read_only: query_read_only,
+                 transaction_id,
+                 error: None,
+                 response: None,
+@@ -495,6 +520,11 @@ pub fn serialize_message<'a, W: Write, BufT: ByteBufT + From<&'a [u8]>>(
+     }
+ }
+ 
++/// DODGED: BEP 43. Whether an incoming query is marked "ro": 1 by a read-only sender.
++pub fn is_read_only_query(buf: &[u8]) -> bool {
++    bencode::from_bytes::<RawMessage<ByteBuf>>(buf).is_ok_and(|m| m.read_only == Some(1))
++}
++
+ pub fn deserialize_message<'de, BufT>(buf: &'de [u8]) -> anyhow::Result<Message<BufT>>
+ where
+     BufT: ByteBufT + Deserialize<'de>,
+diff --git crates.io/librqbit-dht-9.1.0/src/dht.rs librqbit-dht/src/dht.rs
+index cb418f4..5df0bfd 100644
+--- crates.io/librqbit-dht-9.1.0/src/dht.rs
++++ librqbit-dht/src/dht.rs
+@@ -1,3 +1,4 @@
++// DODGED: modified 2026-11-01, 2026-11-03, 2026-11-04, 2026-11-11, 2026-11-16 — BEP 43 read-only mode, querying nodes verified by ping (bounded), raw datagram handler, announce interval, implied port, peers with the node that named them, get_peers values of the asker's family. See launcher/vendor/PATCHES.md.
+ use std::{
+     cmp::Reverse,
+     net::{Ipv6Addr, SocketAddr, SocketAddrV4, SocketAddrV6},
+@@ -35,7 +36,7 @@ use librqbit_core::{
+     spawn_utils::{spawn, spawn_with_cancel},
+ };
+ use librqbit_dualstack_sockets::{BindDevice, UdpSocket};
+-use parking_lot::RwLock;
++use parking_lot::{Mutex, RwLock};
+ 
+ use serde::Serialize;
+ use tokio::sync::mpsc::{Sender, UnboundedReceiver, UnboundedSender, channel, unbounded_channel};
+@@ -77,6 +78,46 @@ struct MaybeUsefulNode {
+     returned_peers: bool,
+ }
+ 
++// DODGED: budget of ping checks of querying senders, per IPv4 /24 or IPv6 /64 and in
++// total per second: spoofed queries can neither use up the request limit nor turn the node
++// into a reflector.
++const SENDER_CHECKS_PER_SECOND: usize = 20;
++const SENDER_CHECKS_PER_PREFIX: u8 = 2;
++
++#[derive(Default)]
++struct SenderChecks(Mutex<Option<(Instant, usize, std::collections::HashMap<[u8; 8], u8>)>>);
++
++impl SenderChecks {
++    fn admit(&self, addr: SocketAddr) -> bool {
++        // A loopback sender cannot be spoofed from the network (test networks).
++        if addr.ip().is_loopback() {
++            return true;
++        }
++        let prefix = match addr.ip() {
++            std::net::IpAddr::V4(ip) => {
++                let [a, b, c, _] = ip.octets();
++                [a, b, c, 0, 0, 0, 0, 4]
++            }
++            std::net::IpAddr::V6(ip) => ip.octets()[..8].try_into().expect("8 bytes"),
++        };
++        let mut window = self.0.lock();
++        if window
++            .as_ref()
++            .is_none_or(|(start, ..)| start.elapsed() >= Duration::from_secs(1))
++        {
++            *window = Some((now(), 0, Default::default()));
++        }
++        let (_, total, prefixes) = window.as_mut().expect("window");
++        let count = prefixes.entry(prefix).or_default();
++        if *total >= SENDER_CHECKS_PER_SECOND || *count >= SENDER_CHECKS_PER_PREFIX {
++            return false;
++        }
++        *count += 1;
++        *total += 1;
++        true
++    }
++}
++
+ fn make_rate_limiter() -> RateLimiter {
+     // TODO: move to configuration, i'm lazy.
+     let dht_queries_per_second = std::env::var("DHT_QUERIES_PER_SECOND")
+@@ -192,13 +233,14 @@ struct RecursiveRequest<C: RecursiveRequestCallbacks> {
+     request: Request,
+     dht: Arc<DhtState>,
+     useful_nodes: RwLock<Vec<MaybeUsefulNode>>,
+-    peer_tx: tokio::sync::mpsc::UnboundedSender<SocketAddr>,
++    // DODGED: the node whose answer named the peer, then the peer.
++    peer_tx: tokio::sync::mpsc::UnboundedSender<(SocketAddr, SocketAddr)>,
+     node_tx: tokio::sync::mpsc::UnboundedSender<(Option<Id20>, SocketAddr, usize)>,
+     callbacks: C,
+ }
+ 
+ pub struct RequestPeersStream {
+-    rx: tokio::sync::mpsc::UnboundedReceiver<SocketAddr>,
++    rx: tokio::sync::mpsc::UnboundedReceiver<(SocketAddr, SocketAddr)>,
+     cancel_join_handle_v4: tokio::task::JoinHandle<()>,
+     cancel_join_handle_v6: tokio::task::JoinHandle<()>,
+ }
+@@ -206,7 +248,9 @@ pub struct RequestPeersStream {
+ impl RequestPeersStream {
+     fn new(dht: Arc<DhtState>, info_hash: Id20, announce_port: Option<u16>) -> Self {
+         let (peer_tx, peer_rx) = unbounded_channel();
+-        let make = |is_v4: bool, dht: Arc<DhtState>, peer_tx: UnboundedSender<SocketAddr>| {
++        let make = |is_v4: bool,
++                    dht: Arc<DhtState>,
++                    peer_tx: UnboundedSender<(SocketAddr, SocketAddr)>| {
+             let (node_tx, node_rx) = unbounded_channel();
+             let rp = Arc::new(RecursiveRequest {
+                 max_depth: 4,
+@@ -254,7 +298,26 @@ impl Stream for RequestPeersStream {
+         mut self: std::pin::Pin<&mut Self>,
+         cx: &mut std::task::Context<'_>,
+     ) -> Poll<Option<Self::Item>> {
+-        self.rx.poll_recv(cx)
++        // DODGED: the stream of the original yields the peer alone.
++        self.rx
++            .poll_recv(cx)
++            .map(|found| found.map(|(_, peer)| peer))
++    }
++}
++
++/// DODGED: the peers of a [`RequestPeersStream`], each with the address of
++/// the DHT node whose answer named it: `(responder, peer)`. A consumer can
++/// bound what one node may add to a lookup.
++pub struct RequestPeersFromStream(RequestPeersStream);
++
++impl Stream for RequestPeersFromStream {
++    type Item = (SocketAddr, SocketAddr);
++
++    fn poll_next(
++        mut self: std::pin::Pin<&mut Self>,
++        cx: &mut std::task::Context<'_>,
++    ) -> Poll<Option<Self::Item>> {
++        self.0.rx.poll_recv(cx)
+     }
+ }
+ 
+@@ -350,13 +413,19 @@ impl RecursiveRequest<RecursiveRequestCallbacksGetPeers> {
+                 // Looper adds root nodes to the queue every 60 seconds.
+                 let looper = {
+                     async move {
++                        // DODGED: announcing lookups repeat at the configured interval.
++                        let requery = if this.callbacks.announce_port.is_some() {
++                            this.dht.announce_interval
++                        } else {
++                            REQUERY_INTERVAL
++                        };
+                         let mut iteration = 0;
+                         loop {
+                             trace!("iteration {}", iteration);
+                             let sleep = match this.get_peers_root(is_v4) {
+                                 Ok(0) => Duration::from_secs(1),
+-                                Ok(n) if n < 8 => REQUERY_INTERVAL / 8 * (n as u32),
+-                                Ok(_) => REQUERY_INTERVAL,
++                                Ok(n) if n < 8 => requery / 8 * (n as u32),
++                                Ok(_) => requery,
+                                 Err(e) => {
+                                     error!("dht: error in get_peers_root(): {e:#}");
+                                     return Err::<(), crate::Error>(e);
+@@ -451,7 +520,10 @@ impl<C: RecursiveRequestCallbacks> RecursiveRequest<C> {
+ 
+         if let Some(peers) = response.values {
+             for peer in peers {
+-                self.peer_tx.send(peer.0).ok().ok_or(Error::ReceiverDead)?;
++                self.peer_tx
++                    .send((addr, peer.0))
++                    .ok()
++                    .ok_or(Error::ReceiverDead)?;
+             }
+         }
+ 
+@@ -581,9 +653,15 @@ pub struct DhtState {
+     routing_table_v4: RwLock<RoutingTable>,
+     routing_table_v6: RwLock<RoutingTable>,
+     listen_addr: SocketAddr,
++    // DODGED: BEP 43 read-only node — marks its queries with "ro" and never answers queries.
++    read_only: bool,
++    // DODGED: re-query (and re-announce) period of lookups that announce a port.
++    announce_interval: Duration,
+ 
+     // Sending requests to the worker.
+     rate_limiter: RateLimiter,
++    // DODGED: bounded ping checks of querying senders.
++    sender_checks: SenderChecks,
+     // This is to send raw messages
+     worker_sender: UnboundedSender<WorkerSendRequest>,
+ 
+@@ -601,6 +679,8 @@ impl DhtState {
+         listen_addr: SocketAddr,
+         peer_store: PeerStore,
+         cancellation_token: CancellationToken,
++        read_only: bool,
++        announce_interval: Duration,
+     ) -> Self {
+         let routing_table_v4 = routing_table_v4.unwrap_or_else(|| RoutingTable::new(id, None));
+         let routing_table_v6 = routing_table_v6.unwrap_or_else(|| RoutingTable::new(id, None));
+@@ -612,7 +692,10 @@ impl DhtState {
+             routing_table_v6: RwLock::new(routing_table_v6),
+             worker_sender: sender,
+             listen_addr,
++            read_only,
++            announce_interval,
+             rate_limiter: make_rate_limiter(),
++            sender_checks: SenderChecks::default(),
+             peer_store,
+             cancellation_token,
+         }
+@@ -697,7 +780,9 @@ impl DhtState {
+             } => Message {
+                 kind: MessageKind::AnnouncePeer(AnnouncePeer {
+                     id: self.id,
+-                    implied_port: 0,
++                    // DODGED: the receiver takes the source port of the datagram, i.e. the
++                    // DHT socket as seen from outside (NAT mapping), not the local port.
++                    implied_port: 1,
+                     info_hash,
+                     port,
+                     token,
+@@ -771,6 +856,7 @@ impl DhtState {
+         self: &Arc<Self>,
+         msg: Message<ByteBufOwned>,
+         addr: SocketAddr,
++        sender_read_only: bool,
+     ) -> crate::Result<()> {
+         match &msg.kind {
+             // If it's a response to a request we made, find the request task, notify it with the response,
+@@ -810,6 +896,48 @@ impl DhtState {
+             _ => {}
+         };
+ 
++        // DODGED: a read-only node (BEP 43) does not answer queries, so other nodes keep no record of it.
++        if self.read_only {
++            trace!("read-only: ignoring query from {addr}");
++            return Ok(());
++        }
++
++        // DODGED: BEP 5 — a querying node enters the table only after it answers our ping
++        // with the same id; BEP 43 — a read-only one never does. Pings have their own budget.
++        if !sender_read_only
++            && !self
++                .get_table_for_addr(addr)
++                .read()
++                .iter()
++                .any(|n| n.addr() == addr)
++            && self.sender_checks.admit(addr)
++        {
++            let id = match &msg.kind {
++                MessageKind::PingRequest(r) => r.id,
++                MessageKind::AnnouncePeer(r) => r.id,
++                MessageKind::GetPeersRequest(r) => r.id,
++                MessageKind::FindNodeRequest(r) => r.id,
++                _ => unreachable!(),
++            };
++            let this = self.clone();
++            spawn(
++                debug_span!("verify_sender", %addr),
++                "verify_sender",
++                async move {
++                    if let Ok(ResponseOrError::Response(r)) =
++                        this.request(Request::Ping, addr).await
++                    {
++                        let mut table = this.get_table_for_addr(addr).write();
++                        if r.id == id && !matches!(table.add_node(id, addr), InsertResult::Ignored)
++                        {
++                            table.mark_response(&id, now());
++                        }
++                    }
++                    Ok::<_, Error>(())
++                },
++            );
++        }
++
+         trace!("received query from {addr}: {msg:?}");
+ 
+         match &msg.kind {
+@@ -867,7 +995,7 @@ impl DhtState {
+                     .want
+                     .unwrap_or(if addr.is_ipv6() { Want::V6 } else { Want::V4 });
+                 let (nodes, nodes6) = self.generate_compact_nodes_both(req.info_hash, want);
+-                let compact_peer_info = self.peer_store.get_for_info_hash(req.info_hash, want);
++                let compact_peer_info = self.peer_store.get_for_info_hash(req.info_hash, addr);
+                 self.get_table_for_addr(addr)
+                     .write()
+                     .mark_last_query(&req.id, now());
+@@ -967,6 +1095,7 @@ impl core::fmt::Debug for ResponseOrError {
+ struct DhtWorker {
+     socket: UdpSocket,
+     dht: Arc<DhtState>,
++    raw_handler: Option<RawHandler>,
+ }
+ 
+ // Windows fails recv_from on a UDP socket with these for a single datagram, and the socket keeps
+@@ -1165,7 +1294,7 @@ impl DhtWorker {
+         &self,
+         socket: &UdpSocket,
+         mut input_rx: UnboundedReceiver<WorkerSendRequest>,
+-        output_tx: Sender<(Message<ByteBufOwned>, SocketAddr)>,
++        output_tx: Sender<(Message<ByteBufOwned>, SocketAddr, bool)>,
+     ) -> crate::Result<()> {
+         let writer = async {
+             let mut buf = Vec::new();
+@@ -1179,12 +1308,13 @@ impl DhtWorker {
+                     trace!("{}: sending {:?}", addr, &message);
+                 }
+                 buf.clear();
+-                bprotocol::serialize_message(
++                bprotocol::serialize_message_read_only(
+                     &mut buf,
+                     message.transaction_id,
+                     message.version,
+                     message.ip,
+                     message.kind,
++                    self.dht.read_only,
+                 )
+                 .unwrap();
+                 if let Err(e) = socket.send_to(&buf, addr).await {
+@@ -1207,8 +1337,25 @@ impl DhtWorker {
+                     }
+                     Err(e) => return Err(Error::Recv(e)),
+                 };
++                // DODGED: a datagram that is not bencode goes to the registered handler; its
++                // reply leaves from the same socket.
++                if buf[..size].first() != Some(&b'd') {
++                    let reply = self
++                        .raw_handler
++                        .as_ref()
++                        .and_then(|h| h(&buf[..size], addr));
++                    if let Some(reply) = reply {
++                        if let Err(e) = socket.send_to(&reply, addr).await {
++                            debug!("error sending raw reply to {addr}: {e:#}");
++                        }
++                    }
++                    continue;
++                }
+                 match bprotocol::deserialize_message::<ByteBufOwned>(&buf[..size]) {
+-                    Ok(msg) => match output_tx.send((msg, addr)).await {
++                    Ok(msg) => match output_tx
++                        .send((msg, addr, bprotocol::is_read_only_query(&buf[..size])))
++                        .await
++                    {
+                         Ok(_) => {}
+                         Err(_) => return Err(Error::DhtDead),
+                     },
+@@ -1239,8 +1386,8 @@ impl DhtWorker {
+         let response_reader = {
+             let this = &self;
+             async move {
+-                while let Some((response, addr)) = out_rx.recv().await {
+-                    if let Err(e) = this.dht.on_received_message(response, addr) {
++                while let Some((response, addr, read_only)) = out_rx.recv().await {
++                    if let Err(e) = this.dht.on_received_message(response, addr, read_only) {
+                         debug!("error in on_response, addr={:?}: {}", addr, e)
+                     }
+                 }
+@@ -1306,8 +1453,17 @@ pub struct DhtConfig<'a> {
+     pub peer_store: Option<PeerStore>,
+     pub cancellation_token: Option<CancellationToken>,
+     pub bind_device: Option<&'a BindDevice>,
++    /// DODGED: BEP 43 read-only mode.
++    pub read_only: bool,
++    /// DODGED: handler for datagrams that are not bencode; `Some` reply is sent back.
++    pub raw_handler: Option<RawHandler>,
++    /// DODGED: re-announce interval of `get_peers(_, Some(port))`; default 60 s.
++    pub announce_interval: Option<Duration>,
+ }
+ 
++/// DODGED: `(datagram, sender) -> reply` for non-bencode datagrams on the DHT socket.
++pub type RawHandler = Arc<dyn Fn(&[u8], SocketAddr) -> Option<Vec<u8>> + Send + Sync>;
++
+ impl DhtState {
+     pub async fn new() -> crate::Result<Arc<Self>> {
+         Self::with_config(DhtConfig::default()).await
+@@ -1344,6 +1500,7 @@ impl DhtState {
+                 .unwrap_or_else(|| crate::DHT_BOOTSTRAP.iter().map(|v| v.to_string()).collect());
+ 
+             let token = config.cancellation_token.take().unwrap_or_default();
++            let raw_handler = config.raw_handler.take();
+ 
+             let (in_tx, in_rx) = unbounded_channel();
+             let state = Arc::new(Self::new_internal(
+@@ -1354,6 +1511,8 @@ impl DhtState {
+                 listen_addr,
+                 config.peer_store.unwrap_or_else(|| PeerStore::new(peer_id)),
+                 token,
++                config.read_only,
++                config.announce_interval.unwrap_or(REQUERY_INTERVAL),
+             ));
+ 
+             spawn_with_cancel(
+@@ -1363,7 +1522,11 @@ impl DhtState {
+                 {
+                     let state = state.clone();
+                     async move {
+-                        let worker = DhtWorker { socket, dht: state };
++                        let worker = DhtWorker {
++                            socket,
++                            dht: state,
++                            raw_handler,
++                        };
+                         worker.start(in_rx, &bootstrap_addrs).await
+                     }
+                 },
+@@ -1381,6 +1544,16 @@ impl DhtState {
+         RequestPeersStream::new(self.clone(), info_hash, announce_port)
+     }
+ 
++    /// DODGED: [`Self::get_peers`] whose stream also names the node that
++    /// answered with each peer.
++    pub fn get_peers_from(
++        self: &Arc<Self>,
++        info_hash: Id20,
++        announce_port: Option<u16>,
++    ) -> RequestPeersFromStream {
++        RequestPeersFromStream(self.get_peers(info_hash, announce_port))
++    }
++
+     pub fn listen_addr(&self) -> SocketAddr {
+         self.listen_addr
+     }
+@@ -1498,4 +1671,26 @@ mod tests {
+         let _ = silent.send_to(&[0u8; 20_000], dht.listen_addr()).await;
+         assert_answers_ping(&dht).await;
+     }
++
++    // DODGED: ping checks of querying senders are bounded per prefix and in total.
++    #[test]
++    fn sender_checks_are_bounded() {
++        let checks = super::SenderChecks::default();
++        let addr = |ip: &str| SocketAddr::new(ip.parse().unwrap(), 6881);
++        assert!(checks.admit(addr("198.51.100.1")));
++        assert!(checks.admit(addr("198.51.100.2")));
++        assert!(!checks.admit(addr("198.51.100.3")), "same /24");
++        assert!(checks.admit(addr("2001:db8::1")));
++        assert!(checks.admit(addr("2001:db8::2")));
++        assert!(!checks.admit(addr("2001:db8::ffff")), "same /64");
++        let admitted = (0..=255u8)
++            .filter(|n| checks.admit(addr(&format!("203.0.{n}.1"))))
++            .count();
++        assert_eq!(
++            admitted,
++            super::SENDER_CHECKS_PER_SECOND - 4,
++            "total per second"
++        );
++        assert!(checks.admit(addr("127.0.0.1")), "loopback is not limited");
++    }
+ }
+diff --git crates.io/librqbit-dht-9.1.0/src/lib.rs librqbit-dht/src/lib.rs
+index af4e29f..ad1aef0 100644
+--- crates.io/librqbit-dht-9.1.0/src/lib.rs
++++ librqbit-dht/src/lib.rs
+@@ -1,3 +1,4 @@
++// DODGED: modified 2026-11-03, 2026-11-11 — exports RawHandler and RequestPeersFromStream. See launcher/vendor/PATCHES.md.
+ mod bprotocol;
+ mod dht;
+ mod error;
+@@ -12,7 +13,7 @@ use std::time::Duration;
+ pub use error::{Error, Result};
+ 
+ pub use crate::dht::DhtStats;
+-pub use crate::dht::{DhtConfig, DhtState, RequestPeersStream};
++pub use crate::dht::{DhtConfig, DhtState, RawHandler, RequestPeersFromStream, RequestPeersStream};
+ pub use librqbit_core::hash_id::Id20;
+ pub use persistence::{DhtPersistenceConfig, PersistentDht, dht_listen_addr};
+ 
+diff --git crates.io/librqbit-dht-9.1.0/src/peer_store.rs librqbit-dht/src/peer_store.rs
+index d64eb4c..cde49db 100644
+--- crates.io/librqbit-dht-9.1.0/src/peer_store.rs
++++ librqbit-dht/src/peer_store.rs
+@@ -1,25 +1,45 @@
+-use std::{collections::VecDeque, net::SocketAddr, str::FromStr, sync::atomic::AtomicU32};
++// DODGED: modified 2026-11-16 — announces expire, the oldest is evicted when the store is full, one announce per IPv4 address or IPv6 /64 and info_hash, at most 16 announces per source and 64 per IPv4 /24 or IPv6 /48, at most 32 values of the asker's family, stateless tokens. See launcher/vendor/PATCHES.md.
++use std::{
++    hash::Hasher,
++    net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
++    str::FromStr,
++    sync::atomic::AtomicU32,
++    time::{Duration, Instant},
++};
+ 
+ use bencode::ByteBufOwned;
+ use chrono::{DateTime, Utc};
+ use librqbit_core::{compact_ip::CompactSocketAddr, hash_id::Id20};
+-use parking_lot::RwLock;
+-use rand::Rng;
++use parking_lot::Mutex;
++use rand::seq::IteratorRandom;
+ use serde::{
+     Deserialize, Serialize,
+     ser::{SerializeMap, SerializeStruct},
+ };
+ use tracing::trace;
+ 
+-use crate::bprotocol::{AnnouncePeer, Want};
++use crate::bprotocol::AnnouncePeer;
+ 
+-#[derive(Serialize, Deserialize)]
+-struct StoredToken {
+-    token: [u8; 4],
+-    #[serde(serialize_with = "crate::utils::serialize_id20")]
+-    node_id: Id20,
+-    addr: SocketAddr,
+-}
++/// How long an announce is kept and returned without being repeated.
++const PEER_TTL: chrono::TimeDelta = chrono::TimeDelta::minutes(30);
++
++/// At most this many values in one `get_peers` answer (a random sample):
++/// the answer stays one datagram. The usual Mainline amplification stays:
++/// with both node lists and 32 values an answer is several times the size
++/// of the request (up to about 1.2 KB for about 120 bytes).
++const MAX_VALUES: usize = 32;
++
++/// At most this many announces of one source (an IPv4 address or an IPv6
++/// /64) over all info_hashes.
++const MAX_PER_SOURCE: usize = 16;
++
++/// At most this many announces of one network (an IPv4 /24 or an IPv6
++/// /48) over all info_hashes: a host with a whole /48 has 65 536 sources.
++const MAX_PER_NETWORK: usize = 64;
++
++/// The token secret changes this often; a token is accepted while its
++/// secret is the current or the previous one (BEP 5).
++const TOKEN_SECRET_PERIOD: Duration = Duration::from_secs(5 * 60);
+ 
+ #[derive(Serialize, Deserialize)]
+ struct StoredPeer {
+@@ -27,12 +47,33 @@ struct StoredPeer {
+     time: DateTime<Utc>,
+ }
+ 
++/// Token secrets, in memory only: current, previous, and when they changed.
++struct TokenSecrets {
++    changed: Instant,
++    current: [u64; 2],
++    previous: [u64; 2],
++}
++
++impl TokenSecrets {
++    fn new() -> Self {
++        Self {
++            changed: Instant::now(),
++            current: rand::random(),
++            previous: rand::random(),
++        }
++    }
++
++    fn rotate(&mut self) {
++        self.previous = std::mem::replace(&mut self.current, rand::random());
++        self.changed = Instant::now();
++    }
++}
++
+ pub struct PeerStore {
+     self_id: Id20,
+-    max_remembered_tokens: u32,
+     max_remembered_peers: u32,
+     max_distance: Id20,
+-    tokens: RwLock<VecDeque<StoredToken>>,
++    secrets: Mutex<TokenSecrets>,
+     peers: dashmap::DashMap<Id20, Vec<StoredPeer>>,
+     peers_len: AtomicU32,
+ }
+@@ -59,12 +100,10 @@ impl Serialize for PeerStore {
+             }
+         }
+ 
+-        let mut s = serializer.serialize_struct("PeerStore", 7)?;
++        let mut s = serializer.serialize_struct("PeerStore", 5)?;
+         s.serialize_field("self_id", &self.self_id.as_string())?;
+-        s.serialize_field("max_remembered_tokens", &self.max_remembered_tokens)?;
+         s.serialize_field("max_remembered_peers", &self.max_remembered_peers)?;
+         s.serialize_field("max_distance", &self.max_distance.as_string())?;
+-        s.serialize_field("tokens", &*self.tokens.read())?;
+         s.serialize_field("peers", &SerializePeers { peers: &self.peers })?;
+         s.serialize_field(
+             "peers_len",
+@@ -82,66 +121,98 @@ impl<'de> Deserialize<'de> for PeerStore {
+         #[derive(Deserialize)]
+         struct Tmp {
+             self_id: Id20,
+-            max_remembered_tokens: u32,
+             max_remembered_peers: u32,
+             max_distance: Id20,
+-            tokens: VecDeque<StoredToken>,
+             peers: dashmap::DashMap<Id20, Vec<StoredPeer>>,
+         }
+ 
+         Tmp::deserialize(deserializer).map(|tmp| Self {
+             self_id: tmp.self_id,
+-            max_remembered_tokens: tmp.max_remembered_tokens,
+             max_remembered_peers: tmp.max_remembered_peers,
+             max_distance: tmp.max_distance,
+-            tokens: RwLock::new(tmp.tokens),
++            secrets: Mutex::new(TokenSecrets::new()),
+             peers_len: AtomicU32::new(tmp.peers.iter().map(|e| e.value().len() as u32).sum()),
+             peers: tmp.peers,
+         })
+     }
+ }
+ 
++/// The source an announce is counted by: an IPv4 address or an IPv6 /64.
++fn source(ip: IpAddr) -> IpAddr {
++    match ip.to_canonical() {
++        IpAddr::V6(ip) => IpAddr::V6(Ipv6Addr::from_bits(ip.to_bits() & !u128::from(u64::MAX))),
++        v4 => v4,
++    }
++}
++
++/// The network an announce is counted by: an IPv4 /24 or an IPv6 /48.
++fn network(ip: IpAddr) -> IpAddr {
++    match ip.to_canonical() {
++        IpAddr::V4(ip) => IpAddr::V4(Ipv4Addr::from_bits(ip.to_bits() & !0xff)),
++        IpAddr::V6(ip) => IpAddr::V6(Ipv6Addr::from_bits(ip.to_bits() & !(u128::MAX >> 48))),
++    }
++}
++
++/// Token of `node_id` at `ip` under `secret`: SipHash keyed by the secret.
++fn token(secret: [u64; 2], ip: IpAddr, node_id: Id20) -> [u8; 4] {
++    #[allow(deprecated)] // std's keyed SipHash-2-4; no new dependency
++    let mut h = std::hash::SipHasher::new_with_keys(secret[0], secret[1]);
++    match ip.to_canonical() {
++        IpAddr::V4(ip) => h.write(&ip.octets()),
++        IpAddr::V6(ip) => h.write(&ip.octets()),
++    }
++    h.write(&node_id.0);
++    (h.finish() as u32).to_be_bytes()
++}
++
+ impl PeerStore {
+     pub fn new(self_id: Id20) -> Self {
+         Self {
+             self_id,
+-            max_remembered_tokens: 1000,
+             max_remembered_peers: 1000,
+             max_distance: Id20::from_str("00000fffffffffffffffffffffffffffffffffff").unwrap(),
+-            tokens: RwLock::new(VecDeque::new()),
++            secrets: Mutex::new(TokenSecrets::new()),
+             peers: dashmap::DashMap::new(),
+             peers_len: AtomicU32::new(0),
+         }
+     }
+ 
+-    pub fn gen_token_for(&self, node_id: Id20, addr: SocketAddr) -> [u8; 4] {
+-        let mut token = [0u8; 4];
+-        rand::rng().fill_bytes(&mut token);
+-        let mut tokens = self.tokens.write();
+-        tokens.push_back(StoredToken {
+-            token,
+-            addr,
+-            node_id,
+-        });
+-        if tokens.len() > self.max_remembered_tokens as usize {
+-            tokens.pop_front();
++    /// Current and previous secret, changed first when their time is up.
++    fn secrets(&self) -> [[u64; 2]; 2] {
++        let mut s = self.secrets.lock();
++        let age = s.changed.elapsed();
++        if age >= TOKEN_SECRET_PERIOD {
++            s.rotate();
++            if age >= 2 * TOKEN_SECRET_PERIOD {
++                s.rotate();
++            }
+         }
+-        token
++        [s.current, s.previous]
++    }
++
++    /// Stateless token (BEP 5): nothing is remembered per asker, so no
++    /// number of `get_peers` pushes an honest token out.
++    pub fn gen_token_for(&self, node_id: Id20, addr: SocketAddr) -> [u8; 4] {
++        token(self.secrets()[0], addr.ip(), node_id)
++    }
++
++    fn token_is_valid(&self, given: &[u8], node_id: Id20, addr: SocketAddr) -> bool {
++        self.secrets()
++            .iter()
++            .any(|secret| token(*secret, addr.ip(), node_id)[..] == *given)
+     }
+ 
+     pub fn store_peer(&self, announce: &AnnouncePeer<ByteBufOwned>, mut addr: SocketAddr) -> bool {
+         // If the info_hash in announce is too far away from us, don't store it.
+         // If the token doesn't match, don't store it.
+-        // If we are out of capacity, don't store it.
++        // If we are out of capacity, drop expired announces, then the oldest.
+         // Otherwise, store it.
+         if announce.info_hash.distance(&self.self_id) > self.max_distance {
+             trace!("peer store: info_hash too far to store");
+             return false;
+         }
+-        if !self.tokens.read().iter().any(|t| {
+-            t.token[..] == announce.token.as_ref()[..] && t.addr == addr && t.node_id == announce.id
+-        }) {
+-            trace!("peer store: can't find this token / addr combination");
++        if !self.token_is_valid(announce.token.as_ref(), announce.id, addr) {
++            trace!("peer store: token does not match this node id and address");
+             return false;
+         }
+ 
+@@ -149,60 +220,339 @@ impl PeerStore {
+             addr.set_port(announce.port);
+         }
+ 
+-        use dashmap::mapref::entry::Entry;
+-        let peers_entry = self.peers.entry(announce.info_hash);
+-        let peers_len = self.peers_len.load(std::sync::atomic::Ordering::SeqCst);
+-        match peers_entry {
+-            Entry::Occupied(mut occ) => {
+-                if let Some(s) = occ.get_mut().iter_mut().find(|s| s.addr == addr) {
+-                    s.time = Utc::now();
+-                    return true;
+-                }
+-                if peers_len >= self.max_remembered_peers {
+-                    trace!("peer store: out of capacity");
+-                    return false;
+-                }
+-                occ.get_mut().push(StoredPeer {
+-                    addr,
+-                    time: Utc::now(),
+-                });
+-            }
+-            Entry::Vacant(vac) => {
+-                if peers_len >= self.max_remembered_peers {
+-                    trace!("peer store: out of capacity");
+-                    return false;
+-                }
+-                vac.insert(vec![StoredPeer {
+-                    addr,
+-                    time: Utc::now(),
+-                }]);
+-            }
++        let now = Utc::now();
++        // One announce per source and info_hash: with `implied_port = 0`
++        // the port is the sender's choice, and an IPv6 host has a whole /64
++        // of addresses; either would fill the store alone. A new address
++        // of a known source replaces the old.
++        // The map guard is released before the store is cleaned: the
++        // cleaning walks every shard.
++        if let Some(mut peers) = self.peers.get_mut(&announce.info_hash)
++            && let Some(s) = peers
++                .iter_mut()
++                .find(|s| source(s.addr.ip()) == source(addr.ip()))
++        {
++            s.addr = addr;
++            s.time = now;
++            return true;
+         }
+-
++        // A source holds at most MAX_PER_SOURCE announces over all
++        // info_hashes, and its network at most MAX_PER_NETWORK: a new one
++        // replaces the oldest of its own source, or else of its network, so
++        // one host, or one IPv6 /48 of /64s, never pushes out the announces
++        // of others.
++        let held = self
++            .peers
++            .iter()
++            .flat_map(|e| {
++                let info_hash = *e.key();
++                let ours = e
++                    .value()
++                    .iter()
++                    .filter(|p| network(p.addr.ip()) == network(addr.ip()));
++                ours.map(|p| (p.time, info_hash, p.addr))
++                    .collect::<Vec<_>>()
++            })
++            .collect::<Vec<_>>();
++        let mine = held
++            .iter()
++            .filter(|(_, _, a)| source(a.ip()) == source(addr.ip()))
++            .collect::<Vec<_>>();
++        let oldest = if mine.len() >= MAX_PER_SOURCE {
++            mine.into_iter().min_by_key(|(time, ..)| *time)
++        } else if held.len() >= MAX_PER_NETWORK {
++            held.iter().min_by_key(|(time, ..)| *time)
++        } else {
++            None
++        };
++        if let Some((_, info_hash, old)) = oldest {
++            self.remove(*info_hash, *old);
++        } else if self.peers_len.load(std::sync::atomic::Ordering::SeqCst)
++            >= self.max_remembered_peers
++        {
++            self.garbage_collect_peers(now);
++        }
++        self.peers
++            .entry(announce.info_hash)
++            .or_default()
++            .push(StoredPeer { addr, time: now });
+         self.peers_len
+             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+         true
+     }
+ 
+-    pub fn get_for_info_hash(&self, info_hash: Id20, want: Want) -> Vec<CompactSocketAddr> {
+-        if let Some(stored_peers) = self.peers.get(&info_hash) {
+-            return stored_peers
++    /// Values for a `get_peers` from `asker`: live announces of the asker's
++    /// address family (BEP 32), a random sample of at most [`MAX_VALUES`].
++    pub fn get_for_info_hash(&self, info_hash: Id20, asker: SocketAddr) -> Vec<CompactSocketAddr> {
++        let Some(stored_peers) = self.peers.get(&info_hash) else {
++            return Vec::new();
++        };
++        let now = Utc::now();
++        stored_peers
++            .iter()
++            .filter(|p| now.signed_duration_since(p.time) < PEER_TTL)
++            .filter(|p| p.addr.is_ipv6() == asker.is_ipv6())
++            .map(|p| p.addr.into())
++            .sample(&mut rand::rng(), MAX_VALUES)
++    }
++
++    /// Makes room in a full store: announces older than [`PEER_TTL`] go,
++    /// and when none has expired, the oldest one does.
++    fn garbage_collect_peers(&self, now: DateTime<Utc>) {
++        use std::sync::atomic::Ordering::SeqCst;
++        let mut removed = 0;
++        self.peers.retain(|_, peers| {
++            let before = peers.len();
++            peers.retain(|p| now.signed_duration_since(p.time) < PEER_TTL);
++            removed += (before - peers.len()) as u32;
++            !peers.is_empty()
++        });
++        if removed == 0 {
++            let oldest = self
++                .peers
+                 .iter()
+-                .filter(|p| {
+-                    matches!(
+-                        (p.addr, want),
+-                        (SocketAddr::V6(..), Want::V6 | Want::Both)
+-                            | (SocketAddr::V4(..), Want::V4 | Want::Both)
+-                    )
++                .flat_map(|e| {
++                    let info_hash = *e.key();
++                    let peers = e.value().iter().map(|p| (p.time, info_hash, p.addr));
++                    peers.collect::<Vec<_>>()
+                 })
+-                .map(|p| p.addr.into())
+-                .collect();
++                .min_by_key(|(time, ..)| *time);
++            if let Some((_, info_hash, addr)) = oldest {
++                self.remove(info_hash, addr);
++            }
++        }
++        self.peers_len.fetch_sub(removed, SeqCst);
++    }
++
++    /// Removes the announce of `addr` under `info_hash`.
++    fn remove(&self, info_hash: Id20, addr: SocketAddr) {
++        let mut removed = 0;
++        self.peers.remove_if_mut(&info_hash, |_, peers| {
++            let before = peers.len();
++            peers.retain(|p| p.addr != addr);
++            removed = (before - peers.len()) as u32;
++            peers.is_empty()
++        });
++        self.peers_len
++            .fetch_sub(removed, std::sync::atomic::Ordering::SeqCst);
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn announce(store: &PeerStore, info_hash: Id20, addr: SocketAddr) -> bool {
++        let id = Id20::new([9; 20]);
++        let token = store.gen_token_for(id, addr);
++        store.store_peer(
++            &AnnouncePeer {
++                id,
++                implied_port: 1,
++                info_hash,
++                port: 0,
++                token: ByteBufOwned::from(&token[..]),
++            },
++            addr,
++        )
++    }
++
++    /// Announcer `n`, each in a /24 of its own.
++    fn addr(n: u16) -> SocketAddr {
++        SocketAddr::from(([192, 0, n as u8, 2], 1000 + n))
++    }
++
++    fn v4_asker() -> SocketAddr {
++        SocketAddr::from(([198, 51, 100, 1], 6881))
++    }
++
++    fn len(store: &PeerStore) -> u32 {
++        let counted = store.peers_len.load(std::sync::atomic::Ordering::SeqCst);
++        let stored: usize = store.peers.iter().map(|e| e.value().len()).sum();
++        assert_eq!(counted as usize, stored);
++        counted
++    }
++
++    /// DODGED: a full store keeps accepting announces. Expired ones are
++    /// dropped, otherwise the oldest is evicted; an expired announce is not
++    /// returned.
++    #[test]
++    fn full_store_drops_expired_then_oldest() {
++        let key = Id20::new([0; 20]);
++        let mut store = PeerStore::new(key);
++        store.max_remembered_peers = 4;
++        for n in 0..4 {
++            assert!(announce(&store, key, addr(n)));
++        }
++        // A repeated announce refreshes its entry and needs no room.
++        assert!(announce(&store, key, addr(0)));
++        assert_eq!(len(&store), 4);
++
++        // Nothing has expired: the oldest (1; 0 was refreshed) is evicted.
++        assert!(announce(&store, key, addr(4)));
++        let stored = |store: &PeerStore| {
++            let mut ports = store
++                .get_for_info_hash(key, v4_asker())
++                .into_iter()
++                .map(|a| a.0.port() - 1000)
++                .collect::<Vec<_>>();
++            ports.sort();
++            ports
++        };
++        assert_eq!(stored(&store), [0, 2, 3, 4]);
++        assert_eq!(len(&store), 4);
++
++        // Two announces expire: they are not returned, and the next
++        // announce to the full store removes both and nothing else.
++        for peer in store.peers.get_mut(&key).unwrap().iter_mut() {
++            if peer.addr == addr(2) || peer.addr == addr(3) {
++                peer.time = Utc::now() - PEER_TTL - chrono::TimeDelta::seconds(1);
++            }
+         }
+-        Vec::new()
++        assert_eq!(stored(&store), [0, 4]);
++        let other = Id20::new([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
++        assert!(announce(&store, other, addr(5)));
++        assert_eq!(stored(&store), [0, 4]);
++        assert_eq!(len(&store), 3);
+     }
+ 
+-    #[allow(dead_code)]
+-    pub fn garbage_collect_peers(&self) {
+-        todo!()
++    /// DODGED: one announce per IP and info_hash. A host that announces
++    /// many ports (`implied_port = 0`) holds one entry, its last port.
++    #[test]
++    fn one_ip_holds_one_announce_per_info_hash() {
++        let key = Id20::new([0; 20]);
++        let store = PeerStore::new(key);
++        let id = Id20::new([9; 20]);
++        let from = SocketAddr::from(([192, 0, 2, 1], 6881));
++        for port in 1..=500 {
++            let token = store.gen_token_for(id, from);
++            let announce = AnnouncePeer {
++                id,
++                implied_port: 0,
++                info_hash: key,
++                port,
++                token: ByteBufOwned::from(&token[..]),
++            };
++            assert!(store.store_peer(&announce, from));
++        }
++        assert_eq!(len(&store), 1);
++        let stored = store.get_for_info_hash(key, v4_asker());
++        assert_eq!(stored.len(), 1);
++        assert_eq!(stored[0].0, SocketAddr::from(([192, 0, 2, 1], 500)));
++        // Another IP and another info_hash are other entries.
++        assert!(announce(&store, key, addr(2)));
++        let other = Id20::new([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
++        assert!(announce(&store, other, from));
++        assert_eq!(len(&store), 3);
++    }
++
++    /// DODGED: an IPv6 /64 is one source; an answer holds at most 32
++    /// values, all of the asker's address family.
++    #[test]
++    fn a_slash_64_is_one_source_and_answers_are_bounded() {
++        let key = Id20::new([0; 20]);
++        let store = PeerStore::new(key);
++        for n in 0..1000u16 {
++            let ip = Ipv6Addr::new(0x2001, 0xdb8, 0, 7, n, n, n, n);
++            assert!(announce(&store, key, SocketAddr::from((ip, 6881))));
++        }
++        assert_eq!(len(&store), 1);
++        let v6_asker = SocketAddr::from((Ipv6Addr::new(0x2001, 0xdb8, 1, 0, 0, 0, 0, 1), 6881));
++        assert_eq!(store.get_for_info_hash(key, v6_asker).len(), 1);
++        assert!(store.get_for_info_hash(key, v4_asker()).is_empty());
++
++        for n in 0..100 {
++            assert!(announce(&store, key, addr(n)));
++        }
++        assert_eq!(len(&store), 101);
++        let values = store.get_for_info_hash(key, v4_asker());
++        assert_eq!(values.len(), MAX_VALUES);
++        assert!(values.iter().all(|v| v.0.is_ipv4()));
++        assert_eq!(store.get_for_info_hash(key, v6_asker).len(), 1);
++    }
++
++    /// DODGED: one source holds at most MAX_PER_SOURCE announces over all
++    /// info_hashes. A host announcing a thousand keys to a store with an
++    /// honest announce keeps its own newest 16 and evicts nothing else.
++    #[test]
++    fn one_source_cannot_evict_others_across_info_hashes() {
++        let key = Id20::new([0; 20]);
++        let store = PeerStore::new(key);
++        assert!(announce(&store, key, addr(1)));
++        let attacker = SocketAddr::from(([203, 0, 113, 5], 6881));
++        for n in 0..1000u16 {
++            let [a, b] = n.to_be_bytes();
++            let mut bytes = [0; 20];
++            bytes[18] = a;
++            bytes[19] = b;
++            bytes[17] = 1; // never the honest key
++            assert!(announce(&store, Id20::new(bytes), attacker));
++        }
++        assert_eq!(store.get_for_info_hash(key, v4_asker()).len(), 1);
++        let held: usize = store
++            .peers
++            .iter()
++            .map(|e| e.value().iter().filter(|p| p.addr == attacker).count())
++            .sum();
++        assert_eq!(held, MAX_PER_SOURCE);
++        assert_eq!(len(&store), 1 + MAX_PER_SOURCE as u32);
++    }
++
++    /// DODGED: one network (an IPv6 /48 of 65 536 sources, or an IPv4 /24)
++    /// holds at most MAX_PER_NETWORK announces over all info_hashes. A
++    /// thousand announces from different /64s of one /48 under different
++    /// keys leave an honest announce in place.
++    #[test]
++    fn one_network_cannot_evict_others_across_info_hashes() {
++        let key = Id20::new([0; 20]);
++        let store = PeerStore::new(key);
++        assert!(announce(&store, key, addr(1)));
++        let attacker =
++            |n: u16| SocketAddr::from((Ipv6Addr::new(0x2001, 0xdb8, 7, n, 0, 0, 0, 1), 6881));
++        for n in 0..1000u16 {
++            let [a, b] = n.to_be_bytes();
++            let mut bytes = [0; 20];
++            bytes[17] = 1; // never the honest key
++            bytes[18] = a;
++            bytes[19] = b;
++            assert!(announce(&store, Id20::new(bytes), attacker(n)));
++        }
++        assert_eq!(store.get_for_info_hash(key, v4_asker()).len(), 1);
++        assert_eq!(len(&store), 1 + MAX_PER_NETWORK as u32);
++        // The newest of the network are the ones kept.
++        let newest = Id20::new([
++            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0x03, 0xe7,
++        ]);
++        let v6_asker = SocketAddr::from((Ipv6Addr::new(0x2001, 0xdb8, 1, 0, 0, 0, 0, 1), 6881));
++        assert_eq!(store.get_for_info_hash(newest, v6_asker).len(), 1);
++    }
++
++    /// DODGED: tokens are stateless. Any number of other askers leaves an
++    /// earlier token valid; a token is bound to its IP and node id and
++    /// lives two secret periods.
++    #[test]
++    fn tokens_survive_floods_and_expire_with_their_secret() {
++        let key = Id20::new([0; 20]);
++        let store = PeerStore::new(key);
++        let id = Id20::new([9; 20]);
++        let honest = SocketAddr::from(([192, 0, 2, 1], 6881));
++        let first = store.gen_token_for(id, honest);
++        for n in 0..10_000u32 {
++            let [a, b, c, d] = n.to_be_bytes();
++            store.gen_token_for(Id20::new([a; 20]), SocketAddr::from(([10, b, c, d], 6881)));
++        }
++        assert!(store.token_is_valid(&first, id, honest));
++        // The port is not part of the token, the IP and the node id are.
++        assert!(store.token_is_valid(&first, id, SocketAddr::from(([192, 0, 2, 1], 7000))));
++        assert!(!store.token_is_valid(&first, id, SocketAddr::from(([192, 0, 2, 2], 6881))));
++        assert!(!store.token_is_valid(&first, Id20::new([8; 20]), honest));
++
++        // Accepted under the previous secret, refused after two changes.
++        store.secrets.lock().rotate();
++        assert!(store.token_is_valid(&first, id, honest));
++        store.secrets.lock().rotate();
++        assert!(!store.token_is_valid(&first, id, honest));
++        let fresh = store.gen_token_for(id, honest);
++        assert!(store.token_is_valid(&fresh, id, honest));
+     }
+ }
+diff --git crates.io/librqbit-dht-9.1.0/src/routing_table.rs librqbit-dht/src/routing_table.rs
+index 1107105..d81faf2 100644
+--- crates.io/librqbit-dht-9.1.0/src/routing_table.rs
++++ librqbit-dht/src/routing_table.rs
+@@ -1,3 +1,4 @@
++// DODGED: modified 2026-11-17 — `RoutingTableNode::last_response`, when the node last answered. See launcher/vendor/PATCHES.md.
+ use std::{net::SocketAddr, time::Instant};
+ 
+ use librqbit_core::hash_id::Id20;
+@@ -419,6 +420,11 @@ impl RoutingTableNode {
+     pub fn addr(&self) -> SocketAddr {
+         self.addr
+     }
++    // DODGED: when the node last answered one of our queries (the uptime of
++    // the contacts, dodged-net `net_role/uptime.rs`).
++    pub fn last_response(&self) -> Option<Instant> {
++        self.last_response
++    }
+     pub fn status(&self, now: Instant) -> NodeStatus {
+         match (self.last_request, self.last_response, self.last_query) {
+             // Nodes become bad when they fail to respond to multiple queries in a row.

@@ -1,0 +1,28 @@
+diff --git a/crates.io/iroh-blobs-0.104.0/src/api.rs b/iroh-blobs/src/api.rs
+index 7acb6b4..87323e9 100644
+--- a/crates.io/iroh-blobs-0.104.0/src/api.rs
++++ b/iroh-blobs/src/api.rs
+@@ -1,3 +1,4 @@
++// DODGED: modified 2026-11-03 — ApiClient and Store::from_sender are public for the PackBlobStore bridge. See launcher/vendor/PATCHES.md.
+ //! The user facing API of the store.
+ //!
+ //! This API is both for interacting with an in-process store and for interacting
+@@ -30,7 +31,8 @@ pub mod tags;
+ use crate::{api::proto::WaitIdleRequest, provider::events::ProgressError};
+ pub use crate::{store::util::Tag, util::temp_tag::TempTag};
+ 
+-pub(crate) type ApiClient = irpc::Client<proto::Request>;
++/// Client handle used to connect a custom store actor to the public API.
++pub type ApiClient = irpc::Client<proto::Request>;
+ 
+ #[allow(missing_docs)]
+ #[non_exhaustive]
+@@ -301,7 +303,7 @@ impl Store {
+         Ok(())
+     }
+ 
+-    pub(crate) fn from_sender(client: ApiClient) -> Self {
++    pub fn from_sender(client: ApiClient) -> Self {
+         Self { client }
+     }
+ 

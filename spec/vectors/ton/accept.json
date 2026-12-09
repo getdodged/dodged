@@ -1,0 +1,451 @@
+{
+  "family": "dodged-open-1",
+  "codesHash": "a778109db5cb7e05ef3f2a3d1fe9d63feb8b58185dbcb1c19069f8de7b691087",
+  "generator": "contracts/scripts/export-family.mjs",
+  "sandbox": "@ton/sandbox 0.45.0",
+  "note": "Rules A and B (§3.2): a message of `body` with `bounce` to each contract, value 1 GRAM. top-up: kept, nothing sent; returned: the value back in one empty non-bounceable message; refused: exit code, the value bounces. The Treasury takes any money: only a bounceable unknown op is refused; its knownOp is a Fee, which it keeps.",
+  "bodies": {
+    "empty": {
+      "boc": "te6cckEBAQEAAgAAAEysuc0=",
+      "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "bits": 0,
+      "refs": 0
+    },
+    "comment": {
+      "boc": "te6cckEBAQEADQAAFgAAAAB0aGFua3Mh8jikjg==",
+      "hash": "b173432fb63f62272d712ab56b22e29de967769b86a45f13b1e650e3d021bcb1",
+      "bits": 88,
+      "refs": 0
+    },
+    "short": {
+      "boc": "te6cckEBAQEAAwAAAkeEHm3U",
+      "hash": "af5a9059fdb269dd880435f17a945a78ab048619f14de5b8f089eb3a1b0e2afe",
+      "bits": 8,
+      "refs": 0
+    },
+    "unknownOp": {
+      "boc": "te6cckEBAQEADgAAGBI0VngAAAAAAAAAAJMSY9E=",
+      "hash": "a841f08530390344f29b8c7bc163fa151e0aedac2d87c8aef1056c26ab6d2811",
+      "bits": 96,
+      "refs": 0
+    },
+    "purchaseWhat01": {
+      "boc": "te6cckEBAQEAFAAAI0dRACAAAAAAAAAAAVQJUC+QAevxlk4=",
+      "hash": "46b525b65d1bdf769a7d76dcb17bf82ef3c8a38ffd58555ec22dcb172473b885",
+      "bits": 143,
+      "refs": 0
+    },
+    "purchaseWhat11": {
+      "boc": "te6cckEBAQEAFAAAI0dRACAAAAAAAAAAAdQJUC+QAT1GnlI=",
+      "hash": "1e8f1f9ae1dff8ed343554b066981d791e7f29eb3b4e685c8f0ad32fbb1cf1e4",
+      "bits": 143,
+      "refs": 0
+    }
+  },
+  "knownOp": {
+    "StoreRoot": {
+      "boc": "te6cckEBAQEABgAACEdRAAHgC+Rd",
+      "hash": "62b28ef4e730f6abadaeb0e2cd4494eeb94e609001e57f315fc79fdd84252427",
+      "bits": 32,
+      "refs": 0
+    },
+    "GameSale": {
+      "boc": "te6cckEBAQEALgAAWEdRADAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACZbeZFWg==",
+      "hash": "d474cd347e27c361d922cdd77258ce4f8b749fded0fd00f8879d3a7c9090449d",
+      "bits": 352,
+      "refs": 0
+    },
+    "Receipt": {
+      "boc": "te6cckEBAQEADgAAGEdRAEMAAAAAAAAAAfJMhp0=",
+      "hash": "ad2b0f2e9a232f31e9c9286ea40ce274622b46684ba4a46c614a857a54d7abf0",
+      "bits": 96,
+      "refs": 0
+    },
+    "VipPass": {
+      "boc": "te6cckEBAQEANQAAZUdRAIUAAAAAAAAAAUO5rKABOIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACO6RgsM=",
+      "hash": "ea44f03af63595386ff30aa82ffd6c2bc38dd4f473403c97277b42885293e1eb",
+      "bits": 404,
+      "refs": 0
+    },
+    "Treasury": {
+      "boc": "te6cckEBAQEANgAAaEdRAFIAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABiVhA3",
+      "hash": "5f0fd5ba02f842f832b1227d6a473b6c4444a59a8e5b0d94f529774e084df2b5",
+      "bits": 416,
+      "refs": 0
+    }
+  },
+  "cases": [
+    {
+      "contract": "StoreRoot",
+      "body": "empty",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "empty",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "comment",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "comment",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "short",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "short",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "unknownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "unknownOp",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "StoreRoot",
+      "body": "knownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "GameSale",
+      "body": "empty",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "GameSale",
+      "body": "empty",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "GameSale",
+      "body": "comment",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "GameSale",
+      "body": "comment",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "GameSale",
+      "body": "short",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "GameSale",
+      "body": "short",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "GameSale",
+      "body": "unknownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "GameSale",
+      "body": "unknownOp",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "GameSale",
+      "body": "knownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "Receipt",
+      "body": "empty",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Receipt",
+      "body": "empty",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "Receipt",
+      "body": "comment",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Receipt",
+      "body": "comment",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "Receipt",
+      "body": "short",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Receipt",
+      "body": "short",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "Receipt",
+      "body": "unknownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "Receipt",
+      "body": "unknownOp",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "Receipt",
+      "body": "knownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "VipPass",
+      "body": "empty",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "VipPass",
+      "body": "empty",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "VipPass",
+      "body": "comment",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "VipPass",
+      "body": "comment",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "VipPass",
+      "body": "short",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "VipPass",
+      "body": "short",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "VipPass",
+      "body": "unknownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "VipPass",
+      "body": "unknownOp",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "VipPass",
+      "body": "knownOp",
+      "bounce": false,
+      "outcome": "returned",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "empty",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "empty",
+      "bounce": true,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "comment",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "comment",
+      "bounce": true,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "short",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "short",
+      "bounce": true,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "unknownOp",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "Treasury",
+      "body": "unknownOp",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "Treasury",
+      "body": "knownOp",
+      "bounce": false,
+      "outcome": "top-up",
+      "exitCode": 0
+    },
+    {
+      "contract": "GameSale",
+      "body": "purchaseWhat01",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    },
+    {
+      "contract": "GameSale",
+      "body": "purchaseWhat11",
+      "bounce": true,
+      "outcome": "refused",
+      "exitCode": 63
+    }
+  ],
+  "unknownRichBounce": {
+    "body": {
+      "boc": "te6cckEBAwEAIwACE/////4BAAAABUABAgAIAAB3dwAZAAAAAAAAAAAAAAAABI6SWEg=",
+      "hash": "f7bdb998a791e9caa1d2d038ee15b4e42b09d61c6b114fa062cf3b5d50f8b83c",
+      "bits": 73,
+      "refs": 2
+    },
+    "cases": [
+      {
+        "contract": "StoreRoot",
+        "exitCode": 0,
+        "messages": 0
+      },
+      {
+        "contract": "GameSale",
+        "exitCode": 0,
+        "messages": 0
+      },
+      {
+        "contract": "Receipt",
+        "exitCode": 0,
+        "messages": 0
+      },
+      {
+        "contract": "VipPass",
+        "exitCode": 0,
+        "messages": 0
+      },
+      {
+        "contract": "Treasury",
+        "exitCode": 0,
+        "messages": 0
+      }
+    ]
+  },
+  "stateInitTopUp": {
+    "contract": "VipPass",
+    "wallet": "0:6363636363636363636363636363636363636363636363636363636363636363",
+    "body": "empty",
+    "bounce": false,
+    "exitCode": 0,
+    "deployed": "0:87833bee49724e4565a0eedbecfcd3176b97f8639fef65bfa29718a45b509f54"
+  }
+}

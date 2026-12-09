@@ -1,0 +1,180 @@
+{
+  "note": "ids::parse_address (protocol §2): the address of a game is its link dodged://<network>/<GameKey>, its GameKey of 64 hex digits, or the TON address of its GameSale, raw 0:<hex> or friendly (36 bytes: tag, chain, the GameKey, CRC16-XMODEM; base64 of either alphabet; tag 0x11 or 0x51, +0x80 in testnet). Each case: the network of the reader (-239 mainnet, -3 testnet), the text, and the GameKey or the refusal. The kQCl… address is the StoreRoot of the testnet deployment of 11.11.2026, a real address computed by other software.",
+  "cases": [
+    {
+      "network": -3,
+      "text": "dodged://-3/fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -239,
+      "text": "dodged://-239/fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -3,
+      "text": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -239,
+      "text": "FBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFF",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -3,
+      "text": "  fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff\n",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -3,
+      "text": "0:fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -239,
+      "text": "0:FBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFFFBFF",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -3,
+      "text": "kQClspXsBOR40roOJAdtIje2r7N0xWU4fTFScv1rowH_gwBu",
+      "game": "a5b295ec04e478d2ba0e24076d2237b6afb374c565387d315272fd6ba301ff83"
+    },
+    {
+      "network": -3,
+      "text": "kQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_y34",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -3,
+      "text": "0QD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_3A9",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -3,
+      "text": "kQD7//v/+//7//v/+//7//v/+//7//v/+//7//v/+//7/y34",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -239,
+      "text": "EQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_5Zy",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -239,
+      "text": "UQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_8u3",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -239,
+      "text": "EQD7//v/+//7//v/+//7//v/+//7//v/+//7//v/+//7/5Zy",
+      "game": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff"
+    },
+    {
+      "network": -3,
+      "text": "dodged://-239/fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "otherNetwork"
+    },
+    {
+      "network": -239,
+      "text": "dodged://-3/fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "otherNetwork"
+    },
+    {
+      "network": -3,
+      "text": "EQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_5Zy",
+      "refusal": "otherNetwork"
+    },
+    {
+      "network": -3,
+      "text": "UQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_8u3",
+      "refusal": "otherNetwork"
+    },
+    {
+      "network": -239,
+      "text": "kQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_y34",
+      "refusal": "otherNetwork"
+    },
+    {
+      "network": -239,
+      "text": "kQClspXsBOR40roOJAdtIje2r7N0xWU4fTFScv1rowH_gwBu",
+      "refusal": "otherNetwork"
+    },
+    {
+      "network": -3,
+      "text": "-1:fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "otherChain"
+    },
+    {
+      "network": -3,
+      "text": "1:fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "otherChain"
+    },
+    {
+      "network": -3,
+      "text": "kf_7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_9Kw",
+      "refusal": "otherChain"
+    },
+    {
+      "network": -239,
+      "text": "Ef_7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_2k6",
+      "refusal": "otherChain"
+    },
+    {
+      "network": -239,
+      "text": "EQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_5ZA",
+      "refusal": "unknown"
+    },
+    {
+      "network": -239,
+      "text": "MQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_zCA",
+      "refusal": "unknown"
+    },
+    {
+      "network": -239,
+      "text": "EQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_5Z",
+      "refusal": "unknown"
+    },
+    {
+      "network": -239,
+      "text": "EQD7__v_-__7__v_-__7__v_-__7__v_-__7__v_-__7_5Zy=",
+      "refusal": "unknown"
+    },
+    {
+      "network": -3,
+      "text": "bfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "unknown"
+    },
+    {
+      "network": -3,
+      "text": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff0",
+      "refusal": "unknown"
+    },
+    {
+      "network": -3,
+      "text": "0:bfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "unknown"
+    },
+    {
+      "network": -3,
+      "text": "x:fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "unknown"
+    },
+    {
+      "network": -3,
+      "text": "dodged://-3/bfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "unknown"
+    },
+    {
+      "network": -3,
+      "text": "https://-3/fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "refusal": "unknown"
+    },
+    {
+      "network": -3,
+      "text": "",
+      "refusal": "unknown"
+    }
+  ]
+}

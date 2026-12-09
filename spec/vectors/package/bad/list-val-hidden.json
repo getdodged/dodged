@@ -1,0 +1,35 @@
+{
+  "case": "скрытый символ в метке",
+  "verdict": "bad",
+  "reason": "§1.5",
+  "error": "label val contains a hidden character U+2028",
+  "manifest": {
+    "format": 3,
+    "kind": "curator-list",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "2026-11-10",
+    "requires": [],
+    "permissions": {},
+    "page": {
+      "title": "Список куратора"
+    },
+    "payload": {
+      "list": "$list",
+      "objects": [
+        {
+          "blake3": "2828282828282828282828282828282828282828282828282828282828282828",
+          "size": 2048
+        }
+      ]
+    }
+  },
+  "list": {
+    "picks": [],
+    "labels": [
+      {
+        "target": "2222222222222222222222222222222222222222222222222222222222222222",
+        "val": "scam\u2028"
+      }
+    ]
+  }
+}

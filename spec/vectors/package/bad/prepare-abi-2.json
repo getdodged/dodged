@@ -1,0 +1,47 @@
+{
+  "case": "ABI подготовки 2",
+  "verdict": "bad",
+  "reason": "незнакомый ABI — отказ с просьбой обновить клиент",
+  "error": "нужна новая версия клиента: prepare abi 2",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "byoa/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "originalAssets": {
+        "blake3": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+        "size": 500
+      },
+      "prepare": {
+        "directory": "prepare",
+        "entrypoint": "prepare/convert.exe",
+        "abi": 2
+      }
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    ],
+    "packs": []
+  }
+}

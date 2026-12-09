@@ -1,0 +1,56 @@
+/*
+ * Сумма (Price.tsx, docs/design-system.md §7) — одна формула везде: число
+ * Manrope 700 tabular-nums и кристалл GRAM за ним одной строкой, вторая
+ * валюта «≈ 1,85 $» — 13 --ink-3 после неё; при нехватке места она
+ * переносится строкой ниже, а не обрезается. Кегль задаёт место: в строке
+ * — 15, в карточке — 22, ключевая цифра — 40 (.big). Размер кристалла — от
+ * кегля числа.
+ */
+.price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.price-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+.gram-mark {
+  flex: none;
+  width: 0.78em;
+  height: 0.78em;
+  color: inherit;
+}
+.gram-spark {
+  fill: var(--on-accent);
+}
+/* Рядом с крупной цифрой — меньше и по центру цифр, а не у запятой. */
+.big .gram-mark,
+.game-price .gram-mark {
+  width: 0.72em;
+  height: 0.72em;
+  transform: translateY(-0.04em);
+}
+/* Вторая валюта — не мельче 13 и обычным начертанием. */
+.price-usd {
+  font: var(--type-label);
+  font-size: max(13px, 0.62em);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+/* В кнопке — цвета её текста: --ink-3 на серебре не читается. */
+:is(.primary-button, .accent-button, .secondary-button) .price-usd {
+  color: inherit;
+}
+/* В кнопке суммы (VIP): число с кристаллом одной строкой, доллары — под ним
+   по центру. */
+.vip-sum .price {
+  flex-direction: column;
+  align-items: center;
+  row-gap: 2px;
+}

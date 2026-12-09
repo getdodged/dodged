@@ -1,0 +1,14 @@
+{
+  "case": "манифест v2",
+  "verdict": "bad",
+  "reason": "форматы 1 и 2 больше не принимаются",
+  "error": "manifest format 2 is no longer supported",
+  "manifest": {
+    "format": 2,
+    "version": "1",
+    "verify": "bao16k",
+    "payload": {
+      "kind": "native-windows-x64"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+[package]
+name = "dodged"
+version = "0.1.27"
+description = "DODGED desktop launcher"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "dodged"
+
+[features]
+# A developer's build on TON testnet (stands, docs/testnet-state.md): the
+# network of `ton_reads`, the support file `config/support-testnet.json`,
+# no install and its own data folder. The release refuses it
+# (tools/build_launcher.py).
+testnet = ["dodged-ipc/testnet"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+serde_json.workspace = true
+# build.rs checks the SHA-256 of the embedded setup of WebView2.
+sha2.workspace = true
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+dodged-core = { path = "../crates/dodged-core" }
+dodged-package = { path = "../crates/dodged-package" }
+dodged-ipc = { path = "../crates/dodged-ipc" }
+dodged-net = { path = "../crates/dodged-net" }
+dodged-roles = { path = "../crates/dodged-roles" }
+dodged-sdk-proto = { path = "../crates/dodged-sdk-proto", features = ["ticket", "beacon"] }
+dodged-wallet = { path = "../crates/dodged-wallet" }
+dodged-ton = { path = "../crates/dodged-ton" }
+serde.workspace = true
+serde_json.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+anyhow.workspace = true
+num-bigint = "0.4"
+ed25519-dalek = { workspace = true, features = ["std"] }
+sha2.workspace = true
+base64 = "0.22"
+hex = "0.4"
+blake3.workspace = true
+getrandom = { version = "0.2", features = ["std"] }
+tonlib-core = "=0.26.11"
+tauri-plugin-single-instance = "=2.5.5"
+# The `.git` of a saved folder of sources (`sources/git.rs`): loose objects.
+sha1_smol = "1.0.1"
+miniz_oxide = "0.8.9"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "=0.39.1"
+windows-core = "0.62"
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell"] }
+windows-sys = { workspace = true, features = ["Wdk_System_SystemServices", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_WinTrust", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Console", "Win32_System_Threading", "Win32_System_DataExchange", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+# Tests start the network role without the sandbox.
+dodged-roles = { path = "../crates/dodged-roles", features = ["test-util"] }
+iroh = "=1.4.1"
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+# Tests delete the AppContainer profiles of their own fixture runs and put
+# their probe games in a Job.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_Security_Isolation", "Win32_Storage_Xps", "Win32_System_JobObjects"] }

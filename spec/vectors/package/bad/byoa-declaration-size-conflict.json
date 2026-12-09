@@ -1,0 +1,99 @@
+{
+  "case": "оригинал с хешем файла пакета и другим размером",
+  "verdict": "bad",
+  "reason": "один хеш — один размер",
+  "error": "package and declaration disagree on content size",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "byoa/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Игра на оригинальных ассетах",
+      "attribution": {
+        "independentProject": true,
+        "sources": [
+          {
+            "source": "orig",
+            "title": "Original game",
+            "studio": "Original studio"
+          }
+        ]
+      }
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content",
+      "prepare": {
+        "directory": "prepare",
+        "entrypoint": "prepare/convert.exe",
+        "abi": 1
+      },
+      "originalAssets": "$originalAssets"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      {
+        "path": "prepare/convert.exe",
+        "size": 2000,
+        "blake3": "3434343434343434343434343434343434343434343434343434343434343434"
+      }
+    ],
+    "packs": []
+  },
+  "originalAssets": {
+    "schema": 1,
+    "profile": "corpus-v1",
+    "sources": [
+      {
+        "id": "orig",
+        "product": {
+          "provider": "steam",
+          "appId": 480
+        },
+        "variants": [
+          {
+            "id": "v1",
+            "files": [
+              {
+                "path": "Addons/data.pbo",
+                "size": 4096,
+                "blake3": "0101010101010101010101010101010101010101010101010101010101010101"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "assets": [
+      {
+        "id": "tree",
+        "source": "orig",
+        "path": "Addons/data.pbo",
+        "usage": "prepared"
+      }
+    ],
+    "outputs": [
+      {
+        "path": "textures/tree.bin",
+        "size": 100,
+        "blake3": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ]
+  }
+}

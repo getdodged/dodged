@@ -1,0 +1,316 @@
+/*
+ * «Публикация» (docs/design-system.md, §11): столбик карточек — черновики,
+ * «Игра», «Запись и релиз», «Управление записью», выплаты, подборка. Поля,
+ * кнопки, метки, факты, уведомления, раскрытия, метрики и полоса — общие
+ * предметы; здесь раскладка формы и то, чего у общих предметов нет: строки-
+ * варианты, медиа-поле и блок подписи QR.
+ */
+
+/* Номер шага мастера — сфера (ретро-слой §1): аква, цифра на заливке. */
+.publish-step {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(180deg, var(--blue-hi), var(--blue-lo));
+  color: var(--on-accent);
+  font: var(--type-text);
+  font-weight: 800;
+}
+
+/* Строки-варианты: черновики и «Мои записи». Строка нажимается целиком;
+   строки разделены линией, выбранная — на подложке со значком «✓». */
+.publish-options {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.publish-options > li + li {
+  border-top: 1px solid var(--strip-edge);
+}
+.publish-option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s-12);
+  border: 0;
+  border-radius: var(--r-item);
+  background: none;
+  color: var(--ink-2);
+  font: var(--type-small);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+.publish-option > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.publish-option strong {
+  font: var(--type-text);
+  font-weight: 700;
+  color: var(--ink);
+}
+.publish-option code {
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.publish-option > svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+.publish-option:enabled:hover,
+.publish-option[aria-pressed="true"] {
+  background: var(--row);
+}
+.publish-option:focus-visible {
+  box-shadow: var(--ring);
+  outline: none;
+}
+
+/* Папка черновика: путь целиком, моноширинно, переносится внутри строки. */
+.publish-folder {
+  display: grid;
+  gap: var(--s-4);
+}
+.publish-folder > code {
+  color: var(--ink-2);
+}
+
+/* Поля страницы стоят в ряд, пока каждому хватает 200px, и делят строку
+   поровну; описание и категории занимают строку целиком. Ряд выровнен по
+   верху: подсказка под ценой не растягивает соседей. */
+.publish-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s-16);
+}
+.publish-grid > .field {
+  flex: 1 1 200px;
+}
+.publish-grid > .publish-wide {
+  flex: 1 0 100%;
+}
+.publish-toggle-field {
+  gap: var(--s-8);
+  padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-item);
+  background: var(--row);
+}
+.publish-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  color: var(--ink);
+  font: var(--type-text);
+  font-weight: 600;
+}
+/* Короткое значение (цена, имя подборки) — поле не шире 480 (§4). */
+.publish-short {
+  max-width: 480px;
+}
+/* Сумма в поле — основным шрифтом, цифры в ширину. */
+.publish-amount {
+  font-variant-numeric: tabular-nums;
+}
+.publish-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+  margin-top: var(--s-4);
+}
+/* Поля других кошельков — сырой адрес (66 знаков) виден целиком. */
+.publish-keys {
+  display: grid;
+  gap: var(--s-16);
+}
+/* Исходники: путь, затем кнопки у правого края. */
+.publish-source {
+  align-items: center;
+}
+.publish-source > :is(code, .field-note) {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+
+/* Медиа-поле (§7): обложка — портрет 2:3, как плитка витрины; скриншоты —
+   ряд миниатюр 16:9, последняя плитка — «Добавить…»; под ними во всю
+   ширину баннер 920:430 и фон страницы 3840:1240. Пустое место —
+   пунктирная кромка и кнопка в центре; поле файла скрыто под подписью. */
+.publish-media {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-24);
+}
+/* Баннер и фон — одним рядом во всю ширину; доли ширины равны их
+   пропорциям, так что места одной высоты. Узко — друг под другом. */
+.publish-media-wide {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s-24);
+}
+.publish-media-wide > .header {
+  flex: 214 1 214px;
+  min-width: 0;
+}
+.publish-media-wide > .hero {
+  flex: 310 1 310px;
+  min-width: 0;
+}
+.publish-single {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-8);
+}
+.publish-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--s-8);
+}
+.publish-shots:has(> .publish-place:only-child) {
+  grid-template-columns: minmax(220px, 340px);
+}
+.publish-picture,
+.publish-place {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--r-item);
+  aspect-ratio: 16 / 9;
+}
+.publish-single.cover > .publish-picture,
+.publish-place.cover {
+  width: 160px;
+  aspect-ratio: 2 / 3;
+}
+.publish-single.header > .publish-picture,
+.publish-place.header {
+  width: 100%;
+  aspect-ratio: 920 / 430;
+}
+.publish-single.hero > .publish-picture,
+.publish-place.hero {
+  width: 100%;
+  aspect-ratio: 3840 / 1240;
+}
+.publish-picture {
+  background: var(--row);
+}
+.publish-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.publish-picture > .round-button {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+}
+.publish-place {
+  border: 1px dashed var(--plastic-edge);
+  cursor: pointer;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+.publish-place:hover {
+  border-color: var(--accent);
+  background: var(--row);
+}
+:is(.publish-place, .secondary-button) > input[type="file"] {
+  display: none;
+}
+label[aria-disabled="true"]:is(.publish-place, .secondary-button) {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Итог упаковки: три малые метрики, подробности — в раскрытии. */
+.publish-packed {
+  display: grid;
+  gap: var(--s-12);
+}
+.publish-packed > .metrics {
+  max-width: 480px;
+}
+.publish-details {
+  margin: 0;
+  padding-left: var(--s-16);
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+
+/* Полоса хода и строка под ней — на месте итога, над кнопками. */
+.publish-progress {
+  display: grid;
+  gap: var(--s-8);
+}
+.publish-progress > p {
+  font: var(--type-small);
+  color: var(--ink-2);
+}
+/* Итог подписи: уведомления, строки, QR — столбиком с шагом 12. */
+.publish-signed {
+  display: grid;
+  gap: var(--s-12);
+}
+/* Строка «что сделать, чтобы кнопка включилась» — слева от кнопки; главное
+   действие карточки — правее всех (§4). */
+.publish-wizard .detail-card > .actions {
+  justify-content: flex-end;
+}
+.publish-wizard .actions > .field-note {
+  margin-right: auto;
+}
+/* Кнопка включения своей игры в подборку куратора на шаге «Запись и релиз». */
+.publish-curator-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+  padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-item);
+  background: var(--row);
+}
+
+/* «Управление записью»: группы изменений одной разметки — заголовок, поле,
+   подсказка, ряд подписей, итог; по две в ряд, пока каждой хватает 480px:
+   две подписи стоят в одну строку, QR — рядом с текстом. */
+.publish-changes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  align-items: stretch;
+  gap: var(--s-16);
+}
+.publish-change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-12);
+  padding: var(--s-16);
+}
+.publish-change > .actions {
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--s-4);
+}
+.publish-change > h3 {
+  font: var(--type-text);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+@container page (max-width: 520px) {
+  .publish-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .publish-shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

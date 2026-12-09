@@ -1,0 +1,26 @@
+[package]
+name = "dodged-serve"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dodged-sdk-proto = { path = "../dodged-sdk-proto", features = ["ticket", "beacon"] }
+dodged-ton = { path = "../dodged-ton" }
+ed25519-dalek = { workspace = true, features = ["std"] }
+# Draining the announce stream of the DHT layer.
+futures-util = { version = "0.3", default-features = false }
+# Nonces and new keys: the OS generator.
+getrandom = { version = "0.2", features = ["std"] }
+librqbit-dht = { path = "../../vendor/librqbit-dht", version = "=9.1.0" }
+# Addresses and receipt keys of `dodged-ton`; the same versions as there.
+num-bigint = "0.4"
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net", "rt", "sync", "time"] }
+tonlib-core = "=0.26.11"
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "rt-multi-thread"] }

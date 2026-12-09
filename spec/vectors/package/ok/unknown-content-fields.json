@@ -1,0 +1,54 @@
+{
+  "case": "незнакомые поля content.json, файлов и паков пропускаются",
+  "verdict": "ok",
+  "reason": "§4",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "chunking": "later",
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 1000,
+        "blake3": "0101010101010101010101010101010101010101010101010101010101010101",
+        "mode": "0755"
+      },
+      {
+        "path": "a.bin",
+        "size": 10,
+        "blake3": "0202020202020202020202020202020202020202020202020202020202020202",
+        "pack": 0,
+        "attrs": "r"
+      }
+    ],
+    "packs": [
+      {
+        "blake3": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+        "size": 10,
+        "compression": "none"
+      }
+    ]
+  },
+  "expect": {
+    "objects": 3
+  }
+}

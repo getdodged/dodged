@@ -1,0 +1,55 @@
+{
+  "case": "распакованный блок не совпал со своим BLAKE3",
+  "verdict": "bad",
+  "reason": "blake3 блока — хеш его исходных байт",
+  "error": "block does not match its BLAKE3",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 16,
+        "blake3": "4322190ad2e7e126bb04a087305b94af22db23c476613b6a778df0e38efa1d12"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 16,
+        "blake3": "4444444444444444444444444444444444444444444444444444444444444444",
+        "pack": 0,
+        "codec": "zstd",
+        "stored": 10
+      }
+    ],
+    "packs": [
+      {
+        "size": 10,
+        "blake3": "96e5e7f5ad0d26321b23739e12fdf0e4b56ef524efa7d660ae9bd11a4dd5e49a"
+      }
+    ]
+  },
+  "packBytes": [
+    "28b52ffd201083000078"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "accounts": [
+    {
+      "account": "0:33fb9826fe964b71ea27b3a0f0f467d8ef55b97c35cb972fcca607910efa062c",
+      "balanceNanogram": "1888467405",
+      "blockSeqno": 96029992,
+      "blockTime": 1793912943,
+      "transactions": [
+        [
+          107815840000001,
+          "cfd83e997eb3b2b9e073a5118e1ac1dc61e787ad878cc207edb0ce9554fb82fe"
+        ],
+        [
+          107815840000005,
+          "15d5e1ba568f149cb1a8de6682f0bd783eaf65c8424d66e73dc2568f3eda53a1"
+        ],
+        [
+          107815840000013,
+          "3e80acbe21a0e8e0e458bf7ebc53ac239fec2a3ef3bd82ce0509e281844e28cc"
+        ],
+        [
+          107815840000011,
+          "3456692b03f09a21e6311a5c365b98b45d66673dc0f3ee5dbeb720f84dc936f7"
+        ]
+      ]
+    },
+    {
+      "account": "0:3f909dd2c5d245dda6bc69470b0bb7176a95cd7db5871d77914a4cd6d9b58e79",
+      "balanceNanogram": "49996861",
+      "blockSeqno": 96029992,
+      "blockTime": 1793912943,
+      "transactions": [
+        [
+          107815840000004,
+          "e77057d2a7094a9ea3a7a40e4a4111af88665c871243261406b436b2efd0ed2e"
+        ]
+      ]
+    },
+    {
+      "account": "0:5f4e493ed196cebe84328cf565d102403ca29aab0cd26b325cf4dab95f1a5316",
+      "balanceNanogram": "220784373",
+      "blockSeqno": 96029992,
+      "blockTime": 1793912943,
+      "transactions": [
+        [
+          107815840000009,
+          "86e1cd5dca8705c1bbfadcb06f27e3e95202d371e88e84b7b0b009ab09864207"
+        ]
+      ]
+    },
+    {
+      "account": "0:721151c4f3f7599d75ccff298750ac228292de9892b32c0cac6bab782ad24f78",
+      "balanceNanogram": "45473511",
+      "blockSeqno": 96029992,
+      "blockTime": 1793912943,
+      "transactions": [
+        [
+          107815840000006,
+          "ce25d7da1993429ed9e2caea31509c304a42caf2e978fcc466561106da5413ea"
+        ]
+      ]
+    },
+    {
+      "account": "0:9637c9c1a3543d368571bff5825fb9386febcc0a156c82b1c5357893bb430b0f",
+      "balanceNanogram": "1543063",
+      "blockSeqno": 96029992,
+      "blockTime": 1793912943,
+      "transactions": [
+        [
+          107815840000003,
+          "78d872200811a0a6075162d00c535ce89ebf07f3c000b1b840456c3bbbbd8109"
+        ],
+        [
+          107815840000010,
+          "06892941ed74a8fa96a95b447642d1304fb4dc629d29078548edaa359afac4b6"
+        ]
+      ]
+    },
+    {
+      "account": "0:a737cdd3839fabfb6a31ad095447b6e798dcbcade9304063934b6580d8c1a425",
+      "balanceNanogram": "5062493169",
+      "blockSeqno": 96029992,
+      "blockTime": 1793912943,
+      "transactions": [
+        [
+          107815840000008,
+          "13a413de361edb01b23b49cc1f8124e08230cadba1a5b7741164acee00a004ca"
+        ],
+        [
+          107815840000012,
+          "13e9bc7fac3743a06619ee8765b2decff54c8f5c51db767927cdd80e9a87b2f4"
+        ]
+      ]
+    }
+  ],
+  "chainInclusionVerified": true,
+  "network": "ton-testnet",
+  "readOnly": true,
+  "rootTransaction": "cfd83e997eb3b2b9e073a5118e1ac1dc61e787ad878cc207edb0ce9554fb82fe",
+  "schema": 1,
+  "transactionCount": 11
+}

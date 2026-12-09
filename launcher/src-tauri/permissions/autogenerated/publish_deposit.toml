@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-deposit"
+description = "Enables the publish_deposit command without any pre-configured scope."
+commands.allow = ["publish_deposit"]
+
+[[permission]]
+identifier = "deny-publish-deposit"
+description = "Denies the publish_deposit command without any pre-configured scope."
+commands.deny = ["publish_deposit"]

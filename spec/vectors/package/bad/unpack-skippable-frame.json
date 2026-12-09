@@ -1,0 +1,55 @@
+{
+  "case": "пропускаемый кадр перед кадром zstd",
+  "verdict": "bad",
+  "reason": "блок zstd начинается с кадра zstd",
+  "error": "a zstd block must start with a zstd frame",
+  "manifest": {
+    "format": 3,
+    "kind": "game",
+    "gameKey": "1111111111111111111111111111111111111111111111111111111111111111",
+    "version": "1.0.0",
+    "requires": [
+      "native-windows-x64/1",
+      "blocks/1"
+    ],
+    "permissions": {
+      "internet": false,
+      "lan": false,
+      "clipboard": false
+    },
+    "page": {
+      "title": "Corpus game"
+    },
+    "payload": {
+      "entrypoint": "Game.exe",
+      "content": "$content"
+    }
+  },
+  "content": {
+    "files": [
+      {
+        "path": "Game.exe",
+        "size": 16,
+        "blake3": "4322190ad2e7e126bb04a087305b94af22db23c476613b6a778df0e38efa1d12"
+      }
+    ],
+    "blocks": [
+      {
+        "size": 16,
+        "blake3": "4322190ad2e7e126bb04a087305b94af22db23c476613b6a778df0e38efa1d12",
+        "pack": 0,
+        "codec": "zstd",
+        "stored": 18
+      }
+    ],
+    "packs": [
+      {
+        "size": 18,
+        "blake3": "e8a08069552438fab9d9c88b53369667cc4477ddb82cf993c8b1f645e39865c1"
+      }
+    ]
+  },
+  "packBytes": [
+    "502a4d180000000028b52ffd201083000078"
+  ]
+}

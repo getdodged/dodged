@@ -1,0 +1,89 @@
+{
+  "entries": [
+    {
+      "at": 1793740972,
+      "bytes": 184,
+      "file": "masterchain-info.bin",
+      "method": "getMasterchainInfo",
+      "note": "head",
+      "request_hex": "2ee6b589",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    },
+    {
+      "at": 1793740973,
+      "bytes": 725044,
+      "file": "block-proof-init-0.bin",
+      "method": "getBlockProof",
+      "note": "chain step 0 from init_block",
+      "request_hex": "449cea8a00000000ffffffff0000000000000080378ccb023048e69a12cf946ebc99b4cf9ca61c3ff4b3fcc88c4015763ac01204ecc1bf9fbbdac0b4543e9141449ceb37c3c63ba6e9cc4e2c904d77f56d17e44acf1d1bed",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    },
+    {
+      "at": 1793740973,
+      "bytes": 724160,
+      "file": "block-proof-init-1.bin",
+      "method": "getBlockProof",
+      "note": "chain step 1 from init_block",
+      "request_hex": "449cea8a00000000ffffffff00000000000000803671ce024ebad37070d096c1bb3e516f810d3d73096a291d4c9165c996d7242795d32ec990cd7187f65a2c1a90238f1398c94133e5ab1b35ab84cec59abf457eb70a366c",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    },
+    {
+      "at": 1793741017,
+      "bytes": 533244,
+      "file": "block-proof-head.bin",
+      "method": "getBlockProof",
+      "note": "last chain step 96 from key block 102248196",
+      "request_hex": "449cea8a00000000ffffffff0000000000000080042f18062b037c6254fbaa50e91bd8287cfbb8b4e12f2ab5b3f63f2fa40adbcfc345e7c306cf0b734796c3f4a1c44f62bd1b4e1715d43aa37165f8433ee648e7ea182ef7",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    },
+    {
+      "at": 1793741018,
+      "bytes": 4684,
+      "file": "account-wallet-v4r2.bin",
+      "method": "getAccountState",
+      "note": "public V4R2 wallet (TON Center v3 walletStates): EQA99CkCUht-RIQVVC1g2gZlmQFMszDhb1-R4Dl5MNbVJYwJ",
+      "request_hex": "250e896bffffffff0000000000000080948e2606db54cfa659e21017bfa959044aa8d8a373af6de712a81a4a91bb8b3c8764bc4a63c596d27bd93dc068bc0c8d18380b4007c6a1b5ed6c536f9b830e2500790710000000003df42902521b7e448415542d60da066599014cb330e16f5f91e0397930d6d525",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    },
+    {
+      "at": 1793741018,
+      "bytes": 288,
+      "file": "server-error.bin",
+      "method": "getAccountState",
+      "note": "liteServer.error, then retried",
+      "request_hex": "250e896bffffffff0000000000000080948e2606db54cfa659e21017bfa959044aa8d8a373af6de712a81a4a91bb8b3c8764bc4a63c596d27bd93dc068bc0c8d18380b4007c6a1b5ed6c536f9b830e2500790710000000003e46dc22dee14ab40e8c8b2762ec02b06ed069aaf0ac2e93aefd3a800096b8ed",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    },
+    {
+      "at": 1793741020,
+      "bytes": 4560,
+      "file": "account-wallet-v5r1.bin",
+      "method": "getAccountState",
+      "note": "public V5R1 wallet (TON Center v3 walletStates): EQA-Rtwi3uFKtA6Miydi7AKwbtBpqvCsLpOu_TqAAJa47TJN",
+      "request_hex": "250e896bffffffff0000000000000080948e2606db54cfa659e21017bfa959044aa8d8a373af6de712a81a4a91bb8b3c8764bc4a63c596d27bd93dc068bc0c8d18380b4007c6a1b5ed6c536f9b830e2500790710000000003e46dc22dee14ab40e8c8b2762ec02b06ed069aaf0ac2e93aefd3a800096b8ed",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    },
+    {
+      "at": 1793741020,
+      "bytes": 3928,
+      "file": "transactions.bin",
+      "method": "getTransactions",
+      "note": "history of account-wallet-v4r2",
+      "request_hex": "a1e7401c08000000000000003df42902521b7e448415542d60da066599014cb330e16f5f91e0397930d6d525683694bef6670000958100dd86cb2c745a81568e585297f7219330a454e339af980d9605738d81cc",
+      "server": "5.9.10.47:19949",
+      "server_key": "9f85439d2094b92a639c2c9493d7b740e39dea8d08b525986d39d6dd69e7f309"
+    }
+  ],
+  "head_seqno": 103190164,
+  "init_block_seqno": 46894135,
+  "network": "mainnet",
+  "proof_chain_calls": 96,
+  "tool": "cargo run -p dodged-ton --example record_lite_vectors"
+}
