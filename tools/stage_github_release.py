@@ -120,7 +120,6 @@ def scan_badges_markdown(sha256: str) -> str:
     items = (
         ("VirusTotal", "VirusTotal", "3b61ff", urls["virustotal"]),
         ("Hybrid Analysis", "Hybrid_Analysis", "00b0d7", urls["hybrid_analysis"]),
-        ("OPSWAT MetaDefender", "OPSWAT_MetaDefender", "1d5bbf", urls["metadefender"]),
         ("Kaspersky OpenTIP", "Kaspersky_OpenTIP", "009982", urls["kaspersky_opentip"]),
     )
     return "\n".join(
@@ -178,7 +177,7 @@ def render_public_readme(
         "> Open-source build without a paid Microsoft signing certificate yet. If Windows SmartScreen prompts on first launch, click **More info → Run anyway**, or verify the file with the independent scan reports below.\n\n"
         f"### Independent File Scans (`v{version}`)\n\n"
         f"{badges}\n\n"
-        f"Direct links: [VirusTotal]({urls['virustotal']}) · [Hybrid Analysis]({urls['hybrid_analysis']}) · [OPSWAT MetaDefender]({urls['metadefender']}) · [Kaspersky OpenTIP]({urls['kaspersky_opentip']})\n\n"
+        f"Direct links: [VirusTotal]({urls['virustotal']}) · [Hybrid Analysis]({urls['hybrid_analysis']}) · [Kaspersky OpenTIP]({urls['kaspersky_opentip']})\n\n"
         "<details>\n"
         f"<summary>Checksums for <code>{BINARY}</code> (v{version}, {size:,} bytes)</summary>\n\n"
         f"{checksums_block}\n\n"
@@ -456,7 +455,6 @@ def scanner_urls(sha256: str) -> dict[str, str]:
     return {
         "virustotal": f"https://www.virustotal.com/gui/file/{sha256}",
         "hybrid_analysis": f"https://hybrid-analysis.com/sample/{sha256}",
-        "metadefender": f"https://metadefender.com/results/hash/{sha256.upper()}/overview",
         "kaspersky_opentip": f"https://opentip.kaspersky.com/{sha256.upper()}/",
     }
 
@@ -488,7 +486,6 @@ def render_release_body(
         "",
         f"- **VirusTotal (70+ AV engines):** {urls['virustotal']}",
         f"- **Hybrid Analysis (Falcon Sandbox):** {urls['hybrid_analysis']}",
-        f"- **OPSWAT MetaDefender Cloud:** {urls['metadefender']}",
         f"- **Kaspersky OpenTIP:** {urls['kaspersky_opentip']}",
         "",
         f"### Checksums (`{BINARY}`, {size:,} bytes)",
@@ -574,7 +571,7 @@ def render_release_notes(
         "git push -u origin main --tags\n"
         "```\n\n"
         f"## 3. GitHub Release `v{version}`\n\n"
-        "Upload `dodged.exe` once to VirusTotal, Hybrid Analysis, MetaDefender, and Kaspersky OpenTIP so all SHA-256 report links are live, then attach these two files:\n"
+        "Upload `dodged.exe` once to VirusTotal, Hybrid Analysis, and Kaspersky OpenTIP so all SHA-256 report links are live, then attach these two files:\n"
         f"1. `{BINARY}` ({size:,} bytes)\n"
         f"2. `{BUILD_JSON}`\n\n"
         f"**Release Title:** `DODGED v{version}`\n\n"

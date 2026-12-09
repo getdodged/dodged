@@ -344,7 +344,7 @@ html:lang(zh) h1,html:lang(zh) h2{line-height:1.18}
 .scan a{display:flex;align-items:center;padding:5px 2px;border-radius:8px}
 .scan img{display:block;height:var(--h,17px);width:auto;filter:brightness(0) invert(1);opacity:.48;transition:opacity 160ms var(--ease),filter 160ms var(--ease),transform 160ms var(--ease)}
 .scan a:hover img,.scan a:focus-visible img{filter:none;opacity:1;transform:translateY(-1px)}
-@media (max-width:600px){.scan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;width:100%;max-width:340px;gap:6px 16px}.scan .pix{grid-column:1/-1}}
+@media (max-width:600px){.scan{width:100%;max-width:340px;gap:8px 20px}.scan .pix{flex-basis:100%;text-align:center}}
 .get p.caution{margin:20px 0 0;max-width:520px;color:var(--ink-3);font-size:13px;line-height:1.5;text-wrap:balance;opacity:.88}
 .get .fold{margin-top:20px}
 
@@ -683,7 +683,6 @@ footer .legal .mail{display:block;margin-top:4px}
 <?php foreach (array(
   array('vt', 'VirusTotal', 'virustotal', 16, 89),
   array('ha', 'Hybrid Analysis', 'hybrid-analysis', 18, 146),
-  array('md', 'OPSWAT MetaDefender', 'opswat', 15, 101),
   array('kt', 'Kaspersky OpenTIP', 'kaspersky', 16, 82),
 ) as $s) { $label = str_replace('{name}', $s[1], t('scan.report')); ?>
       <a role="listitem" href="<?= h($scans[$s[0]]) ?>" target="_blank" rel="noopener" title="<?= h($label) ?>" aria-label="<?= h($label) ?>"><img src="brand/scans/<?= $s[2] ?>.svg" alt="<?= h($s[1]) ?>" width="<?= $s[4] ?>" height="<?= $s[3] ?>" style="--h:<?= $s[3] ?>px" loading="lazy"></a>

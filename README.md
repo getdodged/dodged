@@ -28,10 +28,9 @@ Download **`dodged.exe`** (~34 MB, Windows 10 / 11 x64) from [**GitHub Releases*
 
 [![VirusTotal](https://img.shields.io/badge/Scan-VirusTotal-3b61ff?style=for-the-badge)](https://www.virustotal.com/gui/file/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60)
 [![Hybrid Analysis](https://img.shields.io/badge/Scan-Hybrid_Analysis-00b0d7?style=for-the-badge)](https://hybrid-analysis.com/sample/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60)
-[![OPSWAT MetaDefender](https://img.shields.io/badge/Scan-OPSWAT_MetaDefender-1d5bbf?style=for-the-badge)](https://metadefender.com/results/hash/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/overview)
 [![Kaspersky OpenTIP](https://img.shields.io/badge/Scan-Kaspersky_OpenTIP-009982?style=for-the-badge)](https://opentip.kaspersky.com/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/)
 
-Direct links: [VirusTotal](https://www.virustotal.com/gui/file/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60) · [Hybrid Analysis](https://hybrid-analysis.com/sample/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60) · [OPSWAT MetaDefender](https://metadefender.com/results/hash/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/overview) · [Kaspersky OpenTIP](https://opentip.kaspersky.com/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/)
+Direct links: [VirusTotal](https://www.virustotal.com/gui/file/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60) · [Hybrid Analysis](https://hybrid-analysis.com/sample/68e5b2a2d94df8d7c8434072b59ffa35042bf6657cec8e560dc2a63ff6069a60) · [Kaspersky OpenTIP](https://opentip.kaspersky.com/68E5B2A2D94DF8D7C8434072B59FFA35042BF6657CEC8E560DC2A63FF6069A60/)
 
 <details>
 <summary>Checksums for <code>dodged.exe</code> (v0.1.30, 35,847,168 bytes)</summary>
