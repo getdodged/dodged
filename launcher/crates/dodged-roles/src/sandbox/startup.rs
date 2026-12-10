@@ -112,20 +112,23 @@ pub(super) struct Attributes {
     pub(super) pointer: LPPROC_THREAD_ATTRIBUTE_LIST,
 }
 impl Attributes {
-    /// The list keeps raw pointers: `security`, `handles` and `child_policy`
-    /// must outlive `CreateProcessW`, which the caller's borrows guarantee.
+    /// The list keeps raw pointers: `security`, `handles`, `child_policy` and
+    /// `mitigation_policy` must outlive `CreateProcessW`, which the caller's
+    /// borrows guarantee.
     pub(super) fn new(
         security: &SECURITY_CAPABILITIES,
         handles: &[HANDLE],
         child_policy: &u32,
+        mitigation_policy: Option<&u64>,
     ) -> io::Result<Self> {
         unsafe {
+            let count = if mitigation_policy.is_some() { 4 } else { 3 };
             let mut bytes = 0;
-            InitializeProcThreadAttributeList(null_mut(), 3, 0, &mut bytes);
+            InitializeProcThreadAttributeList(null_mut(), count, 0, &mut bytes);
             let mut storage = vec![0usize; bytes.div_ceil(size_of::<usize>())];
             let pointer = storage.as_mut_ptr().cast();
             check(InitializeProcThreadAttributeList(
-                pointer, 3, 0, &mut bytes,
+                pointer, count, 0, &mut bytes,
             ))?;
             let result = Self {
                 _storage: storage,
@@ -159,6 +162,18 @@ impl Attributes {
                 null(),
             ))
             .map_err(|e| io::Error::new(e.kind(), format!("child-process policy: {e}")))?;
+            if let Some(policy) = mitigation_policy {
+                check(UpdateProcThreadAttribute(
+                    pointer,
+                    0,
+                    PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY as usize,
+                    (policy as *const u64).cast(),
+                    size_of::<u64>(),
+                    null_mut(),
+                    null(),
+                ))
+                .map_err(|e| io::Error::new(e.kind(), format!("mitigation policy: {e}")))?;
+            }
             Ok(result)
         }
     }

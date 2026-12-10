@@ -24,6 +24,7 @@
 
 mod commands;
 mod downloads;
+mod eta;
 mod holds;
 mod install;
 mod notices;
@@ -93,6 +94,7 @@ struct NetworkSnapshot {
     reachability: Option<Reachability>,
     peers: u16,
     rates: Rates,
+    download_eta: eta::DownloadEta,
     /// `Status.dht_unreachable` of the role, as it reported last.
     dht_unreachable: bool,
     last_error: Option<String>,
@@ -289,6 +291,7 @@ pub struct InstallingGame {
     pub message: String,
     pub completed: u64,
     pub total: Option<u64>,
+    pub remaining_seconds: Option<u64>,
 }
 
 #[derive(Serialize)]
@@ -301,6 +304,7 @@ pub struct SharingStatus {
     reachability: String,
     peers: u16,
     download_bytes_per_second: u64,
+    download_remaining_seconds: Option<u64>,
     upload_bytes_per_second: u64,
     error: Option<String>,
     /// The role could not enter the DHT: no bootstrap node answers.

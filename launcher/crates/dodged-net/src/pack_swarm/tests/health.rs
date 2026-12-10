@@ -55,6 +55,30 @@ fn endgame_and_peer_penalty_policy_match_spec() {
         health.note_disconnected(late, &PEER_RECONNECT_AFTER),
         delays[0]
     );
+
+    // Sibling downloads sharing a pooled connection count one broken
+    // `conn_id` once instead of multiplying `reconnects` or deferring the peer.
+    let pooled = test_peer(11);
+    for _ in 0..4 {
+        assert_eq!(
+            health.note_connection_lost(pooled, 42, &PEER_RECONNECT_AFTER),
+            Duration::ZERO
+        );
+        assert!(health.is_eligible(pooled));
+        assert!(!health.gave_up(pooled, &PEER_RECONNECT_AFTER));
+    }
+    // A second distinct connection dying before any success advances once.
+    assert_eq!(
+        health.note_connection_lost(pooled, 43, &PEER_RECONNECT_AFTER),
+        delays[0]
+    );
+    assert!(!health.is_eligible(pooled));
+    // Siblings reporting the same second dead `conn_id` do not stack further.
+    for _ in 0..3 {
+        let remaining = health.note_connection_lost(pooled, 43, &PEER_RECONNECT_AFTER);
+        assert!(remaining > Duration::ZERO && remaining <= delays[0]);
+        assert!(!health.gave_up(pooled, &PEER_RECONNECT_AFTER));
+    }
 }
 
 /// One provider leaves in the middle of the download; the other one

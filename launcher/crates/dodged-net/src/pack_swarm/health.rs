@@ -43,6 +43,9 @@ pub(super) struct HealthState {
     deferred_until: HashMap<EndpointId, Instant>,
     banned_until: HashMap<EndpointId, Instant>,
     reconnects: HashMap<EndpointId, usize>,
+    /// Last broken connection `stable_id` already accounted for each peer, so
+    /// sibling downloads sharing a pooled connection count one drop once.
+    accounted_conn: HashMap<EndpointId, u64>,
 }
 
 impl HealthState {
@@ -123,6 +126,28 @@ impl HealthState {
             return Duration::ZERO;
         }
         self.note_unreachable(peer, schedule)
+    }
+
+    /// Deduplicates a lost pooled connection (`conn_id`) across concurrent
+    /// downloads so one connection drop does not stack `reconnects` or
+    /// `failures` N times.
+    pub(super) fn note_connection_lost(
+        &mut self,
+        peer: EndpointId,
+        conn_id: u64,
+        schedule: &[Duration; 3],
+    ) -> Duration {
+        if self.accounted_conn.get(&peer) == Some(&conn_id) {
+            return match self.penalty(peer) {
+                PeerPenalty::Eligible => Duration::ZERO,
+                PeerPenalty::Deferred(delay) | PeerPenalty::Banned(delay) => delay,
+            };
+        }
+        self.accounted_conn.insert(peer, conn_id);
+        match self.penalty(peer) {
+            PeerPenalty::Eligible => self.note_disconnected(peer, schedule),
+            PeerPenalty::Deferred(delay) | PeerPenalty::Banned(delay) => delay,
+        }
     }
 
     /// Banned, or every reconnect of `schedule` failed (§4.5): the download

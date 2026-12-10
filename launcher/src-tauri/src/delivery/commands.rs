@@ -43,6 +43,7 @@ impl Delivery {
             reachability,
             peers,
             download_bytes_per_second,
+            download_remaining_seconds,
             upload_bytes_per_second,
             error,
             dht_unreachable,
@@ -94,6 +95,7 @@ impl Delivery {
                     reachability,
                     peers,
                     download_bytes_per_second,
+                    download_remaining_seconds,
                     upload_bytes_per_second,
                     error,
                     dht_unreachable,
@@ -113,6 +115,7 @@ impl Delivery {
                                     message: "Проверка файлов…".to_owned(),
                                     completed: 0,
                                     total: None,
+                                    remaining_seconds: None,
                                 });
                             }
                         }
@@ -133,6 +136,11 @@ impl Delivery {
                         Some(Reachability::Registered) => "registered",
                         Some(Reachability::Unknown) | None => "unknown",
                     };
+                    let download_remaining_seconds = network
+                        .single_downloading_game()
+                        .and_then(|game| {
+                            network.download_remaining_for(game, std::time::Instant::now())
+                        });
                     (
                         network.active,
                         network.backend_ready,
@@ -140,6 +148,7 @@ impl Delivery {
                         reachability.to_owned(),
                         network.peers,
                         network.rates.download_bytes_per_second,
+                        download_remaining_seconds,
                         network.rates.upload_bytes_per_second,
                         network.last_error.clone(),
                         network.dht_unreachable,
@@ -161,6 +170,7 @@ impl Delivery {
                     reachability,
                     peers,
                     download_bytes_per_second,
+                    download_remaining_seconds,
                     upload_bytes_per_second,
                     error,
                     dht_unreachable,
@@ -192,6 +202,7 @@ impl Delivery {
             reachability,
             peers,
             download_bytes_per_second,
+            download_remaining_seconds,
             upload_bytes_per_second,
             error,
             dht_unreachable,

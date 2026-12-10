@@ -142,6 +142,36 @@ export function wait(seconds: number) {
   return t("{m} мин", { m: minutes });
 }
 
+/** Remaining time for active downloads and installations:
+ * «осталось 45 с», «осталось 8 мин», «осталось 1 ч 05 мин». */
+export function formatRemaining(seconds: number) {
+  const secs = Math.max(1, Math.round(seconds));
+  if (secs < 60) {
+    return t("осталось {left}", { left: t("{s} с", { s: secs }) });
+  }
+  const totalMin = Math.round(secs / 60);
+  if (totalMin < 60) {
+    return t("осталось {left}", { left: t("{m} мин", { m: totalMin }) });
+  }
+  const totalHours = Math.floor(totalMin / 60);
+  const minutes = totalMin % 60;
+  if (totalHours < 24) {
+    const left =
+      minutes > 0
+        ? t("{h} ч {m} мин", {
+            h: totalHours,
+            m: String(minutes).padStart(2, "0"),
+          })
+        : t("{h} ч", { h: totalHours });
+    return t("осталось {left}", { left });
+  }
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  const left =
+    hours > 0 ? t("{d} дн {h} ч", { d: days, h: hours }) : t("{d} дн", { d: days });
+  return t("осталось {left}", { left });
+}
+
 /** The Russian noun form for a count: (1) пир, (2) пира, (5) пиров. */
 export function pluralForm(
   count: number,

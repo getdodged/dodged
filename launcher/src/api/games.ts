@@ -23,6 +23,7 @@ export interface GameStatus {
     checking: boolean;
     waitingForPeers: boolean;
     bytesPerSecond?: number;
+    remainingSeconds?: number | null;
     peers?: number;
   } | null;
   downloadError?: string | null;
@@ -35,7 +36,7 @@ export interface GameStatus {
     /** The label came from the preparer: show it only as game text. */
     fromGame?: boolean;
   } | null;
-  elapsedSeconds?: number | null;
+  remainingSeconds?: number | null;
   assetNotice?: AssetNotice | null;
   /** "native": a game with a launch description the launcher manages;
    * "unknown": no such description is known for the installed files. */
@@ -219,6 +220,7 @@ export interface InstallingGame {
   message: string;
   completed: number;
   total: number | null;
+  remainingSeconds?: number | null;
 }
 
 export interface SharingStatus {
@@ -229,6 +231,7 @@ export interface SharingStatus {
   reachability: "unknown" | "open" | "upnp" | "closed" | "registered";
   peers: number;
   downloadBytesPerSecond?: number;
+  downloadRemainingSeconds?: number | null;
   uploadBytesPerSecond?: number;
   error: string | null;
   /** The network role could not enter the DHT: no bootstrap node answers. */

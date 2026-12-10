@@ -196,16 +196,26 @@ pub fn system_dlls_only() -> Result<()> {
     Ok(())
 }
 
-/// Blocks loading DLLs from remote shares (UNC/WebDAV) or low-integrity
-/// locations and prefers System32, in every role of `dodged.exe`.
+/// Blocks loading DLLs from remote shares (UNC/WebDAV) and prefers System32,
+/// in every role of `dodged.exe`.
+///
+/// `NoLowMandatoryLabelImages` (`0x2`) is intentionally NOT set on the parent
+/// launcher process because Windows monotonically inherits it into child
+/// AppContainer game processes (cannot be cleared via
+/// `IMAGE_LOAD_NO_LOW_LABEL_ALWAYS_OFF`), which blocks `LoadLibraryExW` on DLLs
+/// generated inside a game's own Low-IL `%LOCALAPPDATA%` (`AC\`). Instead, the
+/// launcher itself is already restricted to `System32` via
+/// `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)` and
+/// `--dependent-load-flag=0x800`, and the network role enables
+/// `IMAGE_LOAD_NO_LOW_LABEL_ALWAYS_ON` via `PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY`.
 pub fn harden_image_loads() {
     use windows_sys::Win32::System::Threading::{
         GetCurrentProcess, GetProcessMitigationPolicy, ProcessImageLoadPolicy,
         SetProcessMitigationPolicy,
     };
     // PROCESS_MITIGATION_IMAGE_LOAD_POLICY: NoRemoteImages |
-    // NoLowMandatoryLabelImages | PreferSystem32Images (winnt.h).
-    const WANTED: u32 = 0x1 | 0x2 | 0x4;
+    // PreferSystem32Images (winnt.h).
+    const WANTED: u32 = 0x1 | 0x4;
     let mut current = 0u32;
     // SAFETY: `current` and `policy` are plain u32 buffers of size 4.
     unsafe {

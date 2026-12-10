@@ -90,6 +90,8 @@ struct Fault {
     corrupt: bool,
     /// The provider refused the request for its slot limit (`ERR_LIMIT`).
     busy: bool,
+    /// The underlying QUIC connection closed (shared drop across siblings).
+    connection_closed: bool,
     error: anyhow::Error,
 }
 
@@ -98,6 +100,7 @@ impl Fault {
         Self {
             corrupt: false,
             busy: false,
+            connection_closed: false,
             error,
         }
     }
@@ -121,7 +124,7 @@ pub(super) enum PeerEvent {
     /// provider of bad data.
     Invalid,
     /// The connection ended; a new one subscribes to Observe again.
-    Disconnected,
+    Disconnected { conn_id: u64 },
 }
 
 /// A provider connection of a download. When unpooled, closed when its task
@@ -153,8 +156,48 @@ impl Drop for CloseOnDrop {
     }
 }
 
-/// Peer, lead piece, connection generation at spawn, budget epoch, result.
-type PieceResult = (usize, u64, u64, u64, Result<(), Fault>);
+/// Peer, lead piece, connection generation at spawn, connection id, budget epoch, result.
+type PieceResult = (usize, u64, u64, u64, u64, Result<(), Fault>);
+
+/// Cancels every in-flight piece copy belonging to `peer` and requeues any
+/// piece that has no surviving copy on another peer.
+fn abort_peer_copies(
+    peer: usize,
+    copies: &mut HashMap<u64, PieceRequests>,
+    inflight: &mut [usize],
+    queue: &mut VecDeque<u64>,
+    in_queue: &mut [bool],
+    queued_live: &mut usize,
+) {
+    let mut freed = Vec::new();
+    for (&lead, active) in copies.iter_mut() {
+        let mut kept = Vec::with_capacity(active.copies.len());
+        for (owner, handle, permit) in active.copies.drain(..) {
+            if owner == peer {
+                handle.abort();
+                drop(permit);
+                inflight[peer] = inflight[peer].saturating_sub(1);
+            } else {
+                kept.push((owner, handle, permit));
+            }
+        }
+        active.copies = kept;
+        if active.copies.is_empty() {
+            freed.push(lead);
+        }
+    }
+    for lead in freed {
+        if let Some(abandoned) = copies.remove(&lead) {
+            for piece in abandoned.pieces.into_iter().rev() {
+                if !in_queue[piece as usize] {
+                    in_queue[piece as usize] = true;
+                    *queued_live += 1;
+                    queue.push_front(piece);
+                }
+            }
+        }
+    }
+}
 
 /// One coalesced piece (or contiguous run of pieces). Endgame copies request
 /// this exact subset, so their winner is credited once and the remainder can be
@@ -316,12 +359,13 @@ impl PackSwarmDownloader {
                         conn: connection,
                         empty: false,
                     });
+                    let conn_id = watch_conn.stable_id() as u64;
                     watch_conn.closed().await;
                     if let Some(pool) = &pool {
                         pool.evict(peer_id, &watch_conn);
                     }
                     have.lock().expect("availability lock")[index] = ChunkRanges::empty();
-                    tell(PeerEvent::Disconnected);
+                    tell(PeerEvent::Disconnected { conn_id });
                     return;
                 }
                 tell(PeerEvent::Connected {
@@ -388,7 +432,9 @@ impl PackSwarmDownloader {
                 tell(match (invalid, absent) {
                     (true, _) => PeerEvent::Invalid,
                     (false, true) => PeerEvent::Absent,
-                    (false, false) => PeerEvent::Disconnected,
+                    (false, false) => PeerEvent::Disconnected {
+                        conn_id: watch_conn.stable_id() as u64,
+                    },
                 });
             }
         };
@@ -484,6 +530,12 @@ impl PackSwarmDownloader {
                 Some(limit) => limit.is_limited().await,
                 None => false,
             };
+            // Register before `budget.try_acquire` so a concurrent
+            // `PeerPermit::drop` (`notify_waiters`) cannot slip between
+            // checking budget and entering `select!`.
+            let budget_ready = budget_notify.notified();
+            tokio::pin!(budget_ready);
+            budget_ready.as_mut().enable();
             // The session's provider health is locked only between awaits.
             let (all_gave_up, wake) = {
                 let mut health = self.health.lock();
@@ -507,7 +559,12 @@ impl PackSwarmDownloader {
                         PeerEvent::Unreachable(error) => {
                             last_error =
                                 Some(error.context(format!("provider {}", peer_id.fmt_short())));
-                            Some(health.note_unreachable(peer_id, &self.reconnect_after))
+                            Some(match health.penalty(peer_id) {
+                                PeerPenalty::Eligible => {
+                                    health.note_unreachable(peer_id, &self.reconnect_after)
+                                }
+                                PeerPenalty::Deferred(delay) | PeerPenalty::Banned(delay) => delay,
+                            })
                         }
                         // Health is for faults: a provider without this
                         // object stays eligible for the others it has.
@@ -520,13 +577,27 @@ impl PackSwarmDownloader {
                             busy[peer] = true;
                             Some(grow(&mut observe_retry[peer], SLOT_RETRY_MAX))
                         }
-                        // One that lost its place comes back after its pause.
-                        PeerEvent::Disconnected => Some(match health.penalty(peer_id) {
-                            PeerPenalty::Eligible => {
-                                health.note_disconnected(peer_id, &self.reconnect_after)
-                            }
-                            PeerPenalty::Deferred(delay) | PeerPenalty::Banned(delay) => delay,
-                        }),
+                        // One that lost its place comes back after its pause;
+                        // sibling downloads sharing a pooled connection count
+                        // the broken connection once, and in-flight pieces on
+                        // the broken connection move immediately without
+                        // cancelling the reconnect watcher.
+                        PeerEvent::Disconnected { conn_id } => {
+                            generation[peer] += 1;
+                            abort_peer_copies(
+                                peer,
+                                &mut copies,
+                                &mut inflight,
+                                &mut queue,
+                                &mut in_queue,
+                                &mut queued_live,
+                            );
+                            Some(health.note_connection_lost(
+                                peer_id,
+                                conn_id,
+                                &self.reconnect_after,
+                            ))
+                        }
                     };
                     // A peer without data, or one that failed, does not
                     // count: the next candidate is asked (policy §5) while
@@ -588,34 +659,14 @@ impl PackSwarmDownloader {
                             // Abort this peer's stalled requests so its pieces
                             // move immediately to healthy peers (even on a
                             // pooled connection that stays open for siblings).
-                            let mut freed = Vec::new();
-                            for (&lead, active) in &mut copies {
-                                let mut kept = Vec::with_capacity(active.copies.len());
-                                for (owner, handle, permit) in active.copies.drain(..) {
-                                    if owner == peer {
-                                        handle.abort();
-                                        drop(permit);
-                                        inflight[peer] = inflight[peer].saturating_sub(1);
-                                    } else {
-                                        kept.push((owner, handle, permit));
-                                    }
-                                }
-                                active.copies = kept;
-                                if active.copies.is_empty() {
-                                    freed.push(lead);
-                                }
-                            }
-                            for lead in freed {
-                                if let Some(abandoned) = copies.remove(&lead) {
-                                    for piece in abandoned.pieces.into_iter().rev() {
-                                        if !in_queue[piece as usize] {
-                                            in_queue[piece as usize] = true;
-                                            queued_live += 1;
-                                            queue.push_front(piece);
-                                        }
-                                    }
-                                }
-                            }
+                            abort_peer_copies(
+                                peer,
+                                &mut copies,
+                                &mut inflight,
+                                &mut queue,
+                                &mut in_queue,
+                                &mut queued_live,
+                            );
                             if self.pool.is_none() {
                                 connection.conn.close(0u32.into(), b"provider gave too little");
                             }
@@ -822,6 +873,7 @@ impl PackSwarmDownloader {
                         dispatched = true;
                         inflight[peer] += 1;
                         assigned += 1;
+                        let conn_id = connection.stable_id() as u64;
                         let job = fetch_piece(
                             blobs.clone(),
                             connection,
@@ -835,7 +887,7 @@ impl PackSwarmDownloader {
                         let spawned = generation[peer];
                         let handle = jobs.spawn(async move {
                             let result = job.await;
-                            (peer, lead_piece, spawned, request_epoch, result)
+                            (peer, lead_piece, spawned, conn_id, request_epoch, result)
                         });
                         copies
                             .get_mut(&lead_piece)
@@ -894,7 +946,7 @@ impl PackSwarmDownloader {
             let joined = tokio::select! {
                 joined = jobs.join_next_with_id(), if !jobs.is_empty() => joined,
                 _ = changed.notified() => continue,
-                _ = budget_notify.notified() => continue,
+                _ = &mut budget_ready => continue,
                 _ = woken => continue,
                 _ = stalled => {
                     let now = Instant::now();
@@ -914,7 +966,7 @@ impl PackSwarmDownloader {
                 }
             };
             // An aborted endgame copy has already been released.
-            let Some(Ok((id, (peer, lead_piece, spawned, request_epoch, result)))) = joined else {
+            let Some(Ok((id, (peer, lead_piece, spawned, conn_id, request_epoch, result)))) = joined else {
                 continue;
             };
             let Some(active) = copies
@@ -1012,22 +1064,45 @@ impl PackSwarmDownloader {
                         if fault.corrupt {
                             health.note_corruption(peer_id);
                             None
+                        } else if fault.connection_closed {
+                            let delay =
+                                health.note_connection_lost(peer_id, conn_id, &self.reconnect_after);
+                            (!health.gave_up(peer_id, &self.reconnect_after)).then_some(delay)
                         } else if self.peers.len() == 1 {
                             busy_until[peer] = Some(now + SOLE_PEER_RETRY);
                             Some(SOLE_PEER_RETRY)
                         } else {
-                            health.note_failure(peer_id);
                             match health.penalty(peer_id) {
-                                PeerPenalty::Eligible => Some(Duration::ZERO),
+                                PeerPenalty::Eligible => {
+                                    health.note_failure(peer_id);
+                                    match health.penalty(peer_id) {
+                                        PeerPenalty::Eligible => Some(Duration::ZERO),
+                                        PeerPenalty::Deferred(d) | PeerPenalty::Banned(d) => {
+                                            (!health.gave_up(peer_id, &self.reconnect_after))
+                                                .then_some(d)
+                                        }
+                                    }
+                                }
                                 PeerPenalty::Deferred(d) | PeerPenalty::Banned(d) => {
                                     (!health.gave_up(peer_id, &self.reconnect_after)).then_some(d)
                                 }
                             }
                         }
                     };
-                    // Drop this download's view of `peer` and re-run Observe on
+                    // Drop this download's view of `peer`, cancel any sibling
+                    // streams on the broken connection, and re-run Observe on
                     // reconnect so a remote peer that deleted/GC'd the object
                     // cleanly transitions to `PeerEvent::Absent`.
+                    if fault.corrupt || fault.connection_closed {
+                        abort_peer_copies(
+                            peer,
+                            &mut copies,
+                            &mut inflight,
+                            &mut queue,
+                            &mut in_queue,
+                            &mut queued_live,
+                        );
+                    }
                     generation[peer] += 1;
                     connections[peer] = None;
                     mark[peer] = None;
@@ -1196,9 +1271,10 @@ async fn fetch_piece(
             }
         }
     };
-    let result = transfer.await;
-    if let Err(fault) = &result {
-        if !fault.busy && (fault.corrupt || connection.close_reason().is_some() || pool.is_none()) {
+    let mut result = transfer.await;
+    if let Err(fault) = &mut result {
+        fault.connection_closed = connection.close_reason().is_some();
+        if !fault.busy && (fault.corrupt || fault.connection_closed || pool.is_none()) {
             if let Some(pool) = &pool {
                 pool.evict(peer_id, &connection);
             }

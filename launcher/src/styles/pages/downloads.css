@@ -73,6 +73,16 @@
   gap: var(--s-8);
   font-variant-numeric: tabular-nums;
 }
+.network-download-state > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.network-download-state > span:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .network-download-row > .progress-track {
   grid-area: bar;
 }

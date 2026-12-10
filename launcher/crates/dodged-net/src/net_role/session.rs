@@ -51,15 +51,19 @@ const NODES_PER_SEARCH: usize = 32;
 const DESKTOP_MAX_PEER_STREAMS: u32 = 32;
 const DEDICATED_MAX_PEER_STREAMS: u32 = 64;
 /// QUIC flow-control windows (high-BDP friendly while DoS-bounded):
-/// - Client (`invisible`): never accepts peer-initiated streams; downloads up
-///   to 16 MiB/stream and 32 MiB/connection so 250 ms intercontinental links
-///   saturate 500+ Mbps while bounding worst-case receive heap per seeder.
-///   Outbound client requests are tiny, so 1 MiB `send_window` suffices.
+/// - Client (`invisible`): never accepts peer-initiated streams; keeps
+///   `stream_receive_window` at `768 KiB` so a stalled packet on a high-BDP
+///   WAN link can never exceed `noq-proto 1.4`'s `Assembler::MAX_CHUNKS`
+///   (1024 uncoalesced full-MTU packets -> `INTERNAL_ERROR: too many gaps in
+///   stream buffer`), while `receive_window = 32 MiB` lets up to 16 concurrent
+///   streams per peer (`12 MiB`/peer, `24 MiB` across 2 seeders) saturate
+///   500+ Mbps at 200-250 ms RTT. Outbound client requests are tiny, so
+///   `1 MiB` `send_window` suffices.
 /// - Server (`public`): receives only short headers (<= 64 KiB `blobs/1`,
 ///   <= 2.7 KiB `peers/1`), so inbound stays tiny (128 KiB/stream, 512 KiB/conn).
 ///   Outbound `send_window` (16 MiB desktop, 32 MiB dedicated) matches 250 ms
 ///   BDP while `MAX_SERVED_CONNECTIONS = 64` caps worst-case SendBuffer RAM.
-const CLIENT_STREAM_RECEIVE_WINDOW: u32 = 16 * 1024 * 1024;
+const CLIENT_STREAM_RECEIVE_WINDOW: u32 = 768 * 1024;
 const CLIENT_RECEIVE_WINDOW: u32 = 32 * 1024 * 1024;
 const CLIENT_SEND_WINDOW: u64 = 1024 * 1024;
 const SERVER_STREAM_RECEIVE_WINDOW: u32 = 128 * 1024;

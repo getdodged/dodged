@@ -139,6 +139,7 @@ impl Delivery {
     pub fn role_failed(&self, shown: String) {
         let mut network = lock(&self.network);
         network.backend_ready = false;
+        network.download_eta.reset();
         network.last_error = Some(shown);
     }
 
@@ -161,7 +162,15 @@ impl Delivery {
                     network.mode = Some(mode);
                     network.reachability = Some(reachability);
                     network.peers = peers;
+                    let download_rate = rates.download_bytes_per_second;
                     network.rates = rates;
+                    if network.active_downloading_games() > 0 {
+                        network
+                            .download_eta
+                            .record(download_rate, std::time::Instant::now());
+                    } else {
+                        network.download_eta.reset();
+                    }
                     network.dht_unreachable = dht_unreachable;
                     network.last_error = None;
                 }

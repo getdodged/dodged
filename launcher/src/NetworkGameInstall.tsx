@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as api from "./api";
-import { formatBytes, formatRate, num } from "./format";
+import { formatBytes, formatRate, formatRemaining, num } from "./format";
 import { t } from "./i18n";
 import Icon from "./Icon";
 import { inSight, onSight } from "./visibility";
@@ -243,7 +243,7 @@ export function ProgressLine({
   );
 }
 
-/** The download of a game's files as `ProgressLine`: «293 МиБ / 734 МиБ · 1,8 МиБ/с». */
+/** The download of a game's files as `ProgressLine`: «293 МиБ / 734 МиБ · 1,8 МиБ/с · осталось 4 мин». */
 export function DownloadProgress({ status }: { status: api.GameStatus }) {
   const download = status.download;
   const label = status.message ?? t("Ожидаем начала загрузки файлов игры");
@@ -269,13 +269,23 @@ export function DownloadProgress({ status }: { status: api.GameStatus }) {
     ? `${formatBytes(download.verifiedBytes)} / ${formatBytes(total)}`
     : formatBytes(download.verifiedBytes);
   const speed =
-    download.bytesPerSecond && download.bytesPerSecond > 0
+    !download.waitingForPeers &&
+    !download.checking &&
+    download.bytesPerSecond &&
+    download.bytesPerSecond > 0
       ? ` · ${formatRate(download.bytesPerSecond)}`
+      : "";
+  const remaining =
+    !download.waitingForPeers &&
+    !download.checking &&
+    download.remainingSeconds != null &&
+    download.remainingSeconds > 0
+      ? ` · ${formatRemaining(download.remainingSeconds)}`
       : "";
   return (
     <ProgressLine
       label={label}
-      value={`${size}${speed}`}
+      value={`${size}${speed}${remaining}`}
       done={download.verifiedBytes}
       total={total}
     />
@@ -378,7 +388,7 @@ export default function NetworkGameInstall({
   const byteProgress =
     !progress?.fromGame &&
     (progress?.phase === "verifying" || progress?.phase === "installing");
-  const elapsed = status.elapsedSeconds ?? 0;
+  const remaining = status.remainingSeconds ?? null;
   const sourcesBusy =
     busy || preparing || status.running || status.phase === "downloading";
   const primarySource = status.sources[0];
@@ -678,8 +688,8 @@ export default function NetworkGameInstall({
                       : Math.min(progress!.completed + 1, progress!.total!),
                   )} / ${num(progress!.total!)}`
               : "",
-            elapsed >= 1
-              ? `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`
+            counted && remaining != null && remaining > 0
+              ? formatRemaining(remaining)
               : "",
           ]
             .filter(Boolean)

@@ -14,6 +14,81 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 pub(super) const FINISHED_KEPT: usize = 64;
 
 impl NetworkSnapshot {
+    /// Count of distinct games currently receiving bytes from the network.
+    pub(super) fn active_downloading_games(&self) -> usize {
+        self.downloads
+            .values()
+            .filter_map(|d| {
+                (d.state == DownloadState::Downloading && !d.installing)
+                    .then_some(d.game)
+                    .flatten()
+            })
+            .collect::<BTreeSet<_>>()
+            .len()
+    }
+
+    /// The single game actively downloading over the network, if exactly one.
+    pub(super) fn single_downloading_game(&self) -> Option<GameKey> {
+        let mut found: Option<GameKey> = None;
+        for d in self.downloads.values() {
+            let Some(game) = d.game else { continue };
+            if d.state != DownloadState::Downloading || d.installing {
+                continue;
+            }
+            match found {
+                None => found = Some(game),
+                Some(prev) if prev == game => {}
+                Some(_) => return None,
+            }
+        }
+        found
+    }
+
+    /// Remaining seconds for `game`'s download batch when it is the only game
+    /// actively downloading over the network and has a known total size.
+    pub(super) fn download_remaining_for(
+        &self,
+        game: GameKey,
+        now: std::time::Instant,
+    ) -> Option<u64> {
+        if self.single_downloading_game() != Some(game) {
+            return None;
+        }
+        let mut verified = 0u64;
+        let mut total = 0u64;
+        let mut has_active = false;
+        let mut has_peers = false;
+        for d in self.downloads.values() {
+            if d.game != Some(game) {
+                continue;
+            }
+            if d.installing {
+                return None;
+            }
+            let in_batch = d.state == DownloadState::Downloading
+                || (d.state == DownloadState::Completed && d.retain_for_install);
+            if !in_batch {
+                continue;
+            }
+            if d.total_bytes == 0 {
+                return None;
+            }
+            if d.state == DownloadState::Downloading {
+                has_active = true;
+                if d.peers > 0 {
+                    has_peers = true;
+                }
+            }
+            verified = verified.saturating_add(d.verified_bytes);
+            total = total.saturating_add(d.total_bytes);
+        }
+        if !has_active || !has_peers {
+            return None;
+        }
+        self.download_eta
+            .remaining_seconds(total.saturating_sub(verified), now)
+    }
+
     pub(super) fn release_install_receipts(&mut self, game: GameKey) {
         for download in self.downloads.values_mut().filter(|d| d.game == Some(game)) {
             download.retain_for_install = false;
@@ -608,20 +683,26 @@ impl Delivery {
         let checking = active.iter().any(|d| d.installing);
         let waiting = active.iter().all(|d| d.peers == 0 && !d.installing);
         let peers = active.iter().map(|d| d.peers).max().unwrap_or(0);
+        let verified_bytes = batch
+            .iter()
+            .fold(0u64, |sum, d| sum.saturating_add(d.verified_bytes));
+        let total_bytes = batch.iter().all(|d| d.total_bytes > 0).then(|| {
+            batch
+                .iter()
+                .fold(0u64, |sum, d| sum.saturating_add(d.total_bytes))
+        });
+        let remaining_seconds = (!checking && !waiting)
+            .then(|| network.download_remaining_for(game, std::time::Instant::now()))
+            .flatten();
         Ok(Some(DownloadProgress {
             files: batch.len(),
             checking,
             waiting_for_peers: waiting,
             bytes_per_second: network.rates.download_bytes_per_second,
+            remaining_seconds,
             peers,
-            verified_bytes: batch
-                .iter()
-                .fold(0u64, |sum, d| sum.saturating_add(d.verified_bytes)),
-            total_bytes: batch.iter().all(|d| d.total_bytes > 0).then(|| {
-                batch
-                    .iter()
-                    .fold(0u64, |sum, d| sum.saturating_add(d.total_bytes))
-            }),
+            verified_bytes,
+            total_bytes,
         }))
     }
 
@@ -688,6 +769,7 @@ pub(crate) struct DownloadProgress {
     pub(crate) checking: bool,
     pub(crate) waiting_for_peers: bool,
     pub(crate) bytes_per_second: u64,
+    pub(crate) remaining_seconds: Option<u64>,
     pub(crate) peers: u16,
 }
 

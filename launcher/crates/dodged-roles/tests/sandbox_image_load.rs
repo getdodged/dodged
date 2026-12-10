@@ -74,8 +74,11 @@ fn image_load_child() {
 
 #[test]
 fn game_loads_dll_from_own_appcontainer_even_when_parent_hardened_image_loads() {
-    // Enable exact `runtime::harden_image_loads()` policy in the parent process.
-    const WANTED: u32 = 0x1 | 0x2 | 0x4;
+    // Enable exact `runtime::harden_image_loads()` policy in the parent process
+    // (`NoRemoteImages | PreferSystem32Images`; `NoLowMandatoryLabelImages` is
+    // kept off on the parent because Windows monotonically inherits it into
+    // game AppContainers and breaks `LoadLibraryExW` on `AC\`).
+    const WANTED: u32 = 0x1 | 0x4;
     unsafe {
         let mut current = 0u32;
         let _ = GetProcessMitigationPolicy(

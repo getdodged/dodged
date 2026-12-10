@@ -311,7 +311,7 @@ test("download explains peer waiting and reports only current transfer bytes", a
   ).toBeVisible();
 });
 
-test("preparation shows its current stage, real counters and elapsed time", async ({
+test("preparation shows its current stage, real counters and remaining time", async ({
   page,
 }) => {
   await setup(page, {
@@ -319,7 +319,7 @@ test("preparation shows its current stage, real counters and elapsed time", asyn
     message: "Подготавливаем файлы игры…",
     gameMessage: "Звуки",
     sources: [],
-    elapsedSeconds: 125,
+    remainingSeconds: 485,
     progress: {
       phase: "preparing",
       label: "Звуки",
@@ -341,9 +341,9 @@ test("preparation shows its current stage, real counters and elapsed time", asyn
   await expect(
     region.getByRole("status").filter({ hasText: "Звуки" }),
   ).toHaveCount(0);
-  // One line over the bar: the stage of the count and the time spent.
+  // One line over the bar: the stage of the count and remaining time (ETA).
   await expect(
-    region.getByText("41 / 162 · 2:05", { exact: true }),
+    region.getByText("41 / 162 · осталось 8 мин", { exact: true }),
   ).toBeVisible();
   await expect(region.getByRole("progressbar")).toHaveAttribute(
     "aria-valuenow",
@@ -364,6 +364,7 @@ test("preparation shows its current stage, real counters and elapsed time", asyn
     const fixture = (window as unknown as { nativeFixture: Fixture })
       .nativeFixture;
     fixture.states[9].message = "Проверяем целостность подготовленных файлов";
+    fixture.states[9].remainingSeconds = null;
     fixture.states[9].progress = {
       phase: "verifying",
       label: "Проверяем целостность подготовленных файлов",
@@ -375,6 +376,7 @@ test("preparation shows its current stage, real counters and elapsed time", asyn
   await expect(region.getByRole("progressbar")).not.toHaveAttribute(
     "aria-valuenow",
   );
+  await expect(region).not.toContainText("осталось");
 });
 
 test("a paid game can be bought right away and starts downloading automatically", async ({
@@ -1094,9 +1096,15 @@ test("launch stays disabled during download, verification, byte installation, an
       verifiedBytes: 2 * 1024 * 1024,
       peers: 1,
       bytesPerSecond: 1024 * 1024,
+      remainingSeconds: 14,
     },
   });
   const panel = page.getByRole("region", { name: "Подготовка игры" });
+  await expect(
+    panel.getByText("2,0 МиБ / 16,0 МиБ · 1,0 МиБ/с · осталось 14 с", {
+      exact: true,
+    }),
+  ).toBeVisible();
   const play = panel.getByRole("button", { name: "Играть", exact: true });
   await expect(play).toHaveCount(0);
 
@@ -1107,6 +1115,7 @@ test("launch stays disabled during download, verification, byte installation, an
       phase: "preparing",
       canPlay: true,
       download: undefined,
+      remainingSeconds: 480,
       progress: {
         phase: "verifying",
         label: "Проверка файлов…",
@@ -1117,7 +1126,9 @@ test("launch stays disabled during download, verification, byte installation, an
     };
   });
   await expect(panel.locator(".install-phase")).toHaveText("Проверка файлов");
-  await expect(panel.getByText("4,0 МиБ / 16,0 МиБ", { exact: true })).toBeVisible();
+  await expect(
+    panel.getByText("4,0 МиБ / 16,0 МиБ · осталось 8 мин", { exact: true }),
+  ).toBeVisible();
   await expect(play).toHaveCount(0);
 
   await page.evaluate(() => {
@@ -1127,6 +1138,7 @@ test("launch stays disabled during download, verification, byte installation, an
       phase: "preparing",
       canPlay: true,
       download: undefined,
+      remainingSeconds: 180,
       progress: {
         phase: "installing",
         label: "Установка файлов…",
@@ -1137,7 +1149,9 @@ test("launch stays disabled during download, verification, byte installation, an
     };
   });
   await expect(panel.locator(".install-phase")).toHaveText("Установка");
-  await expect(panel.getByText("8,0 МиБ / 16,0 МиБ", { exact: true })).toBeVisible();
+  await expect(
+    panel.getByText("8,0 МиБ / 16,0 МиБ · осталось 3 мин", { exact: true }),
+  ).toBeVisible();
   await expect(play).toHaveCount(0);
 
   await page.evaluate(() => {

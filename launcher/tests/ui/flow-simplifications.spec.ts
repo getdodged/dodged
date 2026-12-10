@@ -318,3 +318,65 @@ test("downloads screen aligns bars and actions cleanly without peer jargon", asy
   expect(Math.abs(activeBarBox!.x - barBox!.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(activeBarBox!.width - barBox!.width)).toBeLessThanOrEqual(1);
 });
+
+test("downloads screen shows remaining time for downloading and installing rows", async ({
+  page,
+}) => {
+  await installMock(page, {
+    catalog: {
+      state: "ready",
+      error: null,
+      games: [
+        card(GAME, 1, "Скачиваемая игра", { price: "0" }),
+        card(GAME2, 2, "Устанавливаемая игра", { price: "0" }),
+      ],
+      fresh: [],
+      freshMore: false,
+      curators: [],
+    },
+    sharing: {
+      peers: 2,
+      downloadBytesPerSecond: 38 * 1024 * 1024,
+      downloadRemainingSeconds: 3300,
+      downloads: [
+        {
+          requestId: 1,
+          gameKey: GAME,
+          blake3: "11".repeat(32),
+          state: "downloading",
+          verifiedBytes: 84 * 1024 * 1024 * 1024,
+          totalBytes: 208 * 1024 * 1024 * 1024,
+          installing: false,
+          peers: 2,
+          error: null,
+        },
+      ],
+      installingGames: [
+        {
+          gameKey: GAME2,
+          phase: "installing",
+          message: "Установка файлов…",
+          completed: 35 * 1024 * 1024 * 1024,
+          total: 208 * 1024 * 1024 * 1024,
+          remainingSeconds: 480,
+        },
+      ],
+    },
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Загрузки", exact: true }).first().click();
+
+  const dlRow = page.locator(".network-download-row", {
+    hasText: "Скачиваемая игра",
+  });
+  const instRow = page.locator(".network-download-row", {
+    hasText: "Устанавливаемая игра",
+  });
+  await expect(dlRow.locator(".network-download-state")).toContainText(
+    "Загрузка · осталось 55 мин",
+  );
+  await expect(instRow.locator(".network-download-state")).toContainText(
+    "Установка файлов… · осталось 8 мин",
+  );
+});

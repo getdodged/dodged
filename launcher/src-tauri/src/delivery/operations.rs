@@ -86,7 +86,7 @@ pub(crate) struct GameOperation {
     pub(super) stopped_by_seeding: Arc<AtomicBool>,
     pub(crate) phase: Phase,
     pub(crate) progress: Option<PreparationProgress>,
-    pub(crate) started: std::time::Instant,
+    pub(crate) eta: Option<super::eta::ProgressEta>,
     pub(crate) active: bool,
     pub(crate) launched: bool,
     pub(crate) error: Option<String>,
@@ -101,6 +101,16 @@ impl GameOperation {
     /// The operation was asked to stop.
     pub(crate) fn cancelled(&self) -> bool {
         self.cancel.load(Ordering::Acquire)
+    }
+
+    /// Estimated seconds left in the current counted stage, if stable.
+    pub(crate) fn remaining_seconds(&self) -> Option<u64> {
+        if !self.active || self.cancelled() || self.phase == Phase::Running {
+            return None;
+        }
+        self.eta
+            .as_ref()
+            .and_then(|eta| eta.remaining_seconds(std::time::Instant::now()))
     }
 }
 
@@ -157,7 +167,7 @@ impl Delivery {
                 stopped_by_seeding: stopped_by_seeding.clone(),
                 phase,
                 progress: None,
-                started: std::time::Instant::now(),
+                eta: None,
                 active: true,
                 launched: false,
                 error: None,
@@ -230,7 +240,14 @@ impl Delivery {
         let launched = matches!(step, Step::Launched);
         match step {
             Step::Preparing => job.phase = Phase::Preparing,
-            Step::Progress(progress) => job.progress = Some(progress),
+            Step::Progress(progress) => {
+                super::eta::ProgressEta::update(
+                    &mut job.eta,
+                    &progress,
+                    std::time::Instant::now(),
+                );
+                job.progress = Some(progress);
+            }
             Step::Launched => job.launched = true,
             Step::Cpu(percent) => job.cpu_percent = Some(percent),
             Step::GameMessage(text) => job.game_message = text,
@@ -502,6 +519,7 @@ impl Delivery {
                         message: "Установка файлов…".to_owned(),
                         completed: 0,
                         total: None,
+                        remaining_seconds: None,
                     },
                 );
             }
@@ -541,6 +559,10 @@ impl Delivery {
                     message,
                     completed: own_progress.map_or(0, |progress| progress.completed),
                     total: own_progress.and_then(|progress| progress.total),
+                    remaining_seconds: own_progress
+                        .is_some()
+                        .then(|| job.remaining_seconds())
+                        .flatten(),
                 },
             );
         }

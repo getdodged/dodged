@@ -6,7 +6,7 @@
   <p><b>Open-source P2P desktop client for independent and open-source games on TON.</b></p>
   <p>
     <a href="https://getdodged.com/"><img src="https://img.shields.io/badge/Website-getdodged.com-0a84ff?style=flat-square" alt="Website"></a>
-    <a href="https://github.com/getdodged/dodged/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.31-10b981?style=flat-square" alt="Release v0.1.31"></a>
+    <a href="https://github.com/getdodged/dodged/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.32-10b981?style=flat-square" alt="Release v0.1.32"></a>
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=flat-square" alt="Windows 10/11 x64">
     <a href="#ton-mainnet-smart-contracts"><img src="https://img.shields.io/badge/Network-TON%20Mainnet-0098ea?style=flat-square" alt="TON Mainnet"></a>
     <a href="LICENSE-APACHE"><img src="https://img.shields.io/badge/License-Apache--2.0%20%2F%20MIT-6366f1?style=flat-square" alt="License"></a>
@@ -24,21 +24,21 @@ Download **`dodged.exe`** (~34 MB, Windows 10 / 11 x64) from [**GitHub Releases*
 > [!NOTE]
 > Open-source build without a paid Microsoft signing certificate yet. If Windows SmartScreen prompts on first launch, click **More info → Run anyway**, or verify the file with the independent scan reports below.
 
-### Independent File Scans (`v0.1.31`)
+### Independent File Scans (`v0.1.32`)
 
-[![VirusTotal](https://img.shields.io/badge/Scan-VirusTotal-3b61ff?style=for-the-badge)](https://www.virustotal.com/gui/file/d5fbdc0b9dd16c8dccb9f6a7ea2fae7c8744b80c5f7f61f152013e675d41bcb1)
-[![Hybrid Analysis](https://img.shields.io/badge/Scan-Hybrid_Analysis-00b0d7?style=for-the-badge)](https://hybrid-analysis.com/sample/d5fbdc0b9dd16c8dccb9f6a7ea2fae7c8744b80c5f7f61f152013e675d41bcb1)
-[![Kaspersky OpenTIP](https://img.shields.io/badge/Scan-Kaspersky_OpenTIP-009982?style=for-the-badge)](https://opentip.kaspersky.com/D5FBDC0B9DD16C8DCCB9F6A7EA2FAE7C8744B80C5F7F61F152013E675D41BCB1/)
+[![VirusTotal](https://img.shields.io/badge/Scan-VirusTotal-3b61ff?style=for-the-badge)](https://www.virustotal.com/gui/file/80f34328c985f2316ab528d90073da3cbc3fc7b449fc10fdccd83bfde137b9b2)
+[![Hybrid Analysis](https://img.shields.io/badge/Scan-Hybrid_Analysis-00b0d7?style=for-the-badge)](https://hybrid-analysis.com/sample/80f34328c985f2316ab528d90073da3cbc3fc7b449fc10fdccd83bfde137b9b2)
+[![Kaspersky OpenTIP](https://img.shields.io/badge/Scan-Kaspersky_OpenTIP-009982?style=for-the-badge)](https://opentip.kaspersky.com/80F34328C985F2316AB528D90073DA3CBC3FC7B449FC10FDCCD83BFDE137B9B2/)
 
-Direct links: [VirusTotal](https://www.virustotal.com/gui/file/d5fbdc0b9dd16c8dccb9f6a7ea2fae7c8744b80c5f7f61f152013e675d41bcb1) · [Hybrid Analysis](https://hybrid-analysis.com/sample/d5fbdc0b9dd16c8dccb9f6a7ea2fae7c8744b80c5f7f61f152013e675d41bcb1) · [Kaspersky OpenTIP](https://opentip.kaspersky.com/D5FBDC0B9DD16C8DCCB9F6A7EA2FAE7C8744B80C5F7F61F152013E675D41BCB1/)
+Direct links: [VirusTotal](https://www.virustotal.com/gui/file/80f34328c985f2316ab528d90073da3cbc3fc7b449fc10fdccd83bfde137b9b2) · [Hybrid Analysis](https://hybrid-analysis.com/sample/80f34328c985f2316ab528d90073da3cbc3fc7b449fc10fdccd83bfde137b9b2) · [Kaspersky OpenTIP](https://opentip.kaspersky.com/80F34328C985F2316AB528D90073DA3CBC3FC7B449FC10FDCCD83BFDE137B9B2/)
 
 <details>
-<summary>Checksums for <code>dodged.exe</code> (v0.1.31, 36,101,120 bytes)</summary>
+<summary>Checksums for <code>dodged.exe</code> (v0.1.32, 36,110,848 bytes)</summary>
 
-- **SHA-256:** `d5fbdc0b9dd16c8dccb9f6a7ea2fae7c8744b80c5f7f61f152013e675d41bcb1`
-- **BLAKE3:** `56b40d050f9adb05498f48144df12dfac58f1e7a18c12ca8115beece1f4a0938`
-- **Authenticode PE SHA-256:** `c10e5b0c514cc665996be4c699a5322e85b8fc81c994121c786fc95a66b5cd47`
-- **Source Tree SHA-256:** `c0cedf1357ef5c02bb93c994ecea5fa600aef83ef0057aab5e7cb4b6ee04e7a9`
+- **SHA-256:** `80f34328c985f2316ab528d90073da3cbc3fc7b449fc10fdccd83bfde137b9b2`
+- **BLAKE3:** `15016f119127d25818db530c2e20904dcdef04f6a90f87ce0d88aecdda6be6b4`
+- **Authenticode PE SHA-256:** `a6103a02e158a511b360aa6e9183060c4af9710967b3cd6499e961995eacb42a`
+- **Source Tree SHA-256:** `4fa25d1167c19deb48975d6665c3a182972eed5f99cf8ff13ff82b30c0c7e324`
 
 Verify in PowerShell:
 ```powershell

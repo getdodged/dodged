@@ -356,7 +356,7 @@ shots("04-game", [
       sources: [sourceFound],
       message: "Подготавливаем файлы игры…",
       gameMessage: "Конвертация звуков: sounds/ambient/forest_night_03.ogg",
-      elapsedSeconds: 125,
+      remainingSeconds: 380,
       progress: {
         phase: "preparing",
         label: "Звуки",
@@ -373,7 +373,6 @@ shots("04-game", [
       phase: "preparing",
       sources: [sourceFound],
       message: null,
-      elapsedSeconds: 7,
       progress: {
         phase: "verifying",
         label: "Проверка результата",

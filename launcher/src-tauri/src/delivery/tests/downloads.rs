@@ -235,3 +235,61 @@ fn launcher_objects_held_from_showcase_sweep() -> anyhow::Result<()> {
     assert!(state.held_objects().unwrap().is_empty());
     Ok(())
 }
+
+#[test]
+fn download_eta_reports_remaining_seconds_for_single_game_and_hides_when_multiple() {
+    use dodged_ipc::{Mode, Rates, Reachability};
+    let state = Delivery::alone();
+    let game_a = test_game(11);
+    let game_b = test_game(12);
+    let mib = 1024 * 1024u64;
+    let total = 100 * mib;
+    let verified = 20 * mib;
+    {
+        let mut network = state.network.lock().unwrap();
+        let mut entry = DownloadSnapshot::new(1, Some(game_a), [1; 32], ObjectSize::Exact(total));
+        entry.verified_bytes = verified;
+        entry.total_bytes = total;
+        entry.peers = 2;
+        network.downloads.insert(1, entry);
+    }
+    let status_event = |bps: u64| Event::Status {
+        mode: Mode::Invisible,
+        reachability: Reachability::Unknown,
+        peers: 2,
+        rates: Rates {
+            download_bytes_per_second: bps,
+            upload_bytes_per_second: 0,
+        },
+        dht_unreachable: false,
+        public_node_id: None,
+    };
+    // First non-zero sample warms up; rapid sub-second status echo stays hidden.
+    state.apply_event(status_event(10 * mib));
+    state.apply_event(status_event(10 * mib));
+    assert_eq!(state.download_progress(game_a).unwrap().unwrap().remaining_seconds, None);
+    assert_eq!(state.status().download_remaining_seconds, None);
+
+    // After a real 1 s interval, the second sample produces ETA (80 MiB / 10 MiB/s = 8 s).
+    {
+        let mut network = state.network.lock().unwrap();
+        let past = std::time::Instant::now() - std::time::Duration::from_secs(1);
+        network.download_eta.reset();
+        network.download_eta.record(10 * mib, past);
+    }
+    state.apply_event(status_event(10 * mib));
+    let expected = Some(8);
+    assert_eq!(state.download_progress(game_a).unwrap().unwrap().remaining_seconds, expected);
+    assert_eq!(state.status().download_remaining_seconds, expected);
+
+    // Adding a second concurrent downloading game hides the global ETA.
+    {
+        let mut network = state.network.lock().unwrap();
+        let mut other = DownloadSnapshot::new(2, Some(game_b), [2; 32], ObjectSize::Exact(total));
+        other.total_bytes = total;
+        other.peers = 1;
+        network.downloads.insert(2, other);
+    }
+    assert_eq!(state.download_progress(game_a).unwrap().unwrap().remaining_seconds, None);
+    assert_eq!(state.status().download_remaining_seconds, None);
+}

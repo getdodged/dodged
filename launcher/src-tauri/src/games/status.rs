@@ -67,7 +67,7 @@ pub struct GameStatus {
     pub(super) game_message: Option<String>,
     pub(super) cpu_percent: Option<u8>,
     progress: Option<game::PreparationProgress>,
-    elapsed_seconds: Option<u64>,
+    remaining_seconds: Option<u64>,
     pub(super) download: Option<DownloadProgress>,
     pub(super) download_error: Option<String>,
     pub(super) download_paused: bool,
@@ -133,7 +133,7 @@ impl Games {
             game_message: None,
             cpu_percent: None,
             progress: None,
-            elapsed_seconds: None,
+            remaining_seconds: None,
             download: None,
             download_error: None,
             download_paused: false,
@@ -325,7 +325,9 @@ impl Games {
             }
             return Ok(());
         }
-        status.elapsed_seconds = Some(job.started.elapsed().as_secs());
+        status.remaining_seconds = (!job.cancelled() && !status.running)
+            .then(|| job.remaining_seconds())
+            .flatten();
         status.can_play = false;
         status.phase = if status.running && !job.launched {
             InstallPhase::Launching

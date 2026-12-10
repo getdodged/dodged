@@ -8,7 +8,7 @@ import GameAssetNotice from "./GameAssetNotice";
 import GameLicense, { BuyButton, useGameLicense } from "./GameLicense";
 import Icon from "./Icon";
 import { launcherText, paid, tUpdate, type Game } from "./catalog";
-import { day } from "./format";
+import { day, formatRemaining } from "./format";
 import {
   catalogOpenPage,
   desktop,
@@ -369,9 +369,18 @@ export default function GameDetails({
   // The progress of a download or an update outside the installation panel
   // (that one shows its own): one line and a bar.
   const percent = updating ? Number(/(\d+)\s*%/.exec(updating)?.[1]) : NaN;
+  const updateEta =
+    status?.phase === "preparing"
+      ? status.remainingSeconds
+      : status?.download?.remainingSeconds;
   const progress = updating ? (
     <ProgressLine
       label={tUpdate(updating) ?? updating}
+      value={
+        updateEta != null && updateEta > 0
+          ? formatRemaining(updateEta)
+          : undefined
+      }
       done={percent}
       total={Number.isNaN(percent) ? null : 100}
     />

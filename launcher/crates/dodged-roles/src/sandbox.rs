@@ -763,8 +763,22 @@ pub fn spawn_with_channels(spec: SandboxSpec, channels: &[Channel]) -> io::Resul
     } else {
         0
     };
+    // Keep remote DLL loads blocked everywhere. For the network role
+    // (`child_processes == 0`) also block Low-IL image loads; for game and
+    // preparer AppContainers (`child_processes > 0`) allow DLLs generated into
+    // their own isolated `AC\` folder while `saves/` and `data_read_only/`
+    // remain non-executable via NTFS ACLs.
+    const NETWORK_IMAGE_LOAD_MITIGATION: u64 = (0x0001u64 << 52) // IMAGE_LOAD_NO_REMOTE_ALWAYS_ON
+        | (0x0001u64 << 56); // IMAGE_LOAD_NO_LOW_LABEL_ALWAYS_ON
+    const GAME_IMAGE_LOAD_MITIGATION: u64 = (0x0001u64 << 52) // IMAGE_LOAD_NO_REMOTE_ALWAYS_ON
+        | (0x0002u64 << 60); // IMAGE_LOAD_PREFER_SYSTEM32_ALWAYS_OFF
+    let mitigation_policy = if spec.child_processes == 0 {
+        NETWORK_IMAGE_LOAD_MITIGATION
+    } else {
+        GAME_IMAGE_LOAD_MITIGATION
+    };
     let process_limit = spec.child_processes.max(1);
-    let attributes = Attributes::new(&security, &handles, &child_policy)?;
+    let attributes = Attributes::new(&security, &handles, &child_policy, Some(&mitigation_policy))?;
     let exe = wide(spec.executable.as_os_str())?;
     let cwd = wide(spec.working_directory.as_os_str())?;
     let mut command = command_line(spec.executable.as_os_str(), &spec.args)?;

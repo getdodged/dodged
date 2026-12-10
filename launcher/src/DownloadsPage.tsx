@@ -4,7 +4,7 @@ import DhtNotice from "./DhtNotice";
 import Icon from "./Icon";
 import IconPlate from "./decor/IconPlate";
 import Orb from "./decor/Orb";
-import { formatBytes, formatRate, start } from "./format";
+import { formatBytes, formatRate, formatRemaining, start } from "./format";
 import type { Sharing } from "./state";
 import { t } from "./i18n";
 
@@ -67,6 +67,8 @@ export default function DownloadsPage({
       ) ??
       group.find((d) => d.state === "paused") ??
       group[0];
+    const activeGroup = group.filter((d) => d.state === "downloading");
+    const peerSource = activeGroup.length > 0 ? activeGroup : group;
     return {
       key,
       game: games.find((game) => game.id === key),
@@ -77,7 +79,10 @@ export default function DownloadsPage({
       state,
       installEntry: installingEntry,
       hasInstallBytes,
-      peers: group.length > 0 ? Math.max(0, ...group.map((d) => d.peers)) : 0,
+      peers:
+        peerSource.length > 0
+          ? Math.max(0, ...peerSource.map((d) => d.peers))
+          : 0,
       activeEntry,
       errorText:
         group.find((d) => d.state === "failed" && d.error)?.error ?? null,
@@ -155,6 +160,19 @@ export default function DownloadsPage({
                   sharing.downloadBytesPerSecond > 0
                     ? sharing.downloadBytesPerSecond
                     : 0;
+                const eta =
+                  state === "downloading" &&
+                  downloadingRows === 1 &&
+                  peers > 0 &&
+                  (sharing.peers ?? 0) > 0 &&
+                  sharing.downloadRemainingSeconds != null &&
+                  sharing.downloadRemainingSeconds > 0
+                    ? sharing.downloadRemainingSeconds
+                    : state === "installing" &&
+                        installEntry?.remainingSeconds != null &&
+                        installEntry.remainingSeconds > 0
+                      ? installEntry.remainingSeconds
+                      : null;
                 return (
                   <li className={`row network-download-row ${state}`} key={key}>
                     <IconPlate
@@ -201,8 +219,8 @@ export default function DownloadsPage({
                       {rate > 0 &&
                         `${totalBytes > 0 ? " · " : ""}${formatRate(rate)}`}
                       {state === "downloading" &&
-                        peers === 0 &&
                         rate === 0 &&
+                        (peers === 0 || (sharing.peers ?? 0) === 0) &&
                         `${totalBytes > 0 ? " · " : ""}${t("Поиск раздающих")}`}
                     </p>
                     <p className="network-download-state">
@@ -216,6 +234,7 @@ export default function DownloadsPage({
                               : state === "failed"
                                 ? t("Ошибка")
                                 : t("Загрузка")}
+                        {eta != null && ` · ${formatRemaining(eta)}`}
                       </span>
                       {counted && state !== "completed" && (
                         <span>{percent} %</span>

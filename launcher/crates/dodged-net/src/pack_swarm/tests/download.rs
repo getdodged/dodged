@@ -1128,3 +1128,98 @@ async fn err_limit_and_connection_pool_keep_parallel_downloads_moving() -> Resul
     router.shutdown().await?;
     Ok(())
 }
+
+/// Four parallel downloads sharing one `PeerHealth`, `ConnectionPool`, and
+/// `PeerBudget` must recover immediately (without 5-minute deferral or
+/// `gave_up`) when their shared pooled QUIC connection drops mid-transfer.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn pooled_connection_drop_across_parallel_downloads_recovers_without_deferral() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let seed_store = pack_store(&root, "seed")?;
+    let mut objects = Vec::new();
+    for index in 0u8..4 {
+        let data: Vec<u8> = (0..(512 * KIB))
+            .map(|i| ((i as u8).wrapping_mul(29)).wrapping_add(index))
+            .collect();
+        let id = ObjectId::from(blake3::hash(&data));
+        seed_store.create(id, data.len() as u64)?;
+        seed_store.write_range(id, 0, &data)?;
+        objects.push((id, data.len() as u64, data));
+    }
+    // Throttle slightly so all 4 downloads are actively streaming on the
+    // single pooled QUIC connection when we force-close it once.
+    let controller = ServeController::new(ServeConfig {
+        max_slots: 8,
+        max_slots_per_peer: 8,
+        upload_kib_per_second: 1024,
+    })?;
+    let router = {
+        let endpoint = endpoint().await?;
+        let blobs =
+            crate::DirectBlobsProtocol::with_controller(&PackBlobStore::new(seed_store), controller);
+        iroh::protocol::Router::builder(endpoint)
+            .accept(crate::BLOBS_ALPN, blobs)
+            .spawn()
+    };
+    // Add a second unreachable-like peer so `self.peers.len() > 1` exercises
+    // the full multi-peer `PeerHealth` path (not the `len() == 1` shortcut).
+    let empty = empty_observe(512 * KIB).await?;
+    let receiver = pack_store(&root, "receiver")?;
+    let client = endpoint().await?;
+    let health = Arc::new(PeerHealth::default());
+    let pool = Arc::new(ConnectionPool::default());
+    let budget = Arc::new(crate::PeerBudget::default());
+    let seed_id = router.endpoint().id();
+    let peers = vec![peer(&router), peer(&empty)];
+
+    let mut tasks = tokio::task::JoinSet::new();
+    for (id, size, _) in &objects {
+        let downloader =
+            PackSwarmDownloader::new(client.clone(), receiver.clone(), peers.clone())?
+                .with_piece_size(64 * KIB)?
+                .with_peer_health(health.clone())
+                .with_connection_pool(pool.clone())
+                .with_peer_budget(budget.clone());
+        let (id, size) = (*id, *size);
+        tasks.spawn(async move { downloader.download(id, size).await });
+    }
+    // Wait until the pooled connection is established and some bytes flow,
+    // then forcibly drop that single pooled connection once.
+    let dropped_conn = timeout(Duration::from_secs(10), async {
+        loop {
+            if let Some(conn) = pool.live(seed_id) {
+                let any_bytes = objects
+                    .iter()
+                    .any(|(id, _, _)| receiver.status(*id).is_ok_and(|s| s.verified_bytes > 0));
+                if any_bytes {
+                    break conn;
+                }
+            }
+            sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await?;
+    dropped_conn.close(1u32.into(), b"simulated network blip");
+
+    // All 4 downloads must reconnect immediately and finish within seconds
+    // (never deferred for 5 minutes).
+    while let Some(joined) = timeout(Duration::from_secs(20), tasks.join_next()).await? {
+        let report = joined??;
+        assert_eq!(report.bytes, 512 * KIB as u64);
+    }
+    assert!(
+        health.lock().is_eligible(seed_id),
+        "single pooled connection drop must not defer the peer in shared PeerHealth"
+    );
+    for (id, size, data) in &objects {
+        assert_eq!(
+            receiver.read_range(*id, ByteRange::new(0, *size)?)?,
+            *data
+        );
+    }
+    pool.close_all();
+    client.close().await;
+    router.shutdown().await?;
+    empty.shutdown().await?;
+    Ok(())
+}

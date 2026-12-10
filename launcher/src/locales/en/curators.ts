@@ -166,7 +166,10 @@ export default {
   МиБ: "MiB",
   ГиБ: "GiB",
   "{size}/с": "{size}/s",
+  "{s} с": "{s} s",
+  "{d} дн": "{d} d",
   "{d} дн {h} ч": "{d} d {h} h",
+  "осталось {left}": "{left} left",
   "Никнейм не должен содержать управляющих и невидимых символов.":
     "The nickname must not contain control or invisible characters.",
   "Никнейм — от 1 до 32 символов.": "The nickname must be 1 to 32 characters.",
