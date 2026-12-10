@@ -179,8 +179,12 @@ export default {
   Сменить: "Change",
   "Купить GRAM": "Buy GRAM",
   "Другие способы покупки": "Other ways to buy",
-  "Карта, Apple/Google Pay (кроме РФ и РБ)":
-    "Card, Apple/Google Pay (excl. RU/BY)",
-  "Обмен без регистрации и картой": "No-KYC swap & bank card",
-  "Telegram P2P — рубли и карты РФ": "Telegram P2P — RUB & local cards",
+  "Ваш адрес · выбирайте Toncoin (TON)": "Your address · choose Toncoin (TON)",
+  "Карта, Apple/Google Pay — сразу выбран GRAM":
+    "Card, Apple/Google Pay — GRAM preselected",
+  "Обмен крипты (USDT → GRAM) без регистрации":
+    "No-KYC crypto swap (USDT → GRAM)",
+  "Telegram P2P — СБП, карты РФ и обмен без KYC":
+    "Telegram P2P — instant swap & cards, no KYC",
+  "Telegram P2P — рубли и карты РФ": "Telegram P2P — bank cards & local currency",
 } as Record<string, string>;

@@ -465,12 +465,13 @@ test("a folder is bound to a record that exists already, by its address, without
     .locator("summary", { hasText: "У этой игры уже есть запись" })
     .click();
   const own = form.getByRole("group", { name: "Мои записи" });
-  // «Мои записи» without the curator's lists; the folder is packed first.
+  // «Мои записи» without the curator's lists: binding is available right away
+  // so a new build folder can pull metadata from the previous release.
   await expect(own.getByRole("button")).toHaveText([
     "Fixture · игра · №7 · 5a5a5a5a",
     "Без названия · запись из журнала публикаций · 7c7c7c7c",
   ]);
-  await expect(own.getByRole("button").first()).toBeDisabled();
+  await expect(own.getByRole("button").first()).toBeEnabled();
   await form.getByLabel("Название").fill("Fixture");
   // The TON address of the record names it as well as its link.
   await form.getByLabel("Другая запись: адрес").fill(`0:${GAME_KEY}`);
@@ -478,7 +479,6 @@ test("a folder is bound to a record that exists already, by its address, without
   const record = page.getByRole("region", { name: "Запись и релиз" });
   await record.locator("summary", { hasText: "Данные записи и SDK" }).click();
   await expect(record).toContainText("Запись№7");
-  expect(await calls(page, "publish_pack")).toHaveLength(1);
   expect(await calls(page, "publish_bind")).toEqual([
     { id: ID, address: `0:${GAME_KEY}` },
   ]);

@@ -2,7 +2,7 @@
 //!
 //! A `.part` file is allocated at its final size. Writes are aligned to
 //! 16 KiB groups. The verified-group bitmap lives in memory and is
-//! checkpointed every 64 MiB or 5 s as a compact postcard state with
+//! checkpointed every 256 MiB or 45 s as a compact postcard state with
 //! generation and checksum. A WAL of written ranges is appended before the
 //! data, so recovery rechecks only those ranges. Completed files are sealed in
 //! place as `.pack` and are served read-only.
@@ -13,8 +13,10 @@
 //! not reread the data: groups were verified on arrival, so it checks only
 //! the root of the tree in `.obao`; data written without its tree gets the
 //! tree in one hashing pass. Recovery and `validate` recheck data with
-//! `valid_ranges` against this tree (§5). `create` preallocates `.part` by
-//! rewriting its tail: NTFS zero-fills it then, not at a far write.
+//! `valid_ranges` against this tree (§5). `create` marks `.part` sparse on
+//! NTFS (`FSCTL_SET_SPARSE`) so far writes allocate only written extents
+//! without synchronous zero-fill, falling back to a single tail rewrite on
+//! filesystems without sparse support.
 //!
 //! A kill at any step leaves a recoverable object: seal and `validate` rename
 //! the data file before their checkpoint, and `load` takes it under either
@@ -49,9 +51,12 @@ pub(crate) use object::open_shared_read;
 use std::{
     collections::{HashMap, HashSet},
     fs::{self, File, OpenOptions},
-    io::{Read, Seek, SeekFrom, Write},
+    io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, MutexGuard},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex, MutexGuard,
+    },
     time::Duration,
 };
 
@@ -67,16 +72,16 @@ use tokio::sync::watch;
 use iroh_blobs::store::IROH_BLOCK_SIZE;
 
 use object::{
-    allocate, build_outboard, covers, group_count, group_range, groups, load_installed,
-    load_installed_from, read_at, truncate_wal, write_state_atomic, Object, ObjectPaths,
-    StateFile,
+    allocate_fast, allocate_part, build_outboard, covers, group_count, group_range, groups,
+    load_installed, load_installed_from, read_at, truncate_wal, write_state_atomic,
+    write_state_initial, Object, ObjectPaths, StateFile,
 };
 
 pub const GROUP_SIZE: u64 = 16 * 1024;
 const FORMAT_VERSION: u32 = 2;
 pub const FREE_SPACE_RESERVE: u64 = 1024 * 1024 * 1024;
-const CHECKPOINT_BYTES: u64 = 64 * 1024 * 1024;
-const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(5);
+const CHECKPOINT_BYTES: u64 = 256 * 1024 * 1024;
+const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(45);
 const WAL_RECORD_LEN: usize = 16;
 /// The folder inside a store where the main process lays out the objects the
 /// player publishes, as `<hex>.pack`; [`PackStore::adopt`] takes them from
@@ -177,12 +182,83 @@ pub struct PackStore {
     placements: Arc<Mutex<HashMap<ObjectId, usize>>>,
     free_space_reserve: u64,
     objects: Arc<Mutex<HashMap<ObjectId, Arc<Slot>>>>,
+    /// Per-object creation gates so `register` and `adopt_in` run disk I/O
+    /// outside the global `objects` table lock without racing each other for
+    /// the same `ObjectId`.
+    creating: Arc<Mutex<HashMap<ObjectId, Arc<Mutex<()>>>>>,
+    /// Bytes reserved by in-flight `register` calls per cache root until the
+    /// new `Slot` enters `objects` (prevents parallel sparse overcommit).
+    inflight_alloc: Arc<Mutex<HashMap<PathBuf, u64>>>,
 }
 
 struct Slot {
+    /// Cache root owning this object's `.part`/`.pack` files (immutable).
+    root: PathBuf,
+    /// Whether this slot's `.part` file is sparse on disk (unwritten bytes are
+    /// not yet deducted from OS `available_space`).
+    part_sparse: AtomicBool,
     object: Mutex<Object>,
     /// Snapshot published after every change of the object.
     status: watch::Sender<Snapshot>,
+}
+
+/// RAII per-object mutex gate shared by `register` and `adopt_in`.
+struct CreateGate {
+    table: Arc<Mutex<HashMap<ObjectId, Arc<Mutex<()>>>>>,
+    id: ObjectId,
+    gate: Arc<Mutex<()>>,
+}
+
+impl CreateGate {
+    fn new(table: &Arc<Mutex<HashMap<ObjectId, Arc<Mutex<()>>>>>, id: ObjectId) -> Self {
+        let gate = {
+            let mut map = lock(table);
+            map.entry(id)
+                .or_insert_with(|| Arc::new(Mutex::new(())))
+                .clone()
+        };
+        Self {
+            table: table.clone(),
+            id,
+            gate,
+        }
+    }
+
+    fn lock(&self) -> MutexGuard<'_, ()> {
+        lock(&self.gate)
+    }
+}
+
+impl Drop for CreateGate {
+    fn drop(&mut self) {
+        let mut map = lock(&self.table);
+        if map
+            .get(&self.id)
+            .is_some_and(|current| Arc::ptr_eq(current, &self.gate) && Arc::strong_count(current) == 2)
+        {
+            map.remove(&self.id);
+        }
+    }
+}
+
+/// RAII reservation in `PackStore::inflight_alloc` held across disk allocation
+/// until the new `Slot` is inserted into `objects` or creation fails.
+struct AllocReservation {
+    table: Arc<Mutex<HashMap<PathBuf, u64>>>,
+    root: PathBuf,
+    bytes: u64,
+}
+
+impl Drop for AllocReservation {
+    fn drop(&mut self) {
+        let mut map = lock(&self.table);
+        if let Some(entry) = map.get_mut(&self.root) {
+            *entry = entry.saturating_sub(self.bytes);
+            if *entry == 0 {
+                map.remove(&self.root);
+            }
+        }
+    }
 }
 
 /// Status and verified ranges of an object: readers never take its mutex,
@@ -238,6 +314,8 @@ impl PackStore {
             placements: Default::default(),
             free_space_reserve: FREE_SPACE_RESERVE,
             objects: Arc::new(Mutex::new(objects)),
+            creating: Default::default(),
+            inflight_alloc: Default::default(),
         })
     }
 
@@ -269,10 +347,7 @@ impl PackStore {
             }
         }
         if let Ok(slot) = self.slot(id) {
-            let object = lock(&slot.object);
-            if let Some(parent) = object.paths.part.parent() {
-                return parent.to_path_buf();
-            }
+            return slot.root.clone();
         }
         self.roots[0].0.clone()
     }
@@ -347,9 +422,10 @@ impl PackStore {
     pub fn create(&self, id: ObjectId, size: u64) -> Result<ObjectStatus> {
         let status = self.register(id, size)?;
         let slot = self.slot(id)?;
-        let object = lock(&slot.object);
+        let mut object = lock(&slot.object);
         if object.state.state == ObjectState::Partial {
             object.preallocate()?;
+            slot.part_sparse.store(object.part_sparse, Ordering::Release);
         }
         Ok(status)
     }
@@ -361,50 +437,71 @@ impl PackStore {
     /// and registers the object anew.
     fn register(&self, id: ObjectId, size: u64) -> Result<ObjectStatus> {
         if let Ok(slot) = self.slot(id) {
-            if slot.status.borrow().status.size != size {
-                let unproven = |object: &Object| {
-                    object.state.state == ObjectState::Partial && object.state.verified_count() == 0
-                };
-                ensure!(
-                    self.discard(id, &slot, unproven),
-                    "object already exists with different shape"
-                );
+            let status = slot.status.borrow().status.clone();
+            if status.size == size {
+                return Ok(status);
             }
         }
-        let mut objects = lock(&self.objects);
-        if let Some(slot) = objects.get(&id) {
+        let gate = CreateGate::new(&self.creating, id);
+        let _create_guard = gate.lock();
+        if let Ok(slot) = self.slot(id) {
             let status = slot.status.borrow().status.clone();
+            if status.size == size {
+                return Ok(status);
+            }
+            let unproven = |object: &Object| {
+                object.state.state == ObjectState::Partial && object.state.verified_count() == 0
+            };
             ensure!(
-                status.size == size,
+                self.discard(id, &slot, unproven),
                 "object already exists with different shape"
             );
-            return Ok(status);
         }
-        let placed = lock(&self.placements).remove(&id).unwrap_or(0);
-        let root = &self.roots[placed].0;
-        self.ensure_capacity(root, size)?;
+        let placed = lock(&self.placements).get(&id).copied().unwrap_or(0);
+        let root = self.roots[placed].0.clone();
+        let outboard_size = BaoTree::new(size, IROH_BLOCK_SIZE).outboard_size();
+        let _alloc = self.ensure_capacity(&root, size.saturating_add(outboard_size))?;
         // Files of an object outside the table are orphans and are replaced.
-        let paths = ObjectPaths::new(root, id);
-        allocate(&paths.part, size)?;
-        allocate(
-            &paths.obao,
-            BaoTree::new(size, IROH_BLOCK_SIZE).outboard_size(),
-        )?;
-        let object = Object::new(
-            paths,
-            StateFile {
-                version: FORMAT_VERSION,
-                id,
-                size,
-                generation: 1,
-                state: ObjectState::Partial,
-                verified: vec![0; group_count(size).div_ceil(64) as usize],
-            },
-        );
-        write_state_atomic(&object.paths.state, &object.state)?;
-        truncate_wal(&object.paths.wal)?;
+        let paths = ObjectPaths::new(&root, id);
+        let created = (|| -> Result<Object> {
+            let part_sparse = allocate_part(&paths.part, size)?;
+            allocate_fast(&paths.obao, outboard_size)?;
+            let mut object = Object::new(
+                paths.clone(),
+                StateFile {
+                    version: FORMAT_VERSION,
+                    id,
+                    size,
+                    generation: 1,
+                    state: ObjectState::Partial,
+                    verified: vec![0; group_count(size).div_ceil(64) as usize],
+                },
+            );
+            object.part_sparse = part_sparse;
+            object.preallocated = part_sparse;
+            write_state_initial(&object.paths.state, &object.state)?;
+            File::create(&object.paths.wal)?;
+            Ok(object)
+        })();
+        let object = match created {
+            Ok(object) => object,
+            Err(error) => {
+                paths.remove_all();
+                return Err(error);
+            }
+        };
         let status = object.status();
-        objects.insert(id, Arc::new(Slot::new(object)));
+        let mut objects = lock(&self.objects);
+        if let Some(slot) = objects.get(&id) {
+            let existing = slot.status.borrow().status.clone();
+            ensure!(
+                existing.size == size,
+                "object already exists with different shape"
+            );
+            return Ok(existing);
+        }
+        objects.insert(id, Arc::new(Slot::new(root, object)));
+        lock(&self.placements).remove(&id);
         Ok(status)
     }
 
@@ -466,11 +563,7 @@ impl PackStore {
             return Ok(object.status());
         }
         if !parents.is_empty() {
-            let mut outboard = OpenOptions::new().write(true).open(&object.paths.obao)?;
-            for (index, pair) in parents {
-                outboard.seek(SeekFrom::Start(index * 64))?;
-                outboard.write_all(pair)?;
-            }
+            object.write_parents(parents)?;
         }
         let written = if bytes.is_empty() {
             Ok(())
@@ -507,27 +600,22 @@ impl PackStore {
     /// object as it was, never "complete with holes".
     pub fn validate(&self, id: ObjectId) -> Result<ValidationReport> {
         let slot = self.slot(id)?;
-        let (size, valid, is_installed) = {
-            let object = lock(&slot.object);
-            (
-                object.state.size,
-                object.valid_ranges(&ChunkRanges::all()),
-                object.installed.is_some(),
-            )
-        };
-        let valid = match valid {
+        let mut object = lock(&slot.object);
+        let size = object.state.size;
+        let valid = match object.valid_ranges(&ChunkRanges::all()) {
             Ok(valid) => valid,
             Err(error) => {
                 // An installed `.pack` or `.slices` disappeared on disk (e.g.
                 // cancelled materialization or deleted game file): evict the
                 // stale cache slot so the next download fetches cleanly.
+                let is_installed = object.installed.is_some();
+                drop(object);
                 if is_installed {
                     self.discard(id, &slot, |object| object.installed.is_some());
                 }
                 return Err(error);
             }
         };
-        let mut object = lock(&slot.object);
         let mut valid_ranges = Vec::new();
         let mut corrupt_ranges = Vec::new();
         let mut missing_ranges = Vec::new();
@@ -552,6 +640,7 @@ impl PackStore {
             if object.state.state == ObjectState::Complete {
                 // The outboard was built from data whose root matched, so it
                 // stays valid and keeps the remaining verified ranges servable.
+                object.close_handles();
                 fs::rename(&object.paths.pack, &object.paths.part)?;
                 object.state.state = ObjectState::Partial;
             }
@@ -621,6 +710,7 @@ impl PackStore {
         if object.state.state == ObjectState::Complete || object.state.verified_count() > 0 {
             return Ok(object.status());
         }
+        object.close_handles();
         fs::copy(outboard, &object.paths.obao)?;
         let covered = self.copy_pieces(id, pieces, &object.paths.part, size)?;
         if !covered.is_empty() {
@@ -819,6 +909,10 @@ impl PackStore {
             Ok(false) => return Err(refuse(Refusal::WrongHash, &"BLAKE3 of the file")),
             Err(error) => return Err(refuse(Refusal::Store, &format!("{error:#}"))),
         }
+        // Serialize against any concurrent `register` for the same `ObjectId`
+        // so staged renames cannot collide with `.part`/`.obao`/`.state` writes.
+        let gate = CreateGate::new(&self.creating, id);
+        let _create_guard = gate.lock();
         // A download of the same object in flight: its partial files give
         // way, its writer writes nothing more (`discarded`).
         if let Ok(slot) = self.slot(id) {
@@ -862,7 +956,7 @@ impl PackStore {
         })();
         match moved {
             Ok(object) => {
-                objects.insert(id, Arc::new(Slot::new(object)));
+                objects.insert(id, Arc::new(Slot::new(store_root.clone(), object)));
                 Ok(())
             }
             Err(error) => {
@@ -955,6 +1049,7 @@ impl PackStore {
                 if !leaves(&object) {
                     return false;
                 }
+                object.close_handles();
                 object.paths.remove_all();
                 object.discarded = true;
             }
@@ -984,16 +1079,40 @@ impl PackStore {
             .with_context(|| format!("object {id} is not in PackStore"))
     }
 
-    fn ensure_capacity(&self, root: &Path, size: u64) -> Result<()> {
-        let available =
-            available_space(root).context("cannot query download-cache free space")?;
+    fn reserved_partial_bytes(&self, root: &Path) -> u64 {
+        let slots: Vec<Arc<Slot>> = lock(&self.objects).values().cloned().collect();
+        let mut reserved = 0u64;
+        for slot in slots {
+            if slot.root != root || !slot.part_sparse.load(Ordering::Acquire) {
+                continue;
+            }
+            let status = slot.status.borrow().status.clone();
+            if status.state == ObjectState::Partial {
+                reserved = reserved.saturating_add(status.size.saturating_sub(status.verified_bytes));
+            }
+        }
+        reserved
+    }
+
+    fn ensure_capacity(&self, root: &Path, size: u64) -> Result<AllocReservation> {
+        let mut inflight = lock(&self.inflight_alloc);
+        let pending = inflight.get(root).copied().unwrap_or(0);
+        let available = available_space(root)
+            .context("cannot query download-cache free space")?
+            .saturating_sub(self.reserved_partial_bytes(root))
+            .saturating_sub(pending);
         ensure!(
             available >= size.saturating_add(self.free_space_reserve),
             "insufficient disk space: need {} bytes plus reserve, have {}",
             size,
             available
         );
-        Ok(())
+        *inflight.entry(root.to_path_buf()).or_insert(0) = pending.saturating_add(size);
+        Ok(AllocReservation {
+            table: self.inflight_alloc.clone(),
+            root: root.to_path_buf(),
+            bytes: size,
+        })
     }
 }
 
@@ -1047,7 +1166,7 @@ fn open_root(
             continue;
         }
         match restore(root, libraries, common_roots, id) {
-            Ok(object) => objects.insert(id, Arc::new(Slot::new(object))),
+            Ok(object) => objects.insert(id, Arc::new(Slot::new(root.to_path_buf(), object))),
             Err(error) => {
                 eprintln!("PackStore: object {id} dropped: {error:#}");
                 ObjectPaths::new(root, id).remove_all();
@@ -1105,8 +1224,10 @@ pub fn available_space(path: &Path) -> std::io::Result<u64> {
 }
 
 impl Slot {
-    fn new(object: Object) -> Self {
+    fn new(root: PathBuf, object: Object) -> Self {
         Self {
+            root,
+            part_sparse: AtomicBool::new(object.part_sparse),
             status: watch::Sender::new(Snapshot {
                 status: object.status(),
                 ranges: Arc::new(object.state.verified_ranges()),

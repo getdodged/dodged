@@ -27,7 +27,7 @@ pub use discovery::{MainlineBackend, DEFAULT_RELAYS, MAINLINE_BOOTSTRAP, MAX_ROO
 pub use dodged_sdk_proto::dht::{content_key, server_key};
 pub use net_role::{
     is_release_root, managed_pack_root, place_nodes, run_net_role, serve_public, PublicFetcher,
-    PublicNode, PublicNodeConfig, PublicNodeStatus, PublicPorts,
+    PublicNode, PublicNodeConfig, PublicNodeStatus, PublicPorts, DEFAULT_PUBLIC_SLOTS,
 };
 pub use outboard::{import_from_base, OutboardProtocol};
 pub use pack_blobs::{object_size, DirectBlobsProtocol, PackBlobStore};
@@ -47,9 +47,10 @@ pub(crate) use discovery::{
     is_global_unicast, open_key, query_whoami, whoami_responder, DhtKey, MAX_RECORD_ADDRS,
 };
 pub(crate) use pack_swarm::{
-    ConnectionPool, Credit, PackSwarmProgress, PackSwarmReport, PackVerifiedPiece, PeerHealth,
+    ConnectionPool, Credit, PackSwarmProgress, PackSwarmReport, PackVerifiedPiece, PeerBudget,
+    PeerHealth,
 };
-pub(crate) use pack_swarm::{NoProgress, NO_PROGRESS_AFTER, PEER_WINDOW};
+pub(crate) use pack_swarm::{NoProgress, MAX_PEER_SLOTS, NO_PROGRESS_AFTER};
 pub(crate) use packstore::GROUP_SIZE;
 pub(crate) use packstore::ValidationReport;
 pub(crate) use peers::PEERS_ALPN;

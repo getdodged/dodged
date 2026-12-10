@@ -26,6 +26,7 @@ test("chasing 2000s VIP promo banner opens VIP modal, records impression, and Bu
     wallet: { address: WALLET_ADDRESS },
     view: { promoReadyAt: 0 },
     catalog: showcase,
+    clipboard: "ok",
   });
   await page.goto("/");
 
@@ -47,18 +48,29 @@ test("chasing 2000s VIP promo banner opens VIP modal, records impression, and Bu
   await expect(vipDialog).toBeVisible();
   await expect(vipDialog).toContainText("VIP на 30 дней");
 
-  // Inside VIP dialog, «Купить GRAM» renders 3 service rows with logos + «Другие способы покупки».
-  await expect(vipDialog.locator(".topup-row")).toHaveCount(3);
-  await expect(vipDialog.locator(".topup-row img.topup-logo")).toHaveCount(3);
+  // Inside VIP dialog, «Купить GRAM» renders the address copy bar + 4 service rows + «Другие способы покупки».
+  await expect(vipDialog.locator(".topup-addr")).toBeVisible();
+  await vipDialog
+    .locator(".topup-addr")
+    .getByRole("button", { name: "Копировать" })
+    .click();
+  const copied = await page.evaluate(
+    () => (window as unknown as { screens: { copied: string[] } }).screens.copied,
+  );
+  expect(copied).toContain(WALLET_ADDRESS);
+  await expect(vipDialog.locator(".topup-row")).toHaveCount(4);
+  await expect(vipDialog.locator(".topup-row img.topup-logo")).toHaveCount(4);
+  await vipDialog.getByRole("button", { name: /Paybis/ }).click();
   await vipDialog.getByRole("button", { name: /ChangeNOW/ }).click();
-  await vipDialog.getByRole("button", { name: /SimpleSwap/ }).click();
+  await vipDialog.getByRole("button", { name: /CryptoBot/ }).click();
   await vipDialog.getByRole("button", { name: /Wallet/ }).click();
   await vipDialog
     .getByRole("button", { name: "Другие способы покупки" })
     .click();
   expect(await callsOf(page, "app_open_buy_ton")).toEqual([
+    { provider: "paybis", address: WALLET_ADDRESS },
     { provider: "changenow", address: WALLET_ADDRESS },
-    { provider: "simpleswap", address: WALLET_ADDRESS },
+    { provider: "cryptobot", address: WALLET_ADDRESS },
     { provider: "wallet", address: WALLET_ADDRESS },
     { provider: "more", address: WALLET_ADDRESS },
   ]);
@@ -68,10 +80,12 @@ test("chasing 2000s VIP promo banner opens VIP modal, records impression, and Bu
   await expect(vipDialog).toHaveCount(0);
 
   // Chasing behavior: switching to Library moves the banner to bottom-left (`bl`)
-  // and picks a fresh retro skin.
+  // while keeping the same design all day (one skin and copy per local day).
+  const homeTitle = await promo.locator(".vip-promo-title").innerText();
   await nav(page, "Библиотека");
   await expect(promo).toHaveAttribute("data-spot", "bl");
-  expect(await promo.getAttribute("data-skin")).not.toBe(homeSkin);
+  expect(await promo.getAttribute("data-skin")).toBe(homeSkin);
+  expect(await promo.locator(".vip-promo-title").innerText()).toBe(homeTitle);
   // Impression is recorded once per session even across page transitions.
   expect(await callsOf(page, "app_promo_seen")).toHaveLength(1);
 
@@ -86,8 +100,9 @@ test("chasing 2000s VIP promo banner opens VIP modal, records impression, and Bu
   await expect(topupDialog).toContainText("Купить GRAM");
   await topupDialog.getByRole("button", { name: /Wallet/ }).click();
   expect(await callsOf(page, "app_open_buy_ton")).toEqual([
+    { provider: "paybis", address: WALLET_ADDRESS },
     { provider: "changenow", address: WALLET_ADDRESS },
-    { provider: "simpleswap", address: WALLET_ADDRESS },
+    { provider: "cryptobot", address: WALLET_ADDRESS },
     { provider: "wallet", address: WALLET_ADDRESS },
     { provider: "more", address: WALLET_ADDRESS },
     { provider: "wallet", address: WALLET_ADDRESS },

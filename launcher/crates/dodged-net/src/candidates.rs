@@ -232,6 +232,7 @@ pub(crate) struct Candidates {
     cache: BTreeMap<[u8; 32], Vec<Cached>>,
     cache_path: Option<PathBuf>,
     cache_changed: bool,
+    last_saved: Option<Instant>,
 }
 
 /// What the session keeps about an unfinished download.
@@ -465,6 +466,9 @@ impl Candidates {
                 add(&mut peers, peer);
             }
         }
+        // Prefer directly reachable peers ahead of relay-only peers while
+        // preserving the relative order within each group.
+        peers.sort_by_key(|peer| peer.addr.ip_addrs().next().is_none());
         peers
     }
 
@@ -535,6 +539,9 @@ impl Candidates {
         for piece in pieces {
             *bytes.entry(piece.peer_id).or_default() += piece.end - piece.start;
         }
+        let prev_root_cache = roots
+            .first()
+            .and_then(|root| self.cache.get(root).cloned());
         let mut delivered = Vec::new();
         for (id, bytes) in bytes {
             self.delivered.insert(id);
@@ -558,7 +565,11 @@ impl Candidates {
             list.retain(|other| other.endpoint_id != cached.endpoint_id);
             list.insert(0, cached);
             list.truncate(CACHED_PROVIDERS_PER_ROOT);
-            self.cache_changed = true;
+        }
+        if let Some(root) = roots.first() {
+            if self.cache.get(root) != prev_root_cache.as_ref() {
+                self.cache_changed = true;
+            }
         }
         // Beyond the bound a root other than this one is dropped.
         while self.cache.len() > CACHED_ROOTS {
@@ -567,6 +578,7 @@ impl Candidates {
             };
             let other = *other;
             self.cache.remove(&other);
+            self.cache_changed = true;
         }
         delivered
     }
@@ -583,7 +595,23 @@ impl Candidates {
         let entries = self.cache.iter().collect::<Vec<_>>();
         dodged_package::replace_file(path, &serde_json::to_vec(&entries)?)?;
         self.cache_changed = false;
+        self.last_saved = Some(Instant::now());
         Ok(())
+    }
+
+    /// Coalesces `providers.json` flushes during rapid multi-object downloads
+    /// so sequential pack completions do not trigger per-pack fsyncs.
+    pub(crate) fn save_if_due(&mut self, min_interval: Duration) -> anyhow::Result<()> {
+        if !self.cache_changed {
+            return Ok(());
+        }
+        if self
+            .last_saved
+            .is_some_and(|at| at.elapsed() < min_interval)
+        {
+            return Ok(());
+        }
+        self.save()
     }
 
     /// `request_id` ended: completed, failed or cancelled.

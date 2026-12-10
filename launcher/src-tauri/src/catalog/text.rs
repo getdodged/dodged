@@ -4,6 +4,7 @@
 //! at publishing, shows a card and names a game in the consent window. What
 //! is shown is squeezed.
 
+use dodged_package::{RequirementsTier, SystemRequirements};
 use dodged_sdk_proto::ids::GameKey;
 use dodged_sdk_proto::text::{spam, squeeze, Spam};
 
@@ -36,6 +37,51 @@ pub(crate) fn refused(
         .into_iter()
         .chain(genres)
         .find_map(|(place, text)| Some((place, fails(text)?)))
+}
+
+/// First field of `requirements` that fails the text filter: where it stands
+/// («В системных требованиях (процессор)» etc.) and why.
+pub(crate) fn requirements_refused(req: &SystemRequirements) -> Option<(&'static str, Spam)> {
+    let tier = |t: &RequirementsTier| {
+        [
+            ("системных требованиях (ОС)", t.os.as_deref()),
+            ("системных требованиях (процессор)", t.cpu.as_deref()),
+            ("системных требованиях (ОЗУ)", t.ram.as_deref()),
+            ("системных требованиях (видеокарта)", t.gpu.as_deref()),
+            ("системных требованиях (графика)", t.directx.as_deref()),
+            ("системных требованиях (место на диске)", t.storage.as_deref()),
+            ("системных требованиях (дополнительно)", t.notes.as_deref()),
+        ]
+        .into_iter()
+        .find_map(|(place, value)| Some((place, fails(value?)?)))
+    };
+    req.minimum
+        .as_ref()
+        .and_then(tier)
+        .or_else(|| req.recommended.as_ref().and_then(tier))
+}
+
+/// `requirements` ready for display (empty fields trimmed, text squeezed);
+/// `None` when empty or when any field fails the text filter.
+pub(crate) fn requirements_shown(req: &SystemRequirements) -> Option<SystemRequirements> {
+    let cleaned = req.cleaned()?;
+    if requirements_refused(&cleaned).is_some() {
+        return None;
+    }
+    let map_opt = |value: Option<String>| value.map(|s| squeeze(&s));
+    let map_tier = |t: RequirementsTier| RequirementsTier {
+        os: map_opt(t.os),
+        cpu: map_opt(t.cpu),
+        ram: map_opt(t.ram),
+        gpu: map_opt(t.gpu),
+        directx: map_opt(t.directx),
+        storage: map_opt(t.storage),
+        notes: map_opt(t.notes),
+    };
+    Some(SystemRequirements {
+        minimum: cleaned.minimum.map(map_tier),
+        recommended: cleaned.recommended.map(map_tier),
+    })
 }
 
 /// The page text to show, each text squeezed; nothing when any of them fails

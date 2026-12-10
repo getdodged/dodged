@@ -1134,6 +1134,28 @@ export function mockInPage({
             warnings: s.signed.warnings ?? [],
           }
         : { link: null, sent: sent(44), warnings: s.signed.warnings ?? [] },
+    publish_reuse_previous: (args) => {
+      const current = draft(args);
+      if (!current?.previous) return current;
+      const scope = args.scope as string;
+      const prev = current.previous;
+      const page = { ...(current.page ?? { title: "", entrypoint: "", summary: "" }) };
+      if (scope === "all" || scope === "info") {
+        page.title = prev.page.title;
+        page.summary = prev.page.summary;
+        page.genres = prev.page.genres;
+        page.requireSeeding = prev.page.requireSeeding;
+        if (prev.page.entrypoint) page.entrypoint = prev.page.entrypoint;
+      }
+      if (scope === "all" || scope === "requirements") {
+        page.requirements = prev.page.requirements;
+      }
+      current.page = page;
+      if (scope === "all" || scope === "images") {
+        current.images = prev.images;
+      }
+      return current;
+    },
     publish_forget: (args) => {
       s.drafts = s.drafts.filter((d: Json) => d.id !== args.id);
       return null;

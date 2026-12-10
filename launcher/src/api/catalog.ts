@@ -174,6 +174,23 @@ export interface ObjectRef {
   size: number;
 }
 
+/** One tier (minimum or recommended) of game system requirements (`page.requirements`). */
+export interface RequirementsTier {
+  os?: string;
+  cpu?: string;
+  ram?: string;
+  gpu?: string;
+  directx?: string;
+  storage?: string;
+  notes?: string;
+}
+
+/** Optional system requirements shown on a game page (`page.requirements`, protocol §4). */
+export interface SystemRequirements {
+  minimum?: RequirementsTier;
+  recommended?: RequirementsTier;
+}
+
 /** What the page of a game shows beyond its card. */
 export interface CatalogPage {
   /** `dodged://<network>/<GameKey>`: the address of the game. */
@@ -208,6 +225,8 @@ export interface CatalogPage {
   dataOnly?: boolean;
   /** Records declared in `payload.uses` (`deps/1`). */
   uses?: string[];
+  /** Verified system requirements, passed through the text filter. */
+  requirements?: SystemRequirements | null;
 }
 
 /** The page of a game is opened: its screenshots are asked for now. */

@@ -41,7 +41,9 @@ pub use reads::{cancelled, on_event};
 pub use rules::{check_curator, curator_terms, game_address};
 #[cfg(test)]
 pub(crate) use tests::{awaiting_lists, window};
-pub(crate) use text::{fails, nameless, record_tag, refused, text_shown};
+pub(crate) use text::{
+    fails, nameless, record_tag, refused, requirements_refused, text_shown,
+};
 pub use view::BoardOffer;
 
 use crate::delivery::Delivery;
@@ -848,6 +850,13 @@ impl Catalog {
     /// inside — the text failed the filter and is hidden (policy §6).
     fn page_text(&self, key: GameKey) -> Option<Option<PageText>> {
         let page = &self.cards.get(&key)?.manifest.as_ref()?.page;
+        if page
+            .requirements
+            .as_ref()
+            .is_some_and(|req| requirements_refused(req).is_some())
+        {
+            return Some(None);
+        }
         Some(text_shown(&page.title, &page.summary, &page.genres))
     }
 

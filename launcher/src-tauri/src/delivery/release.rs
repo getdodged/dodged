@@ -27,6 +27,14 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 impl Delivery {
+    fn check_manifest_seeding(&self, game: GameKey, manifest: &ObjectHash) -> Result<(), String> {
+        if self.manifest_requires_seeding(manifest) {
+            let auto = super::lock(&self.auto_seed).contains(&game);
+            self.check_seeding_gate(auto)?;
+        }
+        Ok(())
+    }
+
     /// §7.3, steps 2–3: a finished root is checked against `manifestHash`
     /// before parsing; then its `content.json` and declaration are fetched
     /// the same way, and only then the packs are queued. Returns the failure
@@ -63,10 +71,7 @@ impl Delivery {
             .and_then(|plan| match plan {
                 None => Ok(()),
                 Some(ReleasePlan::Descriptors(missing)) => {
-                    if self.manifest_requires_seeding(&manifest_hash) {
-                        let auto = super::lock(&self.auto_seed).contains(&game);
-                        self.check_seeding_gate(auto)?;
-                    }
+                    self.check_manifest_seeding(game, &manifest_hash)?;
                     missing.into_iter().try_for_each(|(hash, size)| {
                         self.queue_descriptor(game, manifest_hash, hash, size)
                     })
@@ -75,14 +80,13 @@ impl Delivery {
                     self.switch_release(game)
                 }
                 Some(ReleasePlan::Objects(missing)) => {
-                    if self.manifest_requires_seeding(&manifest_hash) {
-                        let auto = super::lock(&self.auto_seed).contains(&game);
-                        self.check_seeding_gate(auto)?;
-                    }
+                    self.check_manifest_seeding(game, &manifest_hash)?;
                     self.ensure_release_space(game)?;
-                    missing.into_iter().try_for_each(|(hash, size)| {
-                        self.queue_download(Some(game), hash, ObjectSize::Exact(size))
-                    })
+                    let items = missing
+                        .into_iter()
+                        .map(|(hash, size)| (hash, ObjectSize::Exact(size)))
+                        .collect();
+                    self.queue_downloads(game, items)
                 }
             });
         drop(_serial);
@@ -334,10 +338,7 @@ impl Delivery {
                 Err(stop.message())
             };
         }
-        if self.manifest_requires_seeding(&manifest) {
-            let auto = super::lock(&self.auto_seed).contains(&game);
-            self.check_seeding_gate(auto)?;
-        }
+        self.check_manifest_seeding(game, &manifest)?;
         self.with_library(|library| library.set_cancelled(game, false))?;
         let metadata = self.catalog_metadata(game);
         let (installed, changed, dropped) = self.with_library(|library| {
@@ -413,21 +414,21 @@ impl Delivery {
         if pending.is_empty() {
             return self.switch_release(game);
         }
-        let chain_manifest =
-            self.with_library(|library| Ok(library.chain(game).map(|c| c.manifest)))?;
-        if chain_manifest.is_some_and(|manifest| self.manifest_requires_seeding(&manifest)) {
-            let auto = super::lock(&self.auto_seed).contains(&game);
-            self.check_seeding_gate(auto)?;
+        let (chain_manifest, root) = self.with_library(|library| {
+            Ok((
+                library.chain(game).map(|c| c.manifest),
+                library.game_library(game),
+            ))
+        })?;
+        if let Some(manifest) = chain_manifest {
+            self.check_manifest_seeding(game, &manifest)?;
         }
         self.ensure_release_space(game)?;
-        self.start_role()?;
+        let library = self.ensure_role_store(&root)?;
         let Some(reserved) = self.reserve_release(game, pending)? else {
             return Ok(());
         };
-        let sent = reserved
-            .into_iter()
-            .map(|(request_id, hash, size)| self.send_download(request_id, Some(game), hash, size));
-        sent.collect::<Vec<_>>().into_iter().collect()
+        self.send_game_downloads(game, library, reserved)
     }
 
     /// One atomic journal write switches the game to its downloaded update;
@@ -489,15 +490,14 @@ impl Delivery {
             super::lock(&self.auto_seed).remove(&game);
             // A retry may only need the journal commit/cleanup, without a
             // new DownloadComplete event to replace the previous error.
-            if let Ok(mut network) = self.network.lock() {
-                let NetworkSnapshot {
-                    downloads,
-                    manifests,
-                    ..
-                } = &mut *network;
-                downloads.retain(|_, d| d.game != Some(game) || d.state != DownloadState::Failed);
-                manifests.retain(|id, _| downloads.contains_key(id));
-            }
+            let mut network = super::lock(&self.network);
+            let NetworkSnapshot {
+                downloads,
+                manifests,
+                ..
+            } = &mut *network;
+            downloads.retain(|_, d| d.game != Some(game) || d.state != DownloadState::Failed);
+            manifests.retain(|id, _| downloads.contains_key(id));
         }
         Ok(())
     }

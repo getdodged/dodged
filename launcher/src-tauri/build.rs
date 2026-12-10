@@ -180,6 +180,7 @@ fn main() {
         "publish_register",
         "publish_bind",
         "publish_release",
+        "publish_reuse_previous",
         "publish_forget",
         "publish_image",
         "publish_image_data",

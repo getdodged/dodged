@@ -31,6 +31,7 @@ fn page() -> PageForm {
         summary: "Строка 1\nСтрока 2".into(),
         genres: Vec::new(),
         require_seeding: false,
+        requirements: None,
     }
 }
 
@@ -84,6 +85,7 @@ fn the_form_goes_over_the_folder_file_and_a_declaration_brings_byoa() -> Result<
         summary: String::new(),
         genres: Vec::new(),
         require_seeding: false,
+        requirements: None,
     };
     let data_t = template(Some(json!({"requires": [DEPS]})), &data_form, 1, None)?;
     assert_eq!(data_t["requires"], json!([DEPS]));
@@ -131,6 +133,7 @@ fn packing_data_only_deps_v1_folder_requires_no_exe() -> Result<()> {
         summary: "Общие ресурсы".into(),
         genres: Vec::new(),
         require_seeding: false,
+        requirements: None,
     };
     let packed = pack(&root, &id, form, 1, None, &[dir.path().join("store")])?;
     assert!(packed.packed.is_some());
@@ -2188,6 +2191,7 @@ fn repack_a_ready_game_into_a_draft() -> Result<()> {
         summary: text(&base["page"]["summary"]),
         genres: Vec::new(),
         require_seeding: false,
+        requirements: None,
     };
     let started = std::time::Instant::now();
     let draft = pack(
@@ -2295,6 +2299,7 @@ fn testnet_p2_publishes_the_fixture_through_the_wizard() -> Result<()> {
         summary: "Собственный fixture-EXE тестов.\nОпубликован мастером публикации P2.".into(),
         genres: Vec::new(),
         require_seeding: false,
+        requirements: None,
     };
     let (id, _) = open_folder(&root, &game)?;
     pack(&root, &id, page, 1, None, &[root.join("store")])?;
@@ -3208,6 +3213,7 @@ fn own_game_draft_fills_title_and_cover_across_stores_and_preferences() -> Resul
                 summary: "Инди порт".into(),
                 genres: vec!["Порт".into()],
                 require_seeding: false,
+                requirements: None,
             }),
             images: PageImages {
                 cover: Some(cover_a),
@@ -3423,5 +3429,131 @@ fn unlaunched_favorites_stay_out_of_curator_picks_while_marks_and_own_games_pass
     assert!(prefs.launched.contains(&own_game.to_hex()));
     let own_col = list::status(&root, &prefs.favorites, &prefs.launched, &ids_of(&[]), -3, false);
     assert_eq!((own_col.picks, own_col.skipped_unlaunched), (1, 0));
+    Ok(())
+}
+
+/// System requirements: every built-in GPU/CPU/OS/RAM/API reference passes the
+/// spam filter, spam in requirements is rejected, and `reuse_previous` /
+/// `prefill_if_empty` copy metadata, requirements and images into a new build
+/// folder bound to the same record.
+#[test]
+fn system_requirements_filter_and_reuse_previous_across_build_folders() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().join("publish");
+    let store = dir.path().join("store");
+    let v1_folder = folder(&dir.path().join("v1"));
+    let v2_folder = folder(&dir.path().join("v2"));
+    let game = GameKey([0x5a; 32]);
+
+    // Every built-in hardware reference passes the spam filter.
+    for sample in [
+        "Windows 10 (64-bit)",
+        "Windows 11 (64-bit)",
+        "Windows 10 / 11 (64-bit)",
+        "Intel Core i3-8100 / AMD Ryzen 3 2200G",
+        "Intel Core i5-8400 / AMD Ryzen 5 2600",
+        "Intel Core i5-10400 / AMD Ryzen 5 3600",
+        "Intel Core i5-12400F / AMD Ryzen 5 5600",
+        "Intel Core i5-13400F / AMD Ryzen 5 7600",
+        "Intel Core i7-12700K / AMD Ryzen 7 5800X",
+        "Intel Core i7-13700K / AMD Ryzen 7 7800X3D",
+        "Встроенная графика (Intel UHD / AMD Vega)",
+        "NVIDIA GeForce GTX 1050 Ti / AMD Radeon RX 570",
+        "NVIDIA GeForce GTX 1060 (6 ГБ) / AMD Radeon RX 580",
+        "NVIDIA GeForce GTX 1660 Super / AMD Radeon RX 5600 XT",
+        "NVIDIA GeForce RTX 2060 / AMD Radeon RX 6600",
+        "NVIDIA GeForce RTX 3060 / AMD Radeon RX 6700 XT",
+        "NVIDIA GeForce RTX 4060 / AMD Radeon RX 7600",
+        "NVIDIA GeForce RTX 4070 / AMD Radeon RX 7800 XT",
+        "NVIDIA GeForce RTX 4080 / AMD Radeon RX 7900 XTX",
+        "Intel Arc B580",
+        "DirectX 11",
+        "DirectX 12",
+        "Vulkan",
+        "OpenGL 4.6",
+        "16 ГБ",
+        "25 ГБ SSD",
+    ] {
+        assert_eq!(crate::catalog::fails(sample), None, "false positive: {sample}");
+    }
+
+    // Spam in requirements is refused before packing.
+    let mut bad_page = page();
+    bad_page.requirements = Some(dodged_package::SystemRequirements {
+        minimum: Some(dodged_package::RequirementsTier {
+            gpu: Some("RTX 4060 · заходи на example.com".into()),
+            ..Default::default()
+        }),
+        recommended: None,
+    });
+    let err = format!("{:#}", template(None, &bad_page, 1, None).unwrap_err());
+    assert!(err.contains("системных требованиях (видеокарта)"), "{err}");
+
+    // Pack, bind, and stage release v1 with requirements and a cover image.
+    let (id1, _) = open_folder(&root, &v1_folder)?;
+    let mut cover_bytes =
+        b"RIFF\0\0\0\0WEBPVP8 \0\0\0\0\0\0\0\x9D\x01\x2A\x58\x02\x84\x03".to_vec();
+    cover_bytes.resize(64, 0x11);
+    let cover_ref = reference(&cover_bytes);
+    let img_dir = draft_dir(&root, &id1)?.join("images");
+    std::fs::create_dir_all(&img_dir)?;
+    std::fs::write(img_dir.join(hex::encode(cover_ref.blake3)), &cover_bytes)?;
+    update(&root, &id1, |d| {
+        d.images.cover = Some(cover_ref);
+        Ok(())
+    })?;
+
+    let reqs = dodged_package::SystemRequirements {
+        minimum: Some(dodged_package::RequirementsTier {
+            os: Some("Windows 10 (64-bit)".into()),
+            cpu: Some("Intel Core i5-10400 / AMD Ryzen 5 3600".into()),
+            ram: Some("8 ГБ".into()),
+            gpu: Some("NVIDIA GeForce GTX 1060 (6 ГБ) / AMD Radeon RX 580".into()),
+            directx: Some("DirectX 11".into()),
+            storage: Some("20 ГБ SSD".into()),
+            notes: None,
+        }),
+        recommended: Some(dodged_package::RequirementsTier {
+            ram: Some("16 ГБ".into()),
+            gpu: Some("NVIDIA GeForce RTX 3060 / AMD Radeon RX 6700 XT".into()),
+            ..Default::default()
+        }),
+    };
+    let mut form1 = page();
+    form1.title = "Космос".into();
+    form1.genres = vec!["Экшен".into()];
+    form1.requirements = Some(reqs.clone());
+    pack(&root, &id1, form1.clone(), 1, None, &[store.clone()])?;
+    bind(&root, &id1, game)?;
+    let manifest1 = stage(&root, &id1, &store, None)?;
+
+    // New build folder v2 bound to the same record pre-fills everything cleanly.
+    let (id2, _) = open_folder(&root, &v2_folder)?;
+    bind(&root, &id2, game)?;
+    let filled = prefill_if_empty(&root, &id2, Some(manifest1), &[store.clone()])?;
+    assert_eq!(filled.page.as_ref().unwrap().title, "Космос");
+    assert_eq!(filled.page.as_ref().unwrap().requirements, Some(reqs.clone()));
+    assert_eq!(filled.images.cover, Some(cover_ref));
+    assert!(draft_dir(&root, &id2)?
+        .join("images")
+        .join(hex::encode(cover_ref.blake3))
+        .is_file());
+
+    // Selective reuse: changing title & requirements, then reverting only requirements keeps the new title.
+    update(&root, &id2, |d| {
+        let p = d.page.as_mut().unwrap();
+        p.title = "Космос 2".into();
+        p.requirements = None;
+        Ok(())
+    })?;
+    let partial = reuse_previous(
+        &root,
+        &id2,
+        Some(manifest1),
+        &[store.clone()],
+        ReuseScope::Requirements,
+    )?;
+    assert_eq!(partial.page.as_ref().unwrap().title, "Космос 2");
+    assert_eq!(partial.page.as_ref().unwrap().requirements, Some(reqs));
     Ok(())
 }

@@ -12,7 +12,9 @@ use anyhow::{ensure, Context, Result};
 use dodged_net::package::{
     author_blocks, author_content, author_game_sources, launcher_sources, Authored, Previous,
 };
-use dodged_package::{Content, Hash, ObjectRef, Product, BYOA, DEPS, NATIVE_WINDOWS_X64};
+use dodged_package::{
+    Content, Hash, Manifest, ObjectRef, Product, SystemRequirements, BYOA, DEPS, NATIVE_WINDOWS_X64,
+};
 use dodged_sdk_proto::ids::GameKey;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -35,6 +37,9 @@ pub struct PageForm {
     /// on (or hold VIP) to download and run this release.
     #[serde(default)]
     pub require_seeding: bool,
+    /// Optional system requirements (`page.requirements`, protocol §4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requirements: Option<SystemRequirements>,
 }
 
 /// The drafts a packing, a registering, a publishing or a forgetting works
@@ -95,6 +100,32 @@ impl PageImages {
         let one = [&self.cover, &self.header, &self.hero];
         one.into_iter().flatten().chain(&self.screenshots)
     }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.cover.is_none()
+            && self.header.is_none()
+            && self.hero.is_none()
+            && self.screenshots.is_empty()
+    }
+}
+
+/// Which parts of the previous release of this record to copy into the draft.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub enum ReuseScope {
+    All,
+    Info,
+    Images,
+    Requirements,
+}
+
+/// Metadata and image references of the record's previous release on this PC.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct PreviousRelease {
+    pub(super) page: PageForm,
+    pub(super) images: PageImages,
+    pub(super) source_draft: Option<String>,
+    pub(super) has_images: bool,
 }
 
 /// One change of the pictures of the form. A picture comes from the window
@@ -199,6 +230,10 @@ pub(super) struct Draft {
     /// so large games never pack onto `C:`; `None` keeps `packs/` inside the draft folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) packs_library: Option<PathBuf>,
+    /// Approximate byte size of `folder` when opened (updated from `packed.bytes`),
+    /// shown as a storage hint when filling system requirements.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) folder_bytes: Option<u64>,
     /// A curator's list: the draft has no folder, its form is the list
     /// (`list`).
     #[serde(default)]
@@ -426,15 +461,47 @@ pub(super) fn set_source(root: &Path, id: &str, folder: Option<&Path>) -> Result
     })
 }
 
+/// Fast metadata-only sum of file sizes in `folder` (bounded by entry count
+/// so opening huge trees stays instant).
+fn measure_folder(folder: &Path) -> Option<u64> {
+    const LIMIT: usize = 50_000;
+    let mut total = 0u64;
+    let mut seen = 0usize;
+    let mut stack = vec![folder.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            seen += 1;
+            if seen > LIMIT {
+                return Some(total);
+            }
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            if kind.is_dir() {
+                stack.push(entry.path());
+            } else if kind.is_file() {
+                if let Ok(meta) = entry.metadata() {
+                    total = total.saturating_add(meta.len());
+                }
+            }
+        }
+    }
+    Some(total)
+}
+
 /// The draft of `folder`, a new one or the one kept from before.
 pub(super) fn open_folder(root: &Path, folder: &Path) -> Result<(String, Draft)> {
     let folder = folder.canonicalize().context("папка игры недоступна")?;
     ensure!(folder.is_dir(), "выберите папку игры");
     let id = draft_id(&folder);
-    let draft = load(root, &id).unwrap_or_else(|_| Draft {
-        folder,
+    let mut draft = load(root, &id).unwrap_or_else(|_| Draft {
+        folder: folder.clone(),
         ..Draft::default()
     });
+    draft.folder_bytes = measure_folder(&folder);
     save(root, &id, &draft)?;
     Ok((id, draft))
 }
@@ -601,6 +668,13 @@ pub(super) fn template(
     if !page.genres.is_empty() {
         root["page"]["genres"] = page.genres.clone().into();
     }
+    if let Some(requirements) = page
+        .requirements
+        .as_ref()
+        .and_then(SystemRequirements::cleaned)
+    {
+        root["page"]["requirements"] = serde_json::to_value(requirements)?;
+    }
     if data_only {
         if let Some(payload) = root["payload"].as_object_mut() {
             payload.remove("entrypoint");
@@ -656,7 +730,13 @@ fn page_text_passes(page: &Value) -> Result<()> {
         ]
         .map(|(place, field)| (place, text(&source[field])))
     });
+    let requirements_hit = page
+        .get("requirements")
+        .filter(|value| !value.is_null())
+        .and_then(|value| serde_json::from_value::<SystemRequirements>(value.clone()).ok())
+        .and_then(|req| crate::catalog::requirements_refused(&req));
     let found = crate::catalog::refused(&text(&page["title"]), &text(&page["summary"]), &genres)
+        .or(requirements_hit)
         .or_else(|| credits.find_map(|(place, text)| Some((place, crate::catalog::fails(&text)?))));
     let Some((place, reason)) = found else {
         return Ok(());
@@ -1161,6 +1241,7 @@ fn keep_packed(
             }
         }
         draft.page = Some(page);
+        draft.folder_bytes = Some(packed.bytes);
         draft.packed = Some(packed);
         draft.packs_library = packs_library;
         draft.manifest = None;
@@ -1220,6 +1301,319 @@ pub(super) fn bind(root: &Path, id: &str, game: GameKey) -> Result<Draft> {
         draft.registering = None;
         Ok(draft.clone())
     })
+}
+
+fn page_from_manifest(manifest: &Manifest) -> (PageForm, PageImages) {
+    let page = &manifest.page;
+    let form = PageForm {
+        title: page.title.clone(),
+        entrypoint: manifest
+            .game()
+            .and_then(|g| g.entrypoint.clone())
+            .unwrap_or_default(),
+        summary: page.summary.clone(),
+        genres: page.genres.clone(),
+        require_seeding: manifest.require_seeding(),
+        requirements: page.requirements.as_ref().and_then(SystemRequirements::cleaned),
+    };
+    let images = PageImages {
+        cover: page.cover,
+        header: page.header,
+        hero: page.hero,
+        screenshots: page
+            .screenshots
+            .iter()
+            .take(crate::catalog::PAGE_SCREENSHOTS)
+            .copied()
+            .collect(),
+    };
+    (form, images)
+}
+
+fn read_verified_object(
+    stores: &[PathBuf],
+    root: &Path,
+    preferred_draft: Option<&str>,
+    object: &ObjectRef,
+    max: u64,
+) -> Option<Vec<u8>> {
+    if object.size == 0 || object.size > max {
+        return None;
+    }
+    let matches = |bytes: &[u8]| {
+        bytes.len() as u64 == object.size && blake3::hash(bytes).as_bytes() == &object.blake3
+    };
+    let oid = dodged_net::ObjectId::from_bytes(object.blake3);
+    for store in stores {
+        let path = dodged_net::sealed_object_path(store, oid);
+        if let Ok(bytes) = read_json(&path, object.size) {
+            if matches(&bytes) {
+                return Some(bytes);
+            }
+        }
+    }
+    if let Some(source_id) = preferred_draft {
+        if let Ok(path) = image_path(root, source_id, &object.blake3) {
+            if let Ok(bytes) = read_json(&path, object.size) {
+                if matches(&bytes) {
+                    return Some(bytes);
+                }
+            }
+        }
+    }
+    for (other_id, other) in all(root) {
+        if other.list.is_some() {
+            continue;
+        }
+        if other.images.all().any(|img| img == object) {
+            if let Ok(path) = image_path(root, &other_id, &object.blake3) {
+                if let Ok(bytes) = read_json(&path, object.size) {
+                    if matches(&bytes) {
+                        return Some(bytes);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn manifest_from_stores(stores: &[PathBuf], hash: &Hash, game: GameKey) -> Option<Manifest> {
+    let oid = dodged_net::ObjectId::from_bytes(*hash);
+    for store in stores {
+        let path = dodged_net::sealed_object_path(store, oid);
+        let Ok(bytes) = read_json(&path, dodged_package::MAX_MANIFEST_BYTES) else {
+            continue;
+        };
+        let Ok(manifest) = Manifest::decode_verified(hash, &bytes) else {
+            continue;
+        };
+        if manifest.kind == dodged_package::Kind::Game && manifest.check_record(&game.0).is_ok() {
+            return Some(manifest);
+        }
+    }
+    None
+}
+
+/// Previous published (or sibling-draft) page metadata and images of the
+/// record bound to `draft`, read from local `stores` or local drafts.
+pub(super) fn previous_release(
+    root: &Path,
+    id: &str,
+    draft: &Draft,
+    current_manifest: Option<Hash>,
+    stores: &[PathBuf],
+) -> Option<PreviousRelease> {
+    if draft.list.is_some() || launcher(draft) {
+        return None;
+    }
+    let game = draft.game_key?;
+    let mut found: Option<(PageForm, PageImages, Option<String>)> = None;
+    if let Some(hash) = current_manifest {
+        if let Some(manifest) = manifest_from_stores(stores, &hash, game) {
+            let (page, images) = page_from_manifest(&manifest);
+            found = Some((page, images, None));
+        }
+    }
+    if found.is_none() {
+        let mut best: Option<(
+            (bool, bool, Option<std::time::SystemTime>),
+            String,
+            Draft,
+            Option<Manifest>,
+        )> = None;
+        for (other_id, other) in all(root) {
+            if other.list.is_some() || launcher(&other) || other.game_key != Some(game) {
+                continue;
+            }
+            let Ok(dir) = draft_dir(root, &other_id) else {
+                continue;
+            };
+            let manifest_path = dir.join("manifest.json");
+            let manifest = read_json(&manifest_path, dodged_package::MAX_MANIFEST_BYTES)
+                .ok()
+                .and_then(|bytes| Manifest::decode(&bytes).ok())
+                .filter(|m| m.kind == dodged_package::Kind::Game && m.check_record(&game.0).is_ok());
+            // For the same draft, only a committed manifest counts as a previous release.
+            if other_id == id && manifest.is_none() {
+                continue;
+            }
+            if manifest.is_none() && other.page.is_none() && other.images.is_empty() {
+                continue;
+            }
+            let staged = other.staged.is_some() && other.staged == other.manifest;
+            let mtime = std::fs::metadata(&manifest_path)
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .or_else(|| {
+                    std::fs::metadata(dir.join("draft.json"))
+                        .ok()
+                        .and_then(|m| m.modified().ok())
+                });
+            let rank = (staged, manifest.is_some(), mtime);
+            if best.as_ref().is_none_or(|(prev, _, _, _)| rank > *prev) {
+                best = Some((rank, other_id, other, manifest));
+            }
+        }
+        if let Some((_, other_id, other, manifest)) = best {
+            let (page, images) = match manifest {
+                Some(m) => page_from_manifest(&m),
+                None => (other.page.unwrap_or_default(), other.images),
+            };
+            found = Some((page, images, Some(other_id)));
+        }
+    }
+    let (page, images, source_draft) = found?;
+    let has_images = images.all().all(|img| {
+        read_verified_object(
+            stores,
+            root,
+            source_draft.as_deref(),
+            img,
+            dodged_package::MAX_IMAGE_BYTES,
+        )
+        .is_some()
+    });
+    Some(PreviousRelease {
+        page,
+        images,
+        source_draft,
+        has_images,
+    })
+}
+
+fn resolve_entrypoint(folder: &Path, current: &str, previous: &str) -> String {
+    let exists = |rel: &str| {
+        !rel.trim().is_empty()
+            && rel
+                .split('/')
+                .fold(folder.to_path_buf(), |p, part| p.join(part))
+                .is_file()
+    };
+    if exists(previous) {
+        return previous.to_owned();
+    }
+    if exists(current) {
+        return current.to_owned();
+    }
+    super::view::executables(folder)
+        .1
+        .unwrap_or_else(|| current.to_owned())
+}
+
+/// Copies the requested slice of the record's previous release (`All`, `Info`,
+/// `Images`, or `Requirements`) into draft `id`, including verified image files
+/// copied from local `stores` or a sibling draft.
+pub(super) fn reuse_previous(
+    root: &Path,
+    id: &str,
+    current_manifest: Option<Hash>,
+    stores: &[PathBuf],
+    scope: ReuseScope,
+) -> Result<Draft> {
+    let draft = load(root, id)?;
+    let prev = previous_release(root, id, &draft, current_manifest, stores)
+        .context("данные прошлого релиза не найдены на этом компьютере")?;
+    let copy_images = matches!(scope, ReuseScope::All | ReuseScope::Images);
+    let mut copied_images = PageImages::default();
+    if copy_images {
+        let copy_one = |img: ObjectRef| -> Result<Option<ObjectRef>> {
+            let Some(bytes) = read_verified_object(
+                stores,
+                root,
+                prev.source_draft.as_deref(),
+                &img,
+                dodged_package::MAX_IMAGE_BYTES,
+            ) else {
+                return Ok(None);
+            };
+            let dest = image_path(root, id, &img.blake3)?;
+            std::fs::create_dir_all(dest.parent().context("папка картинок")?)?;
+            dodged_package::replace_file(&dest, &bytes)?;
+            Ok(Some(img))
+        };
+        if let Some(cover) = prev.images.cover {
+            copied_images.cover = copy_one(cover)?;
+        }
+        if let Some(header) = prev.images.header {
+            copied_images.header = copy_one(header)?;
+        }
+        if let Some(hero) = prev.images.hero {
+            copied_images.hero = copy_one(hero)?;
+        }
+        for shot in &prev.images.screenshots {
+            if let Some(kept) = copy_one(*shot)? {
+                copied_images.screenshots.push(kept);
+            }
+        }
+    }
+    let (before_images, next) = update(root, id, |draft| {
+        let before_images = draft.images.clone();
+        let mut page = draft.page.clone().unwrap_or_default();
+        match scope {
+            ReuseScope::All => {
+                let entrypoint = resolve_entrypoint(&draft.folder, &page.entrypoint, &prev.page.entrypoint);
+                page = PageForm {
+                    entrypoint,
+                    ..prev.page.clone()
+                };
+                draft.images = copied_images.clone();
+            }
+            ReuseScope::Info => {
+                let entrypoint = resolve_entrypoint(&draft.folder, &page.entrypoint, &prev.page.entrypoint);
+                page.title = prev.page.title.clone();
+                page.entrypoint = entrypoint;
+                page.summary = prev.page.summary.clone();
+                page.genres = prev.page.genres.clone();
+                page.require_seeding = prev.page.require_seeding;
+            }
+            ReuseScope::Requirements => {
+                page.requirements = prev.page.requirements.clone();
+            }
+            ReuseScope::Images => {
+                draft.images = copied_images.clone();
+            }
+        }
+        draft.page = Some(page);
+        draft.packed = None;
+        draft.manifest = None;
+        draft.staged = None;
+        Ok((before_images, draft.clone()))
+    })?;
+    if copy_images {
+        for gone in before_images
+            .all()
+            .filter(|old| next.images.all().all(|kept| kept.blake3 != old.blake3))
+        {
+            if let Ok(path) = image_path(root, id, &gone.blake3) {
+                let _ = std::fs::remove_file(path);
+            }
+        }
+    }
+    Ok(next)
+}
+
+/// When a fresh empty draft is bound to an existing record, pre-fills its page
+/// and images from the record's previous release if available locally.
+pub(super) fn prefill_if_empty(
+    root: &Path,
+    id: &str,
+    current_manifest: Option<Hash>,
+    stores: &[PathBuf],
+) -> Result<Draft> {
+    let draft = load(root, id)?;
+    let blank_page = draft.page.as_ref().is_none_or(|p| {
+        p.title.trim().is_empty()
+            && p.summary.trim().is_empty()
+            && p.genres.is_empty()
+            && p.requirements.is_none()
+    });
+    if blank_page && draft.images.is_empty() {
+        if let Ok(filled) = reuse_previous(root, id, current_manifest, stores, ReuseScope::All) {
+            return Ok(filled);
+        }
+    }
+    Ok(draft)
 }
 
 /// Puts the package of the draft into `store` (the role's PackStore); a pack
@@ -1330,6 +1724,7 @@ mod text_filter_tests {
             summary: summary.into(),
             genres: Vec::new(),
             require_seeding: false,
+            requirements: None,
         }
     }
 
@@ -1498,6 +1893,7 @@ mod image_tests {
             summary: String::new(),
             genres: Vec::new(),
             require_seeding: false,
+            requirements: None,
         }
     }
 

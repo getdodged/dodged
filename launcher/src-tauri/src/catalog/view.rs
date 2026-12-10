@@ -6,7 +6,7 @@ use super::rules::{
     copies, fresh_numbers, most_common, showcase, Facts, Mark, Subscribed, FRESH_WINDOW,
     UNACCEPTABLE,
 };
-use super::text::{fails, nameless, text_shown, PageText, HIDDEN};
+use super::text::{fails, nameless, requirements_shown, text_shown, PageText, HIDDEN};
 use super::{Catalog, Showcase};
 use dodged_sdk_proto::ids::GameKey;
 use dodged_sdk_proto::text::squeeze;
@@ -676,6 +676,9 @@ pub struct PageView {
     /// Records declared in `payload.uses` (`deps/1`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     uses: Vec<GameKey>,
+    /// System requirements of the verified page, passed through the text filter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    requirements: Option<dodged_package::SystemRequirements>,
 }
 
 pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
@@ -686,6 +689,15 @@ pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
     let page = card.and_then(|c| c.manifest.as_ref()).map(|m| &m.page);
     let shots = page.map(|p| p.screenshots.as_slice()).unwrap_or_default();
     let verdict = catalog.verdict_of(key, card.and_then(|c| c.root.as_ref()));
+    let hidden_text = catalog
+        .game_view(key, None, &BTreeMap::new(), &VerdictIndex::default())
+        .hidden_text;
+    let requirements = if hidden_text.is_some() {
+        None
+    } else {
+        page.and_then(|p| p.requirements.as_ref())
+            .and_then(requirements_shown)
+    };
     PageView {
         link: dodged_sdk_proto::ids::link(crate::ton_reads::family().network_id, &key),
         game_id: card.and_then(|c| c.game_id),
@@ -698,9 +710,7 @@ pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
         marks: verdict.marks,
         release_id: release.map(|(id, _)| id),
         activation_at: release.map(|(_, at)| at),
-        hidden_text: catalog
-            .game_view(key, None, &BTreeMap::new(), &VerdictIndex::default())
-            .hidden_text,
+        hidden_text,
         cover: page.and_then(|p| p.cover).map(ObjectView::from),
         header: page.and_then(|p| p.header).map(ObjectView::from),
         hero: page.and_then(|p| p.hero).map(ObjectView::from),
@@ -723,5 +733,6 @@ pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
             .and_then(|c| c.manifest.as_ref())
             .map(|m| m.uses().iter().copied().map(GameKey).collect())
             .unwrap_or_default(),
+        requirements,
     }
 }

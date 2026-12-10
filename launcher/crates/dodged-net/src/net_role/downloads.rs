@@ -5,7 +5,7 @@
 //! or its request id reused) never reports.
 
 use std::{
-    collections::{BTreeSet, HashMap, VecDeque},
+    collections::{BTreeSet, HashMap, HashSet, VecDeque},
     io::{self, BufWriter, Write},
     net::{Ipv4Addr, Ipv6Addr, SocketAddr},
     sync::{Arc, Mutex},
@@ -25,7 +25,7 @@ use iroh::EndpointId;
 
 use crate::{
     candidates::{Candidates, FALLBACK_AFTER},
-    pack_swarm::{AllProvidersFailed, ACTIVE_CANDIDATES},
+    pack_swarm::{AllProvidersFailed, ACTIVE_CANDIDATES, DEFAULT_PIECE_SIZE},
     Credit, DirectPeer, NoProgress, ObjectId, PackStore, PackSwarmDownloader, PackSwarmProgress,
     PackSwarmReport, Provider, ServeController,
 };
@@ -221,7 +221,7 @@ fn send_credit(
     if delivered.is_empty() {
         return Ok(());
     }
-    if let Err(error) = candidates.save() {
+    if let Err(error) = candidates.save_if_due(Duration::from_secs(10)) {
         eprintln!("net role: provider cache not saved: {error}");
     }
     let providers = delivered
@@ -350,7 +350,7 @@ async fn wait_for_active_hash(
                         task_id: tokio::task::try_id(),
                         object,
                         size: snap.status.size,
-                        piece_count: snap.status.size.div_ceil(1024 * 1024),
+                        piece_count: snap.status.size.div_ceil(DEFAULT_PIECE_SIZE),
                         verified_bytes: snap.status.verified_bytes,
                         downloaded_bytes: 0,
                         providers_used: 1,
@@ -369,10 +369,15 @@ async fn wait_for_active_hash(
 }
 
 /// The downloads of the role. A download is in exactly one place: it waits
-/// for a source (`waiting`), is to run now (`ready`), or has a round in
-/// flight (`rounds`); a round holds its task, so neither is without the
-/// other.
+/// for a free download slot (`queued`), waits for a source (`waiting`), is to
+/// run now (`ready`), or has a round in flight (`rounds`); a round holds its
+/// task, so neither is without the other.
 pub(super) struct Downloads {
+    /// Downloads admitted by IPC waiting for one of the [`PARALLEL_DOWNLOADS`]
+    /// active slots, stored in FIFO order so large multi-pack queues do not
+    /// spawn thousands of parked tasks or tick patience timers while queued.
+    queued: VecDeque<DownloadSpec>,
+    queued_ids: HashSet<u64>,
     /// Downloads nobody could be asked for yet: what a search finds starts
     /// them.
     waiting: HashMap<u64, DownloadSpec>,
@@ -383,8 +388,6 @@ pub(super) struct Downloads {
     /// The searches of release roots in flight.
     searches: HashMap<[u8; 32], JoinHandle<()>>,
     candidates: Candidates,
-    /// [`PARALLEL_DOWNLOADS`] rounds download at once.
-    slots: Arc<tokio::sync::Semaphore>,
     /// Active primary downloads keyed by object hash for deduplication.
     active_hashes: ActiveHashes,
     /// A round without verified bytes for this long searches again; a
@@ -401,12 +404,13 @@ impl Downloads {
         let (progress, progress_rx) = channel(64);
         let (found, found_rx) = channel(64);
         let downloads = Self {
+            queued: VecDeque::new(),
+            queued_ids: HashSet::new(),
             waiting: HashMap::new(),
             ready: VecDeque::new(),
             rounds: HashMap::new(),
             searches: HashMap::new(),
             candidates: Candidates::default(),
-            slots: Arc::new(tokio::sync::Semaphore::new(PARALLEL_DOWNLOADS)),
             active_hashes: Arc::default(),
             no_progress_after,
             finished,
@@ -423,18 +427,80 @@ impl Downloads {
 
     /// Whether some download is not finished: the role reports its status.
     pub(super) fn busy(&self) -> bool {
-        !self.rounds.is_empty() || !self.waiting.is_empty()
+        !self.rounds.is_empty()
+            || !self.waiting.is_empty()
+            || !self.ready.is_empty()
+            || !self.queued.is_empty()
     }
 
     /// Whether what the searches find is wanted: [`Self::take_sources`] is
     /// called while it is.
     pub(super) fn sourcing(&self) -> bool {
-        !self.waiting.is_empty() || !self.rounds.is_empty() || !self.searches.is_empty()
+        !self.waiting.is_empty()
+            || !self.rounds.is_empty()
+            || !self.searches.is_empty()
+            || !self.queued.is_empty()
+    }
+
+    /// Flushes `providers.json` if modified since the last write.
+    pub(super) fn save_candidates(&mut self) {
+        if let Err(error) = self.candidates.save() {
+            eprintln!("net role: provider cache not saved: {error}");
+        }
+    }
+
+    fn is_hash_active(&self, hash: &[u8; 32]) -> bool {
+        self.rounds.values().any(|round| round.spec.hash == *hash)
+            || self
+                .active_hashes
+                .lock()
+                .ok()
+                .is_some_and(|map| map.contains_key(hash))
+    }
+
+    fn active_primary_slots(&self) -> usize {
+        let mut hashes = HashSet::with_capacity(self.rounds.len());
+        for round in self.rounds.values() {
+            hashes.insert(round.spec.hash);
+        }
+        hashes.len()
+    }
+
+    fn has_request(&self, request_id: u64) -> bool {
+        self.rounds.contains_key(&request_id)
+            || self.waiting.contains_key(&request_id)
+            || self.queued_ids.contains(&request_id)
+            || self.ready.iter().any(|spec| spec.request_id == request_id)
+    }
+
+    fn pop_next_queued(&mut self) -> Option<DownloadSpec> {
+        if self.waiting.is_empty() {
+            let spec = self.queued.pop_front()?;
+            self.queued_ids.remove(&spec.request_id);
+            return Some(spec);
+        }
+        let pos = self.queued.iter().position(|spec| {
+            !spec.peers.is_empty()
+                || spec.roots.is_empty()
+                || !self
+                    .waiting
+                    .values()
+                    .any(|w| w.roots.first() == spec.roots.first())
+        })?;
+        let spec = self.queued.remove(pos)?;
+        self.queued_ids.remove(&spec.request_id);
+        Some(spec)
     }
 
     /// The next download to [`Self::start`] now.
     pub(super) fn next_ready(&mut self) -> Option<DownloadSpec> {
-        self.ready.pop_front()
+        if self.active_primary_slots() >= PARALLEL_DOWNLOADS {
+            return None;
+        }
+        if let Some(spec) = self.ready.pop_front() {
+            return Some(spec);
+        }
+        self.pop_next_queued()
     }
 
     /// A new role session, after [`Self::abort_all`] ended the downloads of
@@ -463,8 +529,7 @@ impl Downloads {
         if let Err(error) = spec.validate() {
             return send_error(output, Fault::BadRequest, &error);
         }
-        if self.rounds.contains_key(&spec.request_id) || self.waiting.contains_key(&spec.request_id)
-        {
+        if self.has_request(spec.request_id) {
             return send_error(output, Fault::DownloadIdActive, &spec.request_id);
         }
         let Some(active) = session else {
@@ -481,6 +546,23 @@ impl Downloads {
             Ok(peers) => peers,
             Err(error) => return send_error(output, Fault::BadRequest, &error),
         };
+        // Defer non-local downloads when all parallel slots are busy or another
+        // download for the same root is already waiting on DHT discovery, so
+        // large releases do not spawn thousands of idle tasks or burn patience.
+        let same_root_waiting = !spec.roots.is_empty()
+            && spec.peers.is_empty()
+            && self
+                .waiting
+                .values()
+                .any(|w| w.roots.first() == spec.roots.first());
+        if !local_complete
+            && !self.is_hash_active(&spec.hash)
+            && (self.active_primary_slots() >= PARALLEL_DOWNLOADS || same_root_waiting)
+        {
+            self.queued_ids.insert(spec.request_id);
+            self.queued.push_back(spec);
+            return Ok(());
+        }
         // Every download searches the roots of its release (policy §5),
         // also when the session knows providers (V4, K1-05); the
         // downloads of one release share a search, which hands over
@@ -546,6 +628,7 @@ impl Downloads {
             Ok(downloader) => downloader
                 .with_peer_health(active.health.clone())
                 .with_connection_pool(active.pool.clone())
+                .with_peer_budget(active.budget.clone())
                 .with_progress_sender(self.progress.clone())
                 .with_progress_request_id(spec.request_id)
                 .with_receive_limit(receive.clone())
@@ -583,7 +666,6 @@ impl Downloads {
         let progress_tx = self.progress.clone();
         let active_hashes = self.active_hashes.clone();
         let (endpoint, store) = (active.invisible.endpoint().clone(), active.store.clone());
-        let slots = self.slots.clone();
         let (credit, asked) = (downloader.credit(), sources.clone());
         let round = spec.clone();
         let task = tokio::spawn(async move {
@@ -594,7 +676,7 @@ impl Downloads {
                         break anyhow::Ok(PackSwarmReport {
                             object,
                             size: status.size,
-                            piece_count: status.size.div_ceil(1024 * 1024),
+                            piece_count: status.size.div_ceil(DEFAULT_PIECE_SIZE),
                             bytes: status.size,
                             downloaded_bytes: 0,
                             providers_used: 0,
@@ -629,7 +711,6 @@ impl Downloads {
                         .await;
                     }
                     Ok(_claim) => {
-                        let _slot = slots.acquire_owned().await;
                         break async {
                             // No source told the size: a failure of the sources.
                             let size = crate::object_size(
@@ -661,7 +742,8 @@ impl Downloads {
                                                         task_id: tokio::task::try_id(),
                                                         object,
                                                         size,
-                                                        piece_count: size.div_ceil(1024 * 1024),
+                                                        piece_count: size
+                                                            .div_ceil(DEFAULT_PIECE_SIZE),
                                                         verified_bytes: status.verified_bytes,
                                                         downloaded_bytes: 0,
                                                         providers_used: usize::from(peer_count),
@@ -718,7 +800,7 @@ impl Downloads {
             return Ok(());
         };
         if let Ok(report) = &finished.result {
-            meter.advance(request_id, report.bytes, report.downloaded_bytes, false);
+            meter.advance(request_id, report.bytes, report.downloaded_bytes);
         }
         meter.verified.remove(&request_id);
         // A round that ended without the object for its sources
@@ -761,7 +843,6 @@ impl Downloads {
             progress.request_id,
             progress.verified_bytes,
             progress.downloaded_bytes,
-            progress.downloaded_bytes > 0,
         ) {
             send_download_progress(output, progress)?;
         }
@@ -787,11 +868,20 @@ impl Downloads {
         meter: &mut RateMeter,
     ) -> anyhow::Result<()> {
         // The next download of a stopped search's root searches again.
-        let (waiting, rounds, candidates) = (&self.waiting, &self.rounds, &mut self.candidates);
+        let (waiting, rounds, ready, queued, candidates) = (
+            &self.waiting,
+            &self.rounds,
+            &self.ready,
+            &self.queued,
+            &mut self.candidates,
+        );
         self.searches.retain(|root, search| {
-            let specs = waiting
+            let specs = rounds
                 .values()
-                .chain(rounds.values().map(|round| &round.spec));
+                .map(|round| &round.spec)
+                .chain(waiting.values())
+                .chain(ready.iter())
+                .chain(queued.iter());
             let wanted = specs.into_iter().any(|spec| spec.roots.contains(root));
             if !wanted {
                 search.abort();
@@ -833,9 +923,12 @@ impl Downloads {
             send_credit(output, &mut self.candidates, &round.spec, &round.credit)?;
             self.ready.push_back(round.spec);
         }
-        // A download that waits for a source looks again.
-        self.ready
-            .extend(self.waiting.drain().map(|(_, spec)| spec));
+        // A download that waits for a source looks again once a slot is free,
+        // so waiting downloads do not sit trapped in `ready` while patience ticks.
+        if self.active_primary_slots() < PARALLEL_DOWNLOADS {
+            self.ready
+                .extend(self.waiting.drain().map(|(_, spec)| spec));
+        }
         Ok(())
     }
 
@@ -848,16 +941,30 @@ impl Downloads {
         meter: &mut RateMeter,
         request_id: u64,
     ) -> anyhow::Result<()> {
-        let (spec, credit) = match (
-            self.rounds.remove(&request_id),
-            self.waiting.remove(&request_id),
-        ) {
-            (Some(round), _) => {
-                round.task.abort();
-                (round.spec, Some(round.credit))
-            }
-            (None, Some(spec)) => (spec, None),
-            (None, None) => return Ok(()),
+        let ready_spec = self
+            .ready
+            .iter()
+            .position(|spec| spec.request_id == request_id)
+            .and_then(|pos| self.ready.remove(pos));
+        let (spec, credit) = if let Some(round) = self.rounds.remove(&request_id) {
+            round.task.abort();
+            (round.spec, Some(round.credit))
+        } else if let Some(spec) = self.waiting.remove(&request_id) {
+            (spec, None)
+        } else if let Some(spec) = ready_spec {
+            (spec, None)
+        } else if self.queued_ids.remove(&request_id) {
+            let Some(spec) = self
+                .queued
+                .iter()
+                .position(|spec| spec.request_id == request_id)
+                .and_then(|pos| self.queued.remove(pos))
+            else {
+                return Ok(());
+            };
+            (spec, None)
+        } else {
+            return Ok(());
         };
         meter.verified.remove(&request_id);
         self.candidates.finish(request_id);
@@ -879,9 +986,15 @@ impl Downloads {
         for round in self.rounds.values() {
             round.task.abort();
         }
-        // Downloads waiting for a source or a new round have no task.
-        let idle = self.waiting.drain().map(|(_, spec)| spec);
-        for spec in idle.chain(self.ready.drain(..)) {
+        // Downloads waiting for a source, a slot, or a new round have no task.
+        self.queued_ids.clear();
+        let idle = self
+            .waiting
+            .drain()
+            .map(|(_, spec)| spec)
+            .chain(self.ready.drain(..))
+            .chain(self.queued.drain(..));
+        for spec in idle {
             send_download_failed(output, spec.request_id, spec.hash, reason)?;
         }
         for (request_id, round) in std::mem::take(&mut self.rounds) {
@@ -891,6 +1004,7 @@ impl Downloads {
         for (_, search) in self.searches.drain() {
             search.abort();
         }
+        self.save_candidates();
         Ok(())
     }
 

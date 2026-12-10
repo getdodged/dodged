@@ -16,18 +16,21 @@ fn download_progress_is_rate_limited() {
 }
 
 #[test]
-fn rate_meter_advance_excludes_local_reuse_and_flushes_unthrottled() {
+fn rate_meter_advance_excludes_local_reuse_and_throttles_cadence() {
     let mut meter = RateMeter::default();
     // 500 KiB already came from local base reuse; only 128 KiB crossed the wire.
-    assert!(meter.advance(7, 640 * 1024, 128 * 1024, true));
+    assert!(meter.advance(7, 640 * 1024, 128 * 1024));
     assert_eq!(meter.received, 128 * 1024);
     assert_eq!(meter.verified[&7].0, 640 * 1024);
 
-    // Within 250 ms throttled updates are dropped, while unthrottled flushes win.
-    assert!(!meter.advance(7, 650 * 1024, 138 * 1024, true));
+    // Within 250 ms updates are throttled (including local-only progress), while bytes still count.
+    assert!(!meter.advance(7, 650 * 1024, 138 * 1024));
     assert_eq!(meter.received, 138 * 1024);
-    assert!(meter.advance(7, 700 * 1024, 188 * 1024, false));
-    assert_eq!(meter.received, 188 * 1024);
+    assert!(!meter.advance(7, 700 * 1024, 0));
+    assert_eq!(meter.received, 138 * 1024);
+    meter.verified.get_mut(&7).unwrap().1 = Some(Instant::now() - PROGRESS_INTERVAL);
+    assert!(meter.advance(7, 720 * 1024, 158 * 1024));
+    assert_eq!(meter.received, 158 * 1024);
 }
 
 /// Policy §5: while a game runs downloads get half the limit; after it exits the

@@ -1318,7 +1318,7 @@ test("a TON catalog game is listed and downloads by its GameKey", async ({
   const row = page.locator(".network-download-row");
   await expect(row).toHaveCount(1);
   await expect(row).toContainText("Сигнал");
-  await expect(row).toContainText("1 раздающий");
+  await expect(row).not.toContainText("раздающ");
   await expect(row).not.toContainText("пир");
   await row.getByRole("button", { name: "Отменить" }).click();
   await expect(row).toContainText("Ошибка");

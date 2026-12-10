@@ -226,3 +226,66 @@ async fn fake(size: u64, corrupt: bool) -> Result<(Router, Arc<AtomicUsize>)> {
         .spawn();
     Ok((router, gets))
 }
+
+#[test]
+fn peer_budget_coalesces_limit_bursts_and_recovers_via_aimd() {
+    let budget = Arc::new(PeerBudget::default());
+    let peer = SecretKey::from_bytes(&[7; 32]).public();
+    let now = Instant::now();
+
+    // Acquire 4 initial permits, then simulate a same-RTT burst where 2 are
+    // refused with `ERR_LIMIT` while 2 remain in flight: cap settles at 2
+    // without entering cooldown or collapsing to 1.
+    let (p1, _e1) = budget
+        .try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, now)
+        .expect("slot 1");
+    let (p2, _e2) = budget
+        .try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, now)
+        .expect("slot 2");
+    let (p3, e3) = budget
+        .try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, now)
+        .expect("slot 3");
+    let (p4, e4) = budget
+        .try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, now)
+        .expect("slot 4");
+    assert!(budget
+        .try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, now)
+        .is_none());
+
+    drop(p4);
+    assert!(!budget.note_busy(peer, e4, Duration::from_secs(60), now));
+    drop(p3);
+    assert!(!budget.note_busy(peer, e3, Duration::from_secs(60), now));
+    assert!(!budget.is_cooling_down(peer, now));
+    // Two permits still in flight -> sibling download sees peer busy elsewhere.
+    assert!(budget.is_busy_elsewhere(peer, 0));
+    assert!(!budget.is_busy_elsewhere(peer, 2));
+    assert!(budget
+        .try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, now)
+        .is_none());
+
+    // Release one surviving slot -> new slot opens immediately up to cap=2.
+    drop(p2);
+    let (p5, _) = budget
+        .try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, now)
+        .expect("cap stays at 2");
+    drop(p1);
+    drop(p5);
+
+    // After CAP_PROBE_INTERVAL elapses, AIMD grows above 4 up to MAX_PEER_WINDOW.
+    let later = now + Duration::from_secs(20);
+    for _ in 0..80 {
+        budget.note_success(peer, MAX_PEER_WINDOW, later);
+    }
+    let mut held = Vec::new();
+    while let Some((permit, _)) =
+        budget.try_acquire(peer, 4, MAX_PEER_WINDOW, true, true, later)
+    {
+        held.push(permit);
+    }
+    assert!(
+        held.len() > 4 && held.len() <= MAX_PEER_WINDOW,
+        "AIMD grew window to {}",
+        held.len()
+    );
+}

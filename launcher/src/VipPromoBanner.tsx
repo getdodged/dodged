@@ -42,44 +42,45 @@ interface PromoCopy {
   sub: string;
 }
 
-/** Playful 2000s web-ad & meme bait lines about supporting the project (+REP / GM / VIP),
- * randomized together with the 4 retro skins. */
+/** Playful 2000s web-ad & meme bait lines: VIP is the fee that supports the
+ * DODGED network itself (seeding and keeping the network alive), with the
+ * airdrop tease. One design per local day (`daily`). */
 const COPIES: readonly PromoCopy[] = [
   {
     badge: "HOT!",
     title: "BUY VIP",
-    cta: "SUPPORT US ►",
-    sub: "★ SUPPORT DEVS ★ AIRDROP SOON? ★",
+    cta: "SUPPORT NET ►",
+    sub: "★ SUPPORT THE DODGED NETWORK ★ AIRDROP SOON? ★",
   },
   {
     badge: "+REP",
     title: "GIVE +REP",
     cta: "SEND +REP ►",
-    sub: "★ SUPPORT THE PROJECT ★ AIRDROP SOON ★",
+    sub: "★ +REP TO THE NETWORK ★ AIRDROP SOON ★",
   },
   {
     badge: "GM!",
     title: "GM FREN!",
     cta: "SAY GM + VIP ►",
-    sub: "★ GM!! ★ BACK FREE GAMES ★ AIRDROP SOON ★",
+    sub: "★ GM!! ★ KEEP DODGED ONLINE ★ AIRDROP SOON ★",
   },
   {
-    badge: "DEV♥",
-    title: "BACK DEVS",
+    badge: "P2P",
+    title: "FUEL P2P",
     cta: "GET VIP ►",
-    sub: ">>> SUPPORT INDIE GAMES >>> +1000 KARMA >>>",
+    sub: ">>> PAY FOR SEEDING >>> FAST DOWNLOADS >>>",
   },
   {
     badge: "OG!",
     title: "BE AN OG",
     cta: "JOIN VIP ►",
-    sub: "★ EARLY SUPPORTER ★ AIRDROP SOON?! ★",
+    sub: "★ EARLY NETWORK SUPPORTER ★ AIRDROP SOON?! ★",
   },
   {
     badge: "99%",
     title: "VIP PASS",
     cta: "SUPPORT NOW ►",
-    sub: ">>> HELP FREE GAMES >>> AIRDROP SOON >>>",
+    sub: ">>> NETWORK SUPPORT FEE >>> AIRDROP SOON >>>",
   },
   {
     badge: "GM♥",
@@ -91,31 +92,31 @@ const COPIES: readonly PromoCopy[] = [
     badge: "AURA",
     title: "+999 REP",
     cta: "GIVE +REP ►",
-    sub: "★ SUPPORT STORE ★ SNAPSHOT SOON?! ★",
+    sub: "★ SUPPORT THE NETWORK ★ SNAPSHOT SOON?! ★",
   },
   {
     badge: "VIP!",
-    title: "FUND DEVS",
+    title: "FUND SEEDS",
     cta: "CHIP IN ►",
-    sub: ">>> 100% ON-CHAIN >>> SUPPORT FREE GAMES >>>",
+    sub: ">>> 100% ON-CHAIN >>> SEEDERS GET PAID >>>",
   },
   {
     badge: "Y2K",
     title: "GO VIP!!",
     cta: "CLICK HERE ►",
-    sub: "★ SUPPORT THE STORE ★ AIRDROP SOON ★",
+    sub: "★ POWER THE DODGED NETWORK ★ AIRDROP SOON ★",
   },
   {
     badge: "TOP",
     title: "BIG +REP",
     cta: "SEND LOVE ►",
-    sub: "★ DEVS WILL REMEMBER THIS ★ BUY VIP ★",
+    sub: "★ THE NETWORK WILL REMEMBER ★ BUY VIP ★",
   },
   {
     badge: "F!",
     title: "PAY +REP",
     cta: "PRESS F ►",
-    sub: ">>> +100 RESPECT >>> SUPPORT PROJECT >>>",
+    sub: ">>> +100 RESPECT >>> SUPPORT THE NETWORK >>>",
   },
   {
     badge: "SOON",
@@ -125,37 +126,48 @@ const COPIES: readonly PromoCopy[] = [
   },
   {
     badge: "GIGA",
-    title: "GIGA +REP",
+    title: "GIGA SEED",
     cta: "MAX KARMA ►",
-    sub: ">>> SUPPORT CREATORS >>> +REP TO DEVS >>>",
+    sub: ">>> PAY THE SEEDERS >>> +REP TO THE NETWORK >>>",
   },
   {
-    badge: "TIP!",
-    title: "TIP DEVS",
+    badge: "NODE",
+    title: "RUN DODGED",
     cta: "GET VIP ►",
-    sub: "★ KEEP STORE ALIVE ★ AIRDROP SOON ★",
+    sub: "★ KEEP THE NETWORK ALIVE ★ AIRDROP SOON ★",
   },
   {
     badge: "FREE?",
     title: "HELP FREE",
-    cta: "BACK THEM ►",
-    sub: ">>> FREE GAMES NEED U >>> BUY VIP >>>",
+    cta: "BACK P2P ►",
+    sub: ">>> FREE GAMES NEED SEEDS >>> BUY VIP >>>",
   },
 ];
 
-function pickRandom<T>(items: readonly T[], exclude?: T): T {
-  const pool =
-    exclude !== undefined && items.length > 1
-      ? items.filter((item) => item !== exclude)
-      : items;
-  return pool[Math.floor(Math.random() * pool.length)];
+/** The number of the local calendar day: the banner's design changes once a
+ * day, not on every page or launch. */
+function localDay(now = new Date()): number {
+  return Math.floor(
+    (now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000,
+  );
+}
+
+/** Skin and copy of `day`: independent cycles (7 is coprime with 16), so
+ * consecutive days differ in both. */
+function daily(day: number): { skin: PromoSkin; copy: PromoCopy } {
+  const n = Math.abs(day);
+  return {
+    skin: SKINS[n % SKINS.length],
+    copy: COPIES[(n * 7 + 3) % COPIES.length],
+  };
 }
 
 /**
- * The ad of VIP drawn as a randomized 2000s web banner (4 retro skins ×
- * 12 meme/bait copies): bevelled Win98/XP frame, starburst sticker, rainbow/
- * terminal headline, blinking CTA button and marquee ticker. Shown 12 hours
- * after first launch, chases corners across pages, and opens the VIP dialog.
+ * The ad of VIP drawn as a 2000s web banner (4 retro skins × 16 meme/bait
+ * copies about supporting the DODGED network): bevelled Win98/XP frame,
+ * starburst sticker, rainbow/terminal headline, blinking CTA button and
+ * marquee ticker. One design per local day; shown 12 hours after first
+ * launch, chases corners across pages, and opens the VIP dialog.
  */
 export default function VipPromoBanner({
   place,
@@ -169,25 +181,8 @@ export default function VipPromoBanner({
   onOpen: () => void;
 }) {
   const [dismissed, setDismissed] = useState(false);
-  const [skin, setSkin] = useState<PromoSkin>(() => pickRandom(SKINS));
-  const [copyIndex, setCopyIndex] = useState<number>(() =>
-    Math.floor(Math.random() * COPIES.length),
-  );
-  const prevPlace = useRef(place);
   const reportedRef = useRef(false);
   const [ready, setReady] = useState(() => isReady(promoReadyAt));
-
-  useEffect(() => {
-    if (prevPlace.current === place) return;
-    prevPlace.current = place;
-    setSkin((prev) => pickRandom(SKINS, prev));
-    setCopyIndex((prev) =>
-      pickRandom(
-        COPIES.map((_, i) => i),
-        prev,
-      ),
-    );
-  }, [place]);
 
   useEffect(() => {
     if (ready) return;
@@ -210,7 +205,7 @@ export default function VipPromoBanner({
   if (!ready || dismissed) return null;
 
   const spot = SPOTS[place];
-  const design = COPIES[copyIndex];
+  const { skin, copy: design } = daily(localDay());
   return (
     <aside
       className="vip-promo"

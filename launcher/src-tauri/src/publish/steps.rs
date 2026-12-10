@@ -14,7 +14,7 @@ use super::record::{
     deliver, deliver_direct, find_record, key_warnings, place_message, place_question,
     publish_message, register_message, terms, KeysForm, Sign, Signed,
 };
-use super::view::Live;
+use super::view::{Live, PreviousReleaseView};
 use crate::catalog::Showcase;
 use crate::core::{wallet_address, SendError};
 use crate::delivery::Delivery;
@@ -111,7 +111,45 @@ pub(super) fn context(sharing: &Delivery, game: Option<GameKey>) -> Result<Live>
             record.price_usd = record.effective_price_usd(read.at).clone();
             (read.game_id, record)
         }),
+        previous: None,
     })
+}
+
+/// Attaches locally available previous release metadata for `draft` onto `cx`.
+pub(super) fn with_previous(
+    mut cx: Live,
+    root: &Path,
+    id: &str,
+    draft: &Draft,
+    sharing: &Delivery,
+) -> Live {
+    let current = cx
+        .record
+        .as_ref()
+        .and_then(|(_, r)| r.current.as_ref())
+        .map(|c| {
+            let mut bytes = [0u8; 32];
+            let raw = c.manifest_hash.to_bytes_be();
+            let offset = 32usize.saturating_sub(raw.len());
+            bytes[offset..].copy_from_slice(&raw[raw.len().saturating_sub(32)..]);
+            (c.release_id, bytes)
+        });
+    let stores = sharing.pack_stores();
+    if let Some(prev) = draft::previous_release(
+        root,
+        id,
+        draft,
+        current.map(|(_, hash)| hash),
+        &stores,
+    ) {
+        cx.previous = Some(PreviousReleaseView {
+            release_id: current.map(|(n, _)| n),
+            page: prev.page,
+            images: prev.images,
+            can_copy_images: prev.has_images,
+        });
+    }
+    cx
 }
 
 /// The number the record of `draft` gives its next release (protocol §3.4)

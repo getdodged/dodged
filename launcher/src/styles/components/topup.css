@@ -9,6 +9,34 @@
   display: grid;
   gap: var(--s-12);
 }
+.topup-addr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-12);
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--strip-edge);
+  border-radius: var(--r-item);
+  background: var(--row);
+}
+.topup-addr-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.topup-addr-label {
+  font: var(--type-small);
+  color: var(--ink-3);
+}
+.topup-addr-value {
+  font: 600 13px/18px var(--mono);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .topup-list {
   margin: 0;
   padding: 0;

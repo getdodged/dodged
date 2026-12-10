@@ -68,7 +68,12 @@ export function appOpenExplorer(
   return invoke<void>("app_open_explorer", { kind, value });
 }
 
-export type BuyTonProvider = "changenow" | "simpleswap" | "wallet" | "more";
+export type BuyTonProvider =
+  | "paybis"
+  | "changenow"
+  | "cryptobot"
+  | "wallet"
+  | "more";
 
 /**
  * Opens an external TON purchase / onramp page in the user's browser for

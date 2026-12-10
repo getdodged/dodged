@@ -4,7 +4,9 @@
 //! blocking work.
 
 use super::change::{status, Change, Managed};
-use super::draft::{self, busy, drafts_root, open_folder, ImageChange, PageForm, PageImages};
+use super::draft::{
+    self, busy, drafts_root, open_folder, ImageChange, PageForm, PageImages, ReuseScope,
+};
 use super::list::Collection;
 use super::record::{KeysForm, Sign, Signed};
 use super::steps::{self, context, OwnRecord};
@@ -21,11 +23,30 @@ use tauri::State;
 pub async fn publish_drafts(sharing: State<'_, Delivery>) -> Result<Vec<DraftView>, String> {
     let sharing = sharing.inner().clone();
     blocking(move || -> Result<_> {
-        let cx = context(&sharing, None)?;
-        let drafts = draft::all(&drafts_root()?);
+        let root = drafts_root()?;
+        let base = context(&sharing, None)?;
+        let drafts = draft::all(&root);
+        let stores = sharing.pack_stores();
         Ok(drafts
             .iter()
-            .map(|(id, draft)| view(id, draft, &cx))
+            .map(|(id, draft)| {
+                let mut cx = super::view::Live {
+                    wallet: base.wallet.clone(),
+                    sharing: base.sharing,
+                    closed: base.closed,
+                    record: None,
+                    previous: None,
+                };
+                if let Some(prev) = draft::previous_release(&root, id, draft, None, &stores) {
+                    cx.previous = Some(super::view::PreviousReleaseView {
+                        release_id: None,
+                        page: prev.page,
+                        images: prev.images,
+                        can_copy_images: prev.has_images,
+                    });
+                }
+                view(id, draft, &cx)
+            })
             .collect())
     })
     .await
@@ -41,8 +62,10 @@ pub async fn publish_choose(sharing: State<'_, Delivery>) -> Result<Option<Draft
         else {
             return Ok(None);
         };
-        let (id, draft) = open_folder(&drafts_root()?, &folder)?;
-        Ok(Some(view(&id, &draft, &context(&sharing, None)?)))
+        let root = drafts_root()?;
+        let (id, draft) = open_folder(&root, &folder)?;
+        let cx = steps::with_previous(context(&sharing, None)?, &root, &id, &draft, &sharing);
+        Ok(Some(view(&id, &draft, &cx)))
     })
     .await
 }
@@ -72,7 +95,14 @@ pub async fn publish_source(
             },
         };
         let draft = draft::set_source(&root, &id, folder.as_deref())?;
-        Ok(Some(view(&id, &draft, &context(&sharing, draft.game_key)?)))
+        let cx = steps::with_previous(
+            context(&sharing, draft.game_key)?,
+            &root,
+            &id,
+            &draft,
+            &sharing,
+        );
+        Ok(Some(view(&id, &draft, &cx)))
     })
     .await
 }
@@ -122,7 +152,14 @@ pub async fn publish_pack(
             packs_library.as_deref(),
             current,
         )?;
-        Ok(view(&id, &draft, &context(&sharing, draft.game_key)?))
+        let cx = steps::with_previous(
+            context(&sharing, draft.game_key)?,
+            &root,
+            &id,
+            &draft,
+            &sharing,
+        );
+        Ok(view(&id, &draft, &cx))
     })
     .await
 }
@@ -141,7 +178,9 @@ pub async fn publish_register(
 
 /// Binds draft `id` to its record: an existing one (`address`: the address
 /// of its game — a link `dodged://`, a GameKey or the TON address of the
-/// record) or the one its `Register` made. Then reads the record.
+/// record) or the one its `Register` made. Then reads the record. When a fresh
+/// empty draft is bound to an existing record, pre-fills page fields and images
+/// from the record's previous release if available locally.
 #[tauri::command]
 pub async fn publish_bind(
     sharing: State<'_, Delivery>,
@@ -150,8 +189,58 @@ pub async fn publish_bind(
 ) -> Result<DraftView, String> {
     let sharing = sharing.inner().clone();
     blocking(move || -> Result<_> {
-        let draft = steps::record(&drafts_root()?, &id, address.as_deref())?;
-        Ok(view(&id, &draft, &context(&sharing, draft.game_key)?))
+        let root = drafts_root()?;
+        let bound_explicit = address.is_some();
+        let mut draft = steps::record(&root, &id, address.as_deref())?;
+        let cx = context(&sharing, draft.game_key)?;
+        if bound_explicit {
+            let current = cx
+                .record
+                .as_ref()
+                .and_then(|(_, r)| r.current.as_ref())
+                .map(|c| {
+                    let mut bytes = [0u8; 32];
+                    let raw = c.manifest_hash.to_bytes_be();
+                    let offset = 32usize.saturating_sub(raw.len());
+                    bytes[offset..].copy_from_slice(&raw[raw.len().saturating_sub(32)..]);
+                    bytes
+                });
+            draft = draft::prefill_if_empty(&root, &id, current, &sharing.pack_stores())?;
+        }
+        let cx = steps::with_previous(cx, &root, &id, &draft, &sharing);
+        Ok(view(&id, &draft, &cx))
+    })
+    .await
+}
+
+/// Copies the requested slice (`all`, `info`, `images`, `requirements`) from
+/// the record's previous release into draft `id`.
+#[tauri::command]
+pub async fn publish_reuse_previous(
+    sharing: State<'_, Delivery>,
+    id: String,
+    scope: ReuseScope,
+) -> Result<DraftView, String> {
+    let sharing = sharing.inner().clone();
+    blocking(move || -> Result<_> {
+        let _one = busy(&id)?;
+        let root = drafts_root()?;
+        let kept = draft::load(&root, &id)?;
+        let cx = context(&sharing, kept.game_key)?;
+        let current = cx
+            .record
+            .as_ref()
+            .and_then(|(_, r)| r.current.as_ref())
+            .map(|c| {
+                let mut bytes = [0u8; 32];
+                let raw = c.manifest_hash.to_bytes_be();
+                let offset = 32usize.saturating_sub(raw.len());
+                bytes[offset..].copy_from_slice(&raw[raw.len().saturating_sub(32)..]);
+                bytes
+            });
+        let draft = draft::reuse_previous(&root, &id, current, &sharing.pack_stores(), scope)?;
+        let cx = steps::with_previous(cx, &root, &id, &draft, &sharing);
+        Ok(view(&id, &draft, &cx))
     })
     .await
 }

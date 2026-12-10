@@ -87,18 +87,35 @@ pub(crate) fn is_blobs_get(request: &GetRequest) -> bool {
     request.ranges.is_blob()
 }
 
-/// IP of the selected path when it is direct: an IP path, not a relay.
-/// The path of a connection can change while it lives.
-pub fn direct_ip(connection: &Connection) -> Option<IpAddr> {
+/// IP and smoothed RTT of the selected path when it is direct: every selected
+/// path must be a direct IP path, never a relay ("одно правило — одно место").
+fn direct_path(connection: &Connection) -> Option<(IpAddr, Option<Duration>)> {
     let paths = connection.paths();
-    let mut ip = None;
+    let mut best: Option<(IpAddr, Option<Duration>)> = None;
     for path in paths.iter().filter(|path| path.is_selected()) {
         let TransportAddr::Ip(addr) = path.remote_addr() else {
             return None;
         };
-        ip = Some(addr.ip());
+        let rtt = connection.rtt(path.id());
+        best = match best {
+            Some((prev_ip, Some(prev_rtt))) if rtt.is_none_or(|r| r >= prev_rtt) => {
+                Some((prev_ip, Some(prev_rtt)))
+            }
+            _ => Some((addr.ip(), rtt)),
+        };
     }
-    ip
+    best
+}
+
+/// IP of the selected path when it is direct: an IP path, not a relay.
+/// The path of a connection can change while it lives.
+pub fn direct_ip(connection: &Connection) -> Option<IpAddr> {
+    direct_path(connection).map(|(ip, _)| ip)
+}
+
+/// Smoothed RTT of the selected direct path, if direct and known.
+pub(crate) fn direct_rtt(connection: &Connection) -> Option<Duration> {
+    direct_path(connection).and_then(|(_, rtt)| rtt)
 }
 
 /// A connection for `alpn` within [`CONNECT_TIMEOUT`].

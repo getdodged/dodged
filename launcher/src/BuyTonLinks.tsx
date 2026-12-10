@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useAction } from "./actions";
 import * as api from "./api";
+import CopyButton from "./CopyButton";
+import { short } from "./format";
 import { t } from "./i18n";
 import Icon from "./Icon";
 
-/** The services that sell GRAM, as rows of «Купить GRAM». The logo is the
- * service's own icon, shipped with the launcher (`public/brand/onramp/`):
- * nothing is loaded from the network. */
+/** The services that sell GRAM (Toncoin / TON), as rows of «Купить GRAM».
+ * Logos are shipped locally (`public/brand/onramp/`): nothing is loaded from
+ * the network. */
 const PROVIDERS: readonly {
   id: Exclude<api.BuyTonProvider, "more">;
   name: string;
@@ -14,16 +16,22 @@ const PROVIDERS: readonly {
   note: string;
 }[] = [
   {
+    id: "paybis",
+    name: "Paybis",
+    logo: "/brand/onramp/paybis.png",
+    note: "Карта, Apple/Google Pay — сразу выбран GRAM",
+  },
+  {
     id: "changenow",
     name: "ChangeNOW",
     logo: "/brand/onramp/changenow.png",
-    note: "Карта, Apple/Google Pay (кроме РФ и РБ)",
+    note: "Обмен крипты (USDT → GRAM) без регистрации",
   },
   {
-    id: "simpleswap",
-    name: "SimpleSwap",
-    logo: "/brand/onramp/simpleswap.png",
-    note: "Обмен без регистрации и картой",
+    id: "cryptobot",
+    name: "CryptoBot",
+    logo: "/brand/onramp/cryptobot.jpg",
+    note: "Telegram P2P — СБП, карты РФ и обмен без KYC",
   },
   {
     id: "wallet",
@@ -34,10 +42,11 @@ const PROVIDERS: readonly {
 ];
 
 /**
- * «Купить GRAM»: the list of services (the look of the buy screen of TON
- * wallets) and «Другие способы покупки». Main checks `address` and writes
- * the page of the service itself (`app_open_buy_ton`): the window gives it
- * no link.
+ * «Купить GRAM»: one-click wallet address copy bar (most onramps strip
+ * `?address=` for anti-phishing, so the player can copy their TON address
+ * right here), the list of verified TON/GRAM services, and «Другие способы
+ * покупки». Main validates `address` and builds the target URL itself
+ * (`app_open_buy_ton`).
  */
 export default function BuyTonLinks({ address }: { address: string }) {
   const { busy, error, run } = useAction();
@@ -45,6 +54,21 @@ export default function BuyTonLinks({ address }: { address: string }) {
     void run(() => api.appOpenBuyTon(provider, address));
   return (
     <div className="topup">
+      <div className="topup-addr">
+        <div className="topup-addr-meta">
+          <span className="topup-addr-label">
+            {t("Ваш адрес · выбирайте Toncoin (TON)")}
+          </span>
+          <code className="topup-addr-value" title={address}>
+            {short(address, 10, 6)}
+          </code>
+        </div>
+        <CopyButton
+          value={address}
+          label={t("Копировать")}
+          className="secondary-button small"
+        />
+      </div>
       <ul className="topup-list">
         {PROVIDERS.map((p) => (
           <li key={p.id}>

@@ -64,12 +64,26 @@ pub struct PackedView {
     pub binary_bytes: u64,
 }
 
+/// Snapshot of the record's previous release found locally on this computer,
+/// used to reuse page fields, system requirements, and images on updates.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviousReleaseView {
+    pub release_id: Option<u32>,
+    pub page: PageForm,
+    pub images: PageImages,
+    pub can_copy_images: bool,
+}
+
 /// One draft as the wizard shows it.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DraftView {
     pub id: String,
     pub folder: String,
+    /// Approximate byte size of `folder` (used as a storage hint).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub folder_bytes: Option<u64>,
     /// The EXE files at the top of the folder, all of them (`executables`).
     pub executables: Vec<String>,
     /// The one of them the wizard puts in by default; none — the developer
@@ -105,6 +119,9 @@ pub struct DraftView {
     pub notes: Vec<String>,
     /// A curator's list: the draft has no folder.
     pub list: Option<super::list::ListView>,
+    /// Previous release data of this record available locally for one-click reuse.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub previous: Option<PreviousReleaseView>,
 }
 
 /// What the view needs beyond the draft.
@@ -115,6 +132,7 @@ pub(super) struct Live {
     /// The public node cannot be reached from outside (`closed_from_outside`).
     pub(super) closed: bool,
     pub(super) record: Option<(u64, GameMutable)>,
+    pub(super) previous: Option<PreviousReleaseView>,
 }
 
 /// The EXE files at the top of the folder, all of them, and the one the
@@ -233,6 +251,7 @@ pub(super) fn view(id: &str, draft: &Draft, cx: &Live) -> DraftView {
             .to_string()
             .trim_start_matches(r"\\?\")
             .to_owned(),
+        folder_bytes: draft.packed.as_ref().map(|p| p.bytes).or(draft.folder_bytes),
         executables,
         chosen,
         found: found_line(draft),
@@ -277,5 +296,11 @@ pub(super) fn view(id: &str, draft: &Draft, cx: &Live) -> DraftView {
         wallet: cx.wallet.as_ref().map(|wallet| address_shown(wallet, true)),
         notes,
         list: draft.list.as_ref().map(super::list::view),
+        previous: cx.previous.as_ref().map(|p| PreviousReleaseView {
+            release_id: p.release_id,
+            page: p.page.clone(),
+            images: p.images.clone(),
+            can_copy_images: p.can_copy_images,
+        }),
     }
 }

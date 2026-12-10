@@ -223,6 +223,16 @@ pub(super) struct Object {
     /// The object left the store and its files are gone: a writer that still
     /// holds it writes nothing, the paths may belong to a new object.
     pub(super) discarded: bool,
+    /// Whether `.part` is sparse on disk (unwritten holes not yet allocated).
+    pub(super) part_sparse: bool,
+    /// Whether `.part` has already been prepared against NTFS zero-fill stalls
+    /// (either sparse or tail-rewritten once on non-sparse filesystems).
+    pub(super) preallocated: bool,
+    /// Cached writable handles kept open across partial writes and closed
+    /// before rename (`seal` / `validate`) or deletion (`discard`).
+    part_file: Option<File>,
+    obao_file: Option<File>,
+    wal_file: Option<File>,
     unsynced: u64,
     checkpointed: Instant,
 }
@@ -245,9 +255,32 @@ impl Object {
             state,
             installed: None,
             discarded: false,
+            part_sparse: false,
+            preallocated: false,
+            part_file: None,
+            obao_file: None,
+            wal_file: None,
             unsynced: 0,
             checkpointed: Instant::now(),
         }
+    }
+
+    pub(super) fn close_handles(&mut self) {
+        self.part_file = None;
+        self.obao_file = None;
+        self.wal_file = None;
+    }
+
+    pub(super) fn write_parents(&mut self, parents: &[(u64, [u8; 64])]) -> Result<()> {
+        if self.obao_file.is_none() {
+            self.obao_file = Some(OpenOptions::new().write(true).open(&self.paths.obao)?);
+        }
+        let outboard = self.obao_file.as_mut().expect("opened");
+        for (index, pair) in parents {
+            outboard.seek(SeekFrom::Start(index * 64))?;
+            outboard.write_all(pair)?;
+        }
+        Ok(())
     }
 
     /// Whether this is still the store's object of `size`: groups verified
@@ -282,11 +315,16 @@ impl Object {
             )?);
         }
         if object.installed.is_none() {
+            let meta = fs::metadata(object.cache_data_path())?;
             ensure!(
-                fs::metadata(object.cache_data_path())?.len() == object.state.size,
+                meta.len() == object.state.size,
                 "PackStore data size does not match state for {}",
                 object.state.id
             );
+            if object.state.state == ObjectState::Partial {
+                object.part_sparse = is_sparse_metadata(&meta);
+                object.preallocated = object.part_sparse;
+            }
         }
         ensure!(
             fs::metadata(&object.paths.obao).map_or(0, |meta| meta.len())
@@ -332,12 +370,7 @@ impl Object {
         let outboard = PreOrderOutboard {
             root: blake3::Hash::from_bytes(self.state.id.0),
             tree: BaoTree::new(size, IROH_BLOCK_SIZE),
-            data: OpenOptions::new()
-                .create(true)
-                .truncate(false)
-                .write(true)
-                .read(true)
-                .open(&self.paths.obao)?,
+            data: File::open(&self.paths.obao)?,
         };
         valid_ranges(outboard, self.open_data()?, ranges)
             .into_iter()
@@ -366,19 +399,53 @@ impl Object {
                 && (end.is_multiple_of(GROUP_SIZE) || end == self.state.size),
             "write range must align to 16 KiB groups"
         );
-        append_wal(&self.paths.wal, ByteRange { start: offset, end })?;
-        write_at(&self.paths.part, offset, bytes)?;
-        let written = groups(ByteRange { start: offset, end });
-        for index in written.clone() {
-            self.state.set_verified(index, true);
+        if self.wal_file.is_none() {
+            self.wal_file = Some(
+                OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&self.paths.wal)?,
+            );
+        }
+        let mut record = [0u8; WAL_RECORD_LEN];
+        record[..8].copy_from_slice(&offset.to_le_bytes());
+        record[8..].copy_from_slice(&end.to_le_bytes());
+        self.wal_file.as_mut().expect("opened").write_all(&record)?;
+
+        if self.part_file.is_none() {
+            self.part_file = Some(
+                OpenOptions::new()
+                    .read(true)
+                    .write(true)
+                    .open(&self.paths.part)?,
+            );
+        }
+        let part = self.part_file.as_mut().expect("opened");
+        part.seek(SeekFrom::Start(offset))?;
+        part.write_all(bytes)?;
+        let mut newly_verified = Vec::new();
+        for index in groups(ByteRange { start: offset, end }) {
+            if !self.state.is_verified(index) {
+                self.state.set_verified(index, true);
+                newly_verified.push(index);
+            }
         }
         self.unsynced += bytes.len() as u64;
         if self.state.all_verified() {
-            if !self.seal()? {
-                for index in written {
-                    self.state.set_verified(index, false);
+            match self.seal() {
+                Ok(true) => {}
+                Ok(false) => {
+                    for index in newly_verified {
+                        self.state.set_verified(index, false);
+                    }
+                    bail!("completed object root does not match ObjectId");
                 }
-                bail!("completed object root does not match ObjectId");
+                Err(error) => {
+                    for index in newly_verified {
+                        self.state.set_verified(index, false);
+                    }
+                    return Err(error);
+                }
             }
         } else if self.unsynced >= CHECKPOINT_BYTES
             || self.checkpointed.elapsed() >= CHECKPOINT_INTERVAL
@@ -393,15 +460,47 @@ impl Object {
     pub(super) fn seal(&mut self) -> Result<bool> {
         // Every group passed bao with its parents, so the tree is complete
         // when its root matches. Data written without the tree is hashed once.
-        if !self.tree_root_matches()? {
+        let tree = BaoTree::new(self.state.size, IROH_BLOCK_SIZE);
+        if tree.blocks() <= 1 {
+            // Single-group objects (<= 16 KiB) have an empty 0-byte outboard;
+            // stream-hash `.part` directly without renaming `.obao` over open readers.
+            let mut data = File::open(&self.paths.part)?;
+            let mut hasher = blake3::Hasher::new();
+            let copied = io::copy(&mut data, &mut hasher)?;
+            note_hashed(copied as usize);
+            if copied != self.state.size
+                || hasher.finalize().as_bytes() != self.state.id.as_bytes()
+            {
+                return Ok(false);
+            }
+        } else if !self.tree_root_matches()? {
+            self.close_handles();
             let data = File::open(&self.paths.part)?;
             if !build_outboard(data, self.state.size, &self.paths.obao, self.state.id)? {
                 return Ok(false);
             }
         }
+        if let Some(part) = self.part_file.take() {
+            part.sync_data()?;
+        } else {
+            OpenOptions::new()
+                .write(true)
+                .open(&self.paths.part)?
+                .sync_data()?;
+        }
+        if let Some(obao) = self.obao_file.take() {
+            obao.sync_data()?;
+        } else if let Ok(outboard) = OpenOptions::new().write(true).open(&self.paths.obao) {
+            outboard.sync_data()?;
+        }
+        self.wal_file = None;
         fs::rename(&self.paths.part, &self.paths.pack)?;
         self.state.state = ObjectState::Complete;
-        self.checkpoint()?;
+        self.state.generation = self.state.generation.saturating_add(1);
+        write_state_atomic(&self.paths.state, &self.state)?;
+        let _ = fs::remove_file(&self.paths.wal);
+        self.unsynced = 0;
+        self.checkpointed = Instant::now();
         Ok(true)
     }
 
@@ -409,37 +508,60 @@ impl Object {
     pub(super) fn checkpoint(&mut self) -> Result<()> {
         // The role never opens library data for writing.
         if self.installed.is_none() {
-            OpenOptions::new()
-                .write(true)
-                .open(self.cache_data_path())?
-                .sync_data()?;
+            if let Some(part) = &self.part_file {
+                part.sync_data()?;
+            } else {
+                OpenOptions::new()
+                    .write(true)
+                    .open(self.cache_data_path())?
+                    .sync_data()?;
+            }
         }
-        if let Ok(outboard) = OpenOptions::new().write(true).open(&self.paths.obao) {
+        if let Some(outboard) = &self.obao_file {
+            outboard.sync_data()?;
+        } else if let Ok(outboard) = OpenOptions::new().write(true).open(&self.paths.obao) {
             outboard.sync_data()?;
         }
         self.state.generation = self.state.generation.saturating_add(1);
         write_state_atomic(&self.paths.state, &self.state)?;
-        truncate_wal(&self.paths.wal)?;
+        self.wal_file = None;
+        if self.state.state == ObjectState::Complete {
+            let _ = fs::remove_file(&self.paths.wal);
+        } else {
+            truncate_wal(&self.paths.wal)?;
+        }
         self.unsynced = 0;
         self.checkpointed = Instant::now();
         Ok(())
     }
 
-    /// Writes the last 4 KiB of `.part` back. NTFS zero-fills the file up to
-    /// them once, here, and moves the valid data length to the end: no far
-    /// write stalls the download later, and a full disk shows at once. A
-    /// one-byte write does not do it (measured); repeated, it is instant.
-    pub(super) fn preallocate(&self) -> Result<()> {
-        let start = self.state.size.saturating_sub(4096);
-        let mut tail = vec![0u8; (self.state.size - start) as usize];
+    /// Prepares `.part` so out-of-order far writes never trigger synchronous
+    /// NTFS zero-fill stalls: on NTFS marks the file sparse (`FSCTL_SET_SPARSE`)
+    /// so far writes allocate only their written extents without 2x write
+    /// amplification; on filesystems without sparse support falls back to
+    /// rewriting the last 4 KiB once.
+    pub(super) fn preallocate(&mut self) -> Result<()> {
+        if self.preallocated {
+            return Ok(());
+        }
         let mut file = OpenOptions::new()
             .read(true)
             .write(true)
             .open(&self.paths.part)?;
+        if try_mark_sparse(&file) {
+            self.part_sparse = true;
+            self.preallocated = true;
+            self.part_file = Some(file);
+            return Ok(());
+        }
+        let start = self.state.size.saturating_sub(4096);
+        let mut tail = vec![0u8; (self.state.size - start) as usize];
         read_at(&mut file, start, &mut tail)?;
         file.seek(SeekFrom::Start(start))?;
         file.write_all(&tail)?;
         file.sync_data()?;
+        self.preallocated = true;
+        self.part_file = Some(file);
         Ok(())
     }
 
@@ -482,7 +604,10 @@ impl Object {
                     }
                 }
             }
-            if self.state.all_verified() && !self.seal()? {
+            if self.state.all_verified() {
+                if self.seal()? {
+                    return Ok(());
+                }
                 for index in recovered {
                     self.state.set_verified(index, false);
                 }
@@ -599,12 +724,94 @@ pub fn sealed_object_bytes_in(roots: &[PathBuf], hash: &[u8; 32], limit: u64) ->
         .find_map(|root| sealed_object_bytes(root, hash, limit))
 }
 
-/// Disk space object `id` already takes in the PackStore at `root`: its
-/// preallocated partial file, or its sealed pack.
+/// Disk space object `id` already takes on disk in the PackStore at `root`:
+/// physically allocated bytes of `.part` (accounting for sparse files on NTFS)
+/// or full byte length of its sealed `.pack`.
 pub fn object_bytes_on_disk(root: &Path, id: ObjectId) -> u64 {
     let paths = ObjectPaths::new(root, id);
-    let length = |path: &Path| fs::metadata(path).map_or(0, |file| file.len());
-    length(&paths.part).max(length(&paths.pack))
+    let pack = fs::metadata(&paths.pack).map_or(0, |file| file.len());
+    let part = allocated_bytes(&paths.part);
+    part.max(pack)
+}
+
+#[cfg(windows)]
+fn is_sparse_metadata(meta: &fs::Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const FILE_ATTRIBUTE_SPARSE_FILE: u32 = 0x0000_0200;
+    meta.file_attributes() & FILE_ATTRIBUTE_SPARSE_FILE != 0
+}
+
+#[cfg(not(windows))]
+fn is_sparse_metadata(_meta: &fs::Metadata) -> bool {
+    true
+}
+
+#[cfg(windows)]
+fn allocated_bytes(path: &Path) -> u64 {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Foundation::{
+        GetLastError, SetLastError, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND,
+    };
+    use windows_sys::Win32::Storage::FileSystem::{GetCompressedFileSizeW, INVALID_FILE_SIZE};
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+    let mut high: u32 = 0;
+    unsafe { SetLastError(0) };
+    let low = unsafe { GetCompressedFileSizeW(wide.as_ptr(), &mut high) };
+    if low == INVALID_FILE_SIZE {
+        let err = unsafe { GetLastError() };
+        if err != 0 {
+            if err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND {
+                return 0;
+            }
+            return fs::metadata(path).map_or(0, |file| file.len());
+        }
+    }
+    ((u64::from(high)) << 32) | u64::from(low)
+}
+
+#[cfg(not(windows))]
+fn allocated_bytes(path: &Path) -> u64 {
+    fs::metadata(path).map_or(0, |file| file.len())
+}
+
+#[cfg(windows)]
+fn try_mark_sparse(file: &File) -> bool {
+    use std::ffi::c_void;
+    use std::os::windows::io::AsRawHandle;
+    const FSCTL_SET_SPARSE: u32 = 0x0009_00C4;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn DeviceIoControl(
+            hDevice: *mut c_void,
+            dwIoControlCode: u32,
+            lpInBuffer: *const c_void,
+            nInBufferSize: u32,
+            lpOutBuffer: *mut c_void,
+            nOutBufferSize: u32,
+            lpBytesReturned: *mut u32,
+            lpOverlapped: *mut c_void,
+        ) -> i32;
+    }
+    let mut returned: u32 = 0;
+    unsafe {
+        DeviceIoControl(
+            file.as_raw_handle(),
+            FSCTL_SET_SPARSE,
+            std::ptr::null(),
+            0,
+            std::ptr::null_mut(),
+            0,
+            &mut returned,
+            std::ptr::null_mut(),
+        ) != 0
+    }
+}
+
+#[cfg(not(windows))]
+fn try_mark_sparse(_file: &File) -> bool {
+    // POSIX filesystems (ext4/xfs/btrfs/APFS/tmpfs) allocate sparse holes
+    // automatically on `set_len` without synchronous zero-fill.
+    true
 }
 
 impl ObjectPaths {
@@ -674,7 +881,21 @@ pub(super) fn write_state_atomic(path: &Path, state: &StateFile) -> Result<()> {
     bytes.extend_from_slice(checksum.as_bytes());
     dodged_package::replace_file(path, &bytes)
 }
+
+/// Initial state write for a fresh 0%-verified object: synced once (<1 KiB)
+/// so a power loss before the first checkpoint does not turn `.part`/`.wal`
+/// into discarded orphans on restart.
+pub(super) fn write_state_initial(path: &Path, state: &StateFile) -> Result<()> {
+    let mut bytes = postcard::to_allocvec(state)?;
+    let checksum = blake3::hash(&bytes);
+    bytes.extend_from_slice(checksum.as_bytes());
+    let mut file = File::create(path)?;
+    file.write_all(&bytes)?;
+    file.sync_data()?;
+    Ok(())
+}
 /// WAL record: little-endian `start`, `end`. A torn tail record is ignored.
+#[cfg(test)]
 pub(super) fn append_wal(path: &Path, range: ByteRange) -> Result<()> {
     let mut record = [0u8; WAL_RECORD_LEN];
     record[..8].copy_from_slice(&range.start.to_le_bytes());
@@ -709,13 +930,22 @@ pub(super) fn read_at(file: &mut (impl Read + Seek), offset: u64, buffer: &mut [
     file.read_exact(buffer)?;
     Ok(())
 }
-/// A new file of `size` bytes; an orphan of the same name is replaced.
-pub(super) fn allocate(path: &Path, size: u64) -> Result<()> {
+/// Creates a new `.part` file of `size` bytes without `sync_all`, marking it
+/// sparse on NTFS when supported; returns whether the file is sparse.
+pub(super) fn allocate_part(path: &Path, size: u64) -> Result<bool> {
+    let file = File::create(path)?;
+    let sparse = try_mark_sparse(&file);
+    file.set_len(size)?;
+    Ok(sparse)
+}
+
+/// Creates a new file of `size` bytes without `sync_all`; an orphan is replaced.
+pub(super) fn allocate_fast(path: &Path, size: u64) -> Result<()> {
     let file = File::create(path)?;
     file.set_len(size)?;
-    file.sync_all()?;
     Ok(())
 }
+#[cfg(test)]
 pub(super) fn write_at(path: &Path, offset: u64, bytes: &[u8]) -> Result<()> {
     let mut file = OpenOptions::new().write(true).open(path)?;
     file.seek(SeekFrom::Start(offset))?;

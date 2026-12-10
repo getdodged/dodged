@@ -26,7 +26,7 @@ pub(crate) use pay::{check_invoice, pay, pay_in, set_showcase};
 pub(crate) use payout::{curator_payout, payout_ok, NOT_A_WALLET};
 pub(crate) use prompt::{names, prompt, Facts, Pay};
 pub(crate) use report::{
-    record_delivered, vip_finalize_expired, vip_fresh_digest, vip_record_pending,
+    flush_delivered, record_delivered, vip_finalize_expired, vip_fresh_digest, vip_record_pending,
     vip_seeders_batch, VipSeeder,
 };
 pub(crate) use settings::{payment_status, seeder_wallet, set_seeder_wallet};

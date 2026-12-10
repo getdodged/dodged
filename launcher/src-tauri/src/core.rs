@@ -67,7 +67,9 @@ pub(crate) use wallet_commands::{
 pub(crate) use keeper::run as run_keeper;
 pub(crate) use keeper::{nodes_key, quote_waiting, wake_vip};
 pub(crate) use propose::run as run_propose;
-pub(crate) use payment::{payout_ok, record_delivered, seeder_wallet, set_showcase, NOT_A_WALLET};
+pub(crate) use payment::{
+    flush_delivered, payout_ok, record_delivered, seeder_wallet, set_showcase, NOT_A_WALLET,
+};
 pub(crate) use pause::{start_game, window_open};
 pub(crate) use sdk_host::serve_api;
 pub(crate) use sign::{confirm, send_after_window, Outgoing, SendError, Sent, Window};

@@ -5,6 +5,7 @@
 use super::object::{append_wal, build_outboard, write_at};
 use super::*;
 use std::{
+    io::Write,
     sync::atomic::{AtomicU64, Ordering},
     time::Instant,
 };
@@ -1193,5 +1194,37 @@ fn slices_confinement_and_stale_installed_eviction() -> Result<()> {
     fs::remove_file(game_files.join("a.bin"))?;
     assert!(store.validate(id).is_err());
     assert!(store.status(id).is_err());
+    Ok(())
+}
+
+/// Sparse `.part` creation lets a far group write land immediately without
+/// zero-filling the hole, and `object_bytes_on_disk` tracks allocated space
+/// rather than overcounting sparse logical size.
+#[test]
+fn sparse_part_allows_fast_far_write_and_tracks_allocated_space() -> Result<()> {
+    const SIZE: u64 = 32 * 1024 * 1024;
+    let (dir, store) = temp_store();
+    let id = ObjectId::from(blake3::hash(b"sparse-part-test"));
+    store.create(id, SIZE)?;
+    let before = object_bytes_on_disk(&dir.0, id);
+    let tail = vec![0x42u8; GROUP_SIZE as usize];
+    store.write_range(id, SIZE - GROUP_SIZE, &tail)?;
+    assert_eq!(
+        store.read_range(id, ByteRange::new(SIZE - GROUP_SIZE, SIZE)?)?,
+        tail
+    );
+    let after = object_bytes_on_disk(&dir.0, id);
+    #[cfg(windows)]
+    {
+        // On NTFS sparse files, initial allocation is near zero and writing
+        // only the last 16 KiB allocates far less than the 32 MiB logical size.
+        assert!(before < SIZE / 2, "expected sparse initial allocation, got {before}");
+        assert!(after < SIZE / 2, "expected sparse far-write allocation, got {after}");
+    }
+    let _ = (before, after);
+    // Remaining unverified bytes of active partials count against free space.
+    assert!(store.reserved_partial_bytes(&dir.0) >= SIZE - GROUP_SIZE);
+    store.remove(id);
+    assert_eq!(store.reserved_partial_bytes(&dir.0), 0);
     Ok(())
 }

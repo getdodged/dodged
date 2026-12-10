@@ -177,4 +177,15 @@ export default {
   "Доступно обновление для требуемого пакета файлов:":
     "An update is available for a required file package:",
   "Открыть пакет {id}": "Open package {id}",
+  // GameRequirements
+  "Системные требования": "System requirements",
+  "Уровень требований": "Requirements tier",
+  Минимальные: "Minimum",
+  Рекомендуемые: "Recommended",
+  ОС: "OS",
+  Процессор: "Processor",
+  "Оперативная память": "Memory",
+  Видеокарта: "Graphics",
+  Графика: "Graphics API",
+  "Место на диске": "Storage",
 } as Record<string, string>;

@@ -419,7 +419,8 @@ manifest.json (корень, ≤ 128 KiB; manifestHash = его BLAKE3) = {
   "permissions": { "internet": false, "lan": false, "clipboard": false },
   "page": { "title": "≤ 128 B", "summary": "≤ 2 KiB", "lang": "ru", "genres": ["≤ 8 × ≤ 32 B"],
             "cover": {blake3,size}, "header"?: {blake3,size}, "hero"?: {blake3,size}, "screenshots": [{blake3,size}, … ≤ 16],
-            "selfLabels": ["adult"], "servers": ["<отпечаток ключа сервера>"], "attribution": { … } },
+            "selfLabels": ["adult"], "servers": ["<отпечаток ключа сервера>"], "attribution": { … },
+            "requirements"?: { "minimum"?: { "os"?, "cpu"?, "ram"?, "gpu"?, "directx"?, "storage"?, "notes"? }, "recommended"?: { … } } },
   "payload": { … по kind } }
 
 payload (game, launcher) = { "entrypoint"?: "Game/Game.exe", "content": {blake3,size},

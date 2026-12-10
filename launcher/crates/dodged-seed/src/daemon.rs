@@ -13,7 +13,7 @@ use anyhow::{bail, ensure, Context, Result};
 use dodged_ipc::ObjectSize;
 use dodged_net::{
     ByteRange, ObjectId, ObjectState, PackStore, PublicFetcher, PublicNode, PublicNodeConfig,
-    PublicPorts, STAGING_DIR,
+    PublicPorts, DEFAULT_PUBLIC_SLOTS, STAGING_DIR,
 };
 use dodged_package::{Hash, Manifest, Package, MAX_MANIFEST_BYTES, MAX_OBJECT_BYTES};
 use dodged_ton::lite::config::Network;
@@ -34,6 +34,8 @@ use crate::{
 const UPKEEP_INTERVAL: Duration = Duration::from_secs(30);
 const CONTACTS_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const MAX_CONTROL_CONNS: usize = 32;
+/// Concurrent object fetches shared across all release download jobs in the daemon.
+const PARALLEL_FETCH: usize = 4;
 
 #[derive(Clone, Debug)]
 pub struct ServeConfig {
@@ -71,7 +73,7 @@ impl ServeConfig {
             args.push("--dht-port".to_owned());
             args.push(self.ports.dht.to_string());
         }
-        if self.slots != 8 {
+        if self.slots != DEFAULT_PUBLIC_SLOTS {
             args.push("--slots".to_owned());
             args.push(self.slots.to_string());
         }
@@ -303,6 +305,7 @@ struct Daemon {
     next_job_id: u64,
     protected: ProtectedObjects,
     quota: QuotaTracker,
+    fetch_slots: Arc<Semaphore>,
     stop: bool,
 }
 
@@ -363,6 +366,7 @@ pub async fn run(config: ServeConfig) -> Result<()> {
         next_job_id: 1,
         protected: ProtectedObjects::default(),
         quota: QuotaTracker::default(),
+        fetch_slots: Arc::new(Semaphore::new(PARALLEL_FETCH)),
         stop: false,
     };
 
@@ -989,6 +993,7 @@ impl Daemon {
         let tx = self.job_tx.clone();
         let protected = self.protected.clone();
         let quota = self.quota.clone();
+        let fetch_slots = self.fetch_slots.clone();
         let handle = tokio::spawn(async move {
             let _cleanup = JobCleanup {
                 job_id,
@@ -999,6 +1004,7 @@ impl Daemon {
                 &cfg,
                 ton,
                 fetcher,
+                fetch_slots,
                 job_id,
                 game_key,
                 existing,
@@ -1040,6 +1046,7 @@ impl Daemon {
         let tx = self.job_tx.clone();
         let protected = self.protected.clone();
         let quota = self.quota.clone();
+        let fetch_slots = self.fetch_slots.clone();
         // Register root hash before spawning so GC cannot touch it even before the task polls.
         protected.add(job_id, manifest);
         let handle = tokio::spawn(async move {
@@ -1051,6 +1058,7 @@ impl Daemon {
             let res = fetch_release(
                 &cfg,
                 &fetcher,
+                &fetch_slots,
                 job_id,
                 key,
                 None,
@@ -1120,6 +1128,7 @@ async fn sync_record(
     config: &ServeConfig,
     ton: Arc<Mutex<TonClient>>,
     fetcher: PublicFetcher,
+    fetch_slots: Arc<Semaphore>,
     job_id: u64,
     game_key: Hash,
     existing: Option<RecordEntry>,
@@ -1171,6 +1180,7 @@ async fn sync_record(
     fetch_release(
         config,
         &fetcher,
+        &fetch_slots,
         job_id,
         JobKey::Record(game_key),
         Some(game_key),
@@ -1188,6 +1198,7 @@ async fn sync_record(
 async fn fetch_release(
     config: &ServeConfig,
     fetcher: &PublicFetcher,
+    fetch_slots: &Arc<Semaphore>,
     job_id: u64,
     key: JobKey,
     expected_game_key: Option<Hash>,
@@ -1257,18 +1268,48 @@ async fn fetch_release(
         })
         .await;
 
-    for &(hash, size) in &object_refs {
-        let already = matches!(
-            store.status(ObjectId::from_bytes(hash)),
-            Ok(s) if s.state == ObjectState::Complete && s.size == size
-        );
-        if already {
-            continue;
+    let pending: Vec<(Hash, u64)> = object_refs
+        .iter()
+        .copied()
+        .filter(|&(hash, size)| {
+            !matches!(
+                store.status(ObjectId::from_bytes(hash)),
+                Ok(s) if s.state == ObjectState::Complete && s.size == size
+            )
+        })
+        .collect();
+    let mut iter = pending.into_iter();
+    let mut active = tokio::task::JoinSet::new();
+    let spawn_one = |active: &mut tokio::task::JoinSet<Result<()>>, hash: Hash, size: u64| {
+        let fetcher = fetcher.clone();
+        let fetch_slots = fetch_slots.clone();
+        let roots_vec = roots.to_vec();
+        active.spawn(async move {
+            let _permit = fetch_slots
+                .acquire_owned()
+                .await
+                .context("daemon fetch slots closed")?;
+            fetcher
+                .fetch_object(&roots_vec, hash, ObjectSize::Exact(size))
+                .await
+                .with_context(|| format!("fetch object {}", hex::encode(hash)))?;
+            Ok(())
+        });
+    };
+    for _ in 0..PARALLEL_FETCH {
+        let Some((hash, size)) = iter.next() else {
+            break;
+        };
+        spawn_one(&mut active, hash, size);
+    }
+    while let Some(joined) = active.join_next().await {
+        let outcome = joined.context("fetch task panicked").and_then(|res| res);
+        if let Err(error) = outcome {
+            // Abort and await all sibling tasks BEFORE returning so no dying
+            // writer can race against `Daemon::handle_job_event(Failed)` GC.
+            active.shutdown().await;
+            return Err(error);
         }
-        fetcher
-            .fetch_object(roots, hash, ObjectSize::Exact(size))
-            .await
-            .with_context(|| format!("fetch object {}", hex::encode(hash)))?;
         bytes_done = completed_bytes(store, &objects);
         let _ = tx
             .send(JobEvent::Progress {
@@ -1278,6 +1319,9 @@ async fn fetch_release(
                 bytes_total,
             })
             .await;
+        if let Some((hash, size)) = iter.next() {
+            spawn_one(&mut active, hash, size);
+        }
     }
 
     ensure!(
@@ -1616,6 +1660,7 @@ mod tests {
             next_job_id: 10,
             protected: ProtectedObjects::default(),
             quota: QuotaTracker::default(),
+            fetch_slots: Arc::new(Semaphore::new(PARALLEL_FETCH)),
             stop: false,
         };
 

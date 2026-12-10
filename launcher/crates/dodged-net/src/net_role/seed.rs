@@ -21,20 +21,25 @@ use anyhow::{bail, ensure, Result};
 use dodged_ipc::{Limits, Mode, NetworkOptions, ObjectSize, Reachability};
 use iroh::{Endpoint, EndpointId, RelayUrl};
 use serde::{Deserialize, Serialize};
-use tokio::{sync::mpsc, task::JoinHandle};
+use tokio::{
+    sync::{mpsc, Notify},
+    task::JoinHandle,
+};
 
 use crate::{
     candidates::{Candidates, FALLBACK_AFTER},
     is_global_unicast,
     pack_swarm::AllProvidersFailed,
     ConnectionPool, MainlineBackend, NoProgress, ObjectId, ObjectState, PackStore,
-    PackSwarmDownloader, PeerHealth, Provider, ServeController, DEFAULT_RELAYS,
+    PackSwarmDownloader, PeerBudget, PeerHealth, Provider, ServeController, DEFAULT_RELAYS,
     MAX_ROOT_ANNOUNCEMENTS, NO_PROGRESS_AFTER,
 };
 
 use super::session::{search_root, PublicPorts, Session};
 use super::status::{receive_config, serve_config};
 
+/// Default concurrent upload slots for a headless dedicated public seeder.
+pub const DEFAULT_PUBLIC_SLOTS: u16 = 32;
 /// How many no-progress intervals a headless fetch waits before failing.
 const FETCH_PATIENCE: u32 = 3;
 
@@ -57,7 +62,7 @@ impl PublicNodeConfig {
         Self {
             state_root,
             ports,
-            slots: 8,
+            slots: DEFAULT_PUBLIC_SLOTS,
             upload_bytes_per_second: 0,
             download_bytes_per_second: 0,
             tip_wallet: None,
@@ -93,7 +98,7 @@ pub struct PublicNode {
     session: Session,
     announced: BTreeSet<[u8; 32]>,
     receive: ServeController,
-    candidates: Arc<Mutex<Candidates>>,
+    discovery: Arc<PublicDiscovery>,
     tip_wallet: Option<[u8; 32]>,
 }
 
@@ -129,7 +134,8 @@ impl PublicNode {
             config.state_root.clone(),
             config.ports,
         )
-        .await?;
+        .await?
+        .with_dedicated_seeder();
         if let Some(wallet) = config.tip_wallet {
             if let Ok(mut guard) = session.tip_wallet.write() {
                 *guard = Some(wallet);
@@ -155,11 +161,12 @@ impl PublicNode {
             }
         }
         let candidates = Candidates::open(&config.state_root, session.relays.clone());
+        let discovery = PublicDiscovery::new(candidates);
         Ok(Self {
             session,
             announced: BTreeSet::new(),
             receive,
-            candidates: Arc::new(Mutex::new(candidates)),
+            discovery,
             tip_wallet: config.tip_wallet,
         })
     }
@@ -191,6 +198,7 @@ impl PublicNode {
 
     pub fn save_contacts(&self) {
         self.session.save_contacts();
+        self.discovery.save_candidates();
     }
 
     /// Cloneable handle for downloading release objects in background tasks
@@ -201,10 +209,11 @@ impl PublicNode {
             store: self.session.store.clone(),
             health: self.session.health.clone(),
             pool: self.session.pool.clone(),
+            budget: self.session.budget.clone(),
             relays: self.session.relays.clone(),
             search: self.session.search.clone(),
             receive: self.receive.clone(),
-            candidates: self.candidates.clone(),
+            discovery: self.discovery.clone(),
         }
     }
 
@@ -250,6 +259,7 @@ impl PublicNode {
     }
 
     pub async fn shutdown(self) -> Result<()> {
+        self.discovery.shutdown();
         self.session.shutdown().await
     }
 }
@@ -279,89 +289,120 @@ impl std::fmt::Display for SizeBoundExceeded {
 
 impl std::error::Error for SizeBoundExceeded {}
 
-/// RAII cleanup guard for one `PublicFetcher::fetch_object` invocation:
-/// aborts all spawned root searches on exit or cancellation, marks unfinished
-/// searches stopped so future retries search fresh, and releases the
-/// `Candidates` download entry.
-struct FetchGuard {
-    candidates: Arc<Mutex<Candidates>>,
-    request_id: u64,
+struct DiscoveryState {
+    candidates: Candidates,
     searches: HashMap<[u8; 32], JoinHandle<()>>,
-    succeeded: bool,
 }
 
-impl FetchGuard {
-    fn new(candidates: Arc<Mutex<Candidates>>, request_id: u64) -> Self {
+/// Shared DHT root-search and candidate hub across all concurrent
+/// [`PublicFetcher::fetch_object`] tasks on a [`PublicNode`]. One active
+/// search per root serves all sibling fetches without cancelling each other.
+struct PublicDiscovery {
+    state: Mutex<DiscoveryState>,
+    updated: Notify,
+    found_tx: mpsc::Sender<([u8; 32], Option<Provider>)>,
+    consumer: Mutex<Option<JoinHandle<()>>>,
+}
+
+impl PublicDiscovery {
+    fn new(candidates: Candidates) -> Arc<Self> {
+        let (found_tx, mut found_rx) = mpsc::channel::<([u8; 32], Option<Provider>)>(64);
+        let this = Arc::new(Self {
+            state: Mutex::new(DiscoveryState {
+                candidates,
+                searches: HashMap::new(),
+            }),
+            updated: Notify::new(),
+            found_tx,
+            consumer: Mutex::new(None),
+        });
+        let weak = Arc::downgrade(&this);
+        let consumer = tokio::spawn(async move {
+            while let Some((root, provider)) = found_rx.recv().await {
+                let Some(discovery) = weak.upgrade() else {
+                    break;
+                };
+                {
+                    let mut st = discovery.state.lock().unwrap_or_else(|e| e.into_inner());
+                    match provider {
+                        Some(provider) => st.candidates.learn(root, provider),
+                        None => {
+                            st.searches.remove(&root);
+                        }
+                    }
+                }
+                discovery.updated.notify_waiters();
+            }
+        });
+        *this.consumer.lock().unwrap_or_else(|e| e.into_inner()) = Some(consumer);
+        this
+    }
+
+    fn save_candidates(&self) {
+        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let _ = st.candidates.save();
+    }
+
+    fn shutdown(&self) {
+        if let Some(consumer) = self
+            .consumer
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
         {
-            let mut guard = candidates.lock().unwrap_or_else(|e| e.into_inner());
-            guard.begin(request_id);
+            consumer.abort();
+        }
+        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let aborted: Vec<[u8; 32]> = st
+            .searches
+            .drain()
+            .map(|(root, handle)| {
+                handle.abort();
+                root
+            })
+            .collect();
+        for root in aborted {
+            st.candidates.search_stopped(&root);
+        }
+        let _ = st.candidates.save();
+    }
+}
+
+impl Drop for PublicDiscovery {
+    fn drop(&mut self) {
+        self.shutdown();
+    }
+}
+
+/// RAII registration for one `PublicFetcher::fetch_object` invocation:
+/// releases its `Candidates` tracking slot on return or cancellation while
+/// leaving shared root searches alive for sibling tasks.
+struct FetchTicket {
+    discovery: Arc<PublicDiscovery>,
+    request_id: u64,
+}
+
+impl FetchTicket {
+    fn new(discovery: Arc<PublicDiscovery>, request_id: u64) -> Self {
+        {
+            let mut st = discovery.state.lock().unwrap_or_else(|e| e.into_inner());
+            st.candidates.begin(request_id);
         }
         Self {
-            candidates,
+            discovery,
             request_id,
-            searches: HashMap::new(),
-            succeeded: false,
-        }
-    }
-
-    fn start_searches(
-        &mut self,
-        dht: Option<&Arc<MainlineBackend>>,
-        invisible: &Endpoint,
-        relays: &[RelayUrl],
-        roots: &[[u8; 32]],
-        found_tx: &mpsc::Sender<([u8; 32], Option<Provider>)>,
-    ) {
-        let Some(dht) = dht else {
-            return;
-        };
-        let mut candidates = self.candidates.lock().unwrap_or_else(|e| e.into_inner());
-        for root in candidates.roots_to_look_up(self.request_id, roots) {
-            if self.searches.contains_key(&root) {
-                continue;
-            }
-            let first = candidates.known_responders(&root);
-            if let Some(handle) = search_root(
-                dht,
-                invisible.clone(),
-                relays.to_vec(),
-                root,
-                first,
-                found_tx.clone(),
-            ) {
-                candidates.search_started(root);
-                self.searches.insert(root, handle);
-            }
-        }
-    }
-
-    fn handle_found(&mut self, root: [u8; 32], provider: Option<Provider>) {
-        match provider {
-            Some(provider) => {
-                let mut candidates = self.candidates.lock().unwrap_or_else(|e| e.into_inner());
-                candidates.learn(root, provider);
-            }
-            None => {
-                self.searches.remove(&root);
-            }
         }
     }
 }
 
-impl Drop for FetchGuard {
+impl Drop for FetchTicket {
     fn drop(&mut self) {
-        let mut candidates = self.candidates.lock().unwrap_or_else(|e| e.into_inner());
-        for (root, handle) in self.searches.drain() {
-            handle.abort();
-            let has_providers = self.succeeded
-                && !candidates
-                    .select(self.request_id, &[root], Vec::new(), false, |_| false)
-                    .is_empty();
-            if !has_providers {
-                candidates.search_stopped(&root);
-            }
-        }
-        candidates.finish(self.request_id);
+        let mut st = self
+            .discovery
+            .state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        st.candidates.finish(self.request_id);
     }
 }
 
@@ -372,10 +413,11 @@ pub struct PublicFetcher {
     store: PackStore,
     health: Arc<PeerHealth>,
     pool: Arc<ConnectionPool>,
+    budget: Arc<PeerBudget>,
     relays: Vec<RelayUrl>,
     search: Option<Arc<MainlineBackend>>,
     receive: ServeController,
-    candidates: Arc<Mutex<Candidates>>,
+    discovery: Arc<PublicDiscovery>,
 }
 
 impl PublicFetcher {
@@ -386,8 +428,6 @@ impl PublicFetcher {
     /// Downloads and verifies object `hash` under release roots `roots` into
     /// `PackStore`, returning its verified byte size. Already-complete objects
     /// matching `size` return immediately without touching the network.
-    /// Dropping the returned future cleanly aborts background searches and
-    /// releases candidate tracking state.
     pub async fn fetch_object(
         &self,
         roots: &[[u8; 32]],
@@ -407,28 +447,45 @@ impl PublicFetcher {
         }
         ensure!(!roots.is_empty(), "fetch_object requires at least one root");
 
-        let (found_tx, mut found_rx) = mpsc::channel::<([u8; 32], Option<Provider>)>(64);
-        let mut guard = FetchGuard::new(self.candidates.clone(), next_fetch_id());
+        let ticket = FetchTicket::new(self.discovery.clone(), next_fetch_id());
         let patience = NO_PROGRESS_AFTER * FETCH_PATIENCE;
 
         loop {
-            guard.start_searches(
-                self.search.as_ref(),
-                &self.invisible,
-                &self.relays,
-                roots,
-                &found_tx,
-            );
-            while let Ok((root, provider)) = found_rx.try_recv() {
-                guard.handle_found(root, provider);
-            }
+            let notified = self.discovery.updated.notified();
+            tokio::pin!(notified);
+            notified.as_mut().enable();
 
             let (peers, waited) = {
-                let candidates = self.candidates.lock().unwrap_or_else(|e| e.into_inner());
-                let waited = candidates.waited(guard.request_id);
-                let fallback = guard.searches.is_empty() || waited >= FALLBACK_AFTER;
-                let peers = candidates.select(
-                    guard.request_id,
+                let mut st = self
+                    .discovery
+                    .state
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                if let Some(dht) = &self.search {
+                    let wanted = st.candidates.roots_to_look_up(ticket.request_id, roots);
+                    for root in wanted {
+                        if st.searches.contains_key(&root) {
+                            continue;
+                        }
+                        let first = st.candidates.known_responders(&root);
+                        if let Some(handle) = search_root(
+                            dht,
+                            self.invisible.clone(),
+                            self.relays.clone(),
+                            root,
+                            first,
+                            self.discovery.found_tx.clone(),
+                        ) {
+                            st.candidates.search_started(root);
+                            st.searches.insert(root, handle);
+                        }
+                    }
+                }
+                let searching = roots.iter().any(|root| st.searches.contains_key(root));
+                let waited = st.candidates.waited(ticket.request_id);
+                let fallback = !searching || waited >= FALLBACK_AFTER;
+                let peers = st.candidates.select(
+                    ticket.request_id,
                     roots,
                     Vec::new(),
                     fallback,
@@ -447,11 +504,7 @@ impl PublicFetcher {
                     bail!("no providers available and DHT is disabled");
                 }
                 tokio::select! {
-                    next = found_rx.recv() => {
-                        if let Some((root, provider)) = next {
-                            guard.handle_found(root, provider);
-                        }
-                    }
+                    _ = &mut notified => {}
                     _ = tokio::time::sleep(Duration::from_secs(2)) => {}
                 }
                 continue;
@@ -463,6 +516,7 @@ impl PublicFetcher {
                 PackSwarmDownloader::new(self.invisible.clone(), self.store.clone(), peers)?
                     .with_peer_health(self.health.clone())
                     .with_connection_pool(self.pool.clone())
+                    .with_peer_budget(self.budget.clone())
                     .with_receive_limit(self.receive.clone())
                     .with_no_progress_after(NO_PROGRESS_AFTER);
             let credit = downloader.credit();
@@ -477,27 +531,31 @@ impl PublicFetcher {
             let pieces = std::mem::take(&mut *credit.lock().unwrap_or_else(|e| e.into_inner()));
             let had_credit = !pieces.is_empty();
             if had_credit {
-                let mut candidates = self.candidates.lock().unwrap_or_else(|e| e.into_inner());
-                let _ = candidates.delivered(roots, &pieces);
-                let _ = candidates.save();
+                let mut st = self
+                    .discovery
+                    .state
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                let _ = st.candidates.delivered(roots, &pieces);
+                let _ = st.candidates.save_if_due(Duration::from_secs(10));
             }
 
             match outcome {
-                Ok(report) => {
-                    guard.succeeded = true;
-                    return Ok(report.size);
-                }
+                Ok(report) => return Ok(report.size),
                 Err(error) => {
                     if let Some((silent, busy)) = classify_source_failure(&error, &sources) {
                         {
-                            let mut candidates =
-                                self.candidates.lock().unwrap_or_else(|e| e.into_inner());
+                            let mut st = self
+                                .discovery
+                                .state
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner());
                             if had_credit {
-                                candidates.progressed(guard.request_id);
+                                st.candidates.progressed(ticket.request_id);
                             } else if busy {
-                                candidates.busy_waited(guard.request_id);
+                                st.candidates.busy_waited(ticket.request_id);
                             }
-                            candidates.round_failed(guard.request_id, &silent);
+                            st.candidates.round_failed(ticket.request_id, &silent);
                         }
                         tokio::time::sleep(Duration::from_secs(2)).await;
                         continue;
@@ -694,24 +752,38 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn fetch_guard_drop_aborts_searches_and_cleans_candidates() {
-        let candidates = Arc::new(Mutex::new(Candidates::default()));
+    async fn public_discovery_shares_searches_across_tickets_and_aborts_on_shutdown() {
+        let discovery = PublicDiscovery::new(Candidates::default());
         let root = [9u8; 32];
         let request_id = 42;
-        let handle = {
-            let mut guard = FetchGuard::new(candidates.clone(), request_id);
-            candidates.lock().unwrap().search_started(root);
+        let abort_handle = {
+            let _ticket1 = FetchTicket::new(discovery.clone(), request_id);
+            let ticket2 = FetchTicket::new(discovery.clone(), request_id + 1);
             let task = tokio::spawn(std::future::pending::<()>());
             let abort_handle = task.abort_handle();
-            guard.searches.insert(root, task);
-            // Guard drops here without `succeeded = true`.
+            {
+                let mut st = discovery.state.lock().unwrap();
+                st.candidates.search_started(root);
+                st.searches.insert(root, task);
+            }
+            // Dropping one ticket must NOT kill the shared search while siblings run.
+            drop(ticket2);
+            tokio::task::yield_now().await;
+            assert!(
+                !abort_handle.is_finished(),
+                "shared search must stay alive when one fetch finishes"
+            );
             abort_handle
         };
+        discovery.shutdown();
         tokio::task::yield_now().await;
-        assert!(handle.is_finished(), "search task must be aborted on drop");
-        let c = candidates.lock().unwrap();
+        assert!(
+            abort_handle.is_finished(),
+            "search task must be aborted on shutdown"
+        );
+        let st = discovery.state.lock().unwrap();
         assert_eq!(
-            c.roots_to_look_up(request_id + 1, &[root]),
+            st.candidates.roots_to_look_up(request_id + 2, &[root]),
             vec![root],
             "aborted search must be marked search_stopped"
         );

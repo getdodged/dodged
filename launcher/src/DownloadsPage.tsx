@@ -4,7 +4,7 @@ import DhtNotice from "./DhtNotice";
 import Icon from "./Icon";
 import IconPlate from "./decor/IconPlate";
 import Orb from "./decor/Orb";
-import { formatBytes, formatRate, plural, start } from "./format";
+import { formatBytes, formatRate, start } from "./format";
 import type { Sharing } from "./state";
 import { t } from "./i18n";
 
@@ -201,11 +201,9 @@ export default function DownloadsPage({
                       {rate > 0 &&
                         `${totalBytes > 0 ? " · " : ""}${formatRate(rate)}`}
                       {state === "downloading" &&
-                        `${totalBytes > 0 || rate > 0 ? " · " : ""}${
-                          peers > 0
-                            ? plural(peers, "раздающий", "раздающих", "раздающих")
-                            : t("Поиск раздающих")
-                        }`}
+                        peers === 0 &&
+                        rate === 0 &&
+                        `${totalBytes > 0 ? " · " : ""}${t("Поиск раздающих")}`}
                     </p>
                     <p className="network-download-state">
                       <span>

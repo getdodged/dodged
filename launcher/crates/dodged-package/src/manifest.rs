@@ -33,6 +33,8 @@ pub const MAX_SUMMARY_BYTES: usize = 2048;
 pub const MAX_GENRES: usize = 8;
 pub const MAX_GENRE_BYTES: usize = 32;
 pub const MAX_SCREENSHOTS: usize = 16;
+pub const MAX_REQ_FIELD_BYTES: usize = 160;
+pub const MAX_REQ_NOTES_BYTES: usize = 256;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Kind {
@@ -86,6 +88,109 @@ pub struct Page {
     pub servers: Vec<String>,
     #[serde(default)]
     pub attribution: Option<Attribution>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requirements: Option<SystemRequirements>,
+}
+
+/// Optional system requirements on a game page (`page.requirements`, §4).
+#[derive(Clone, Debug, Default, Deserialize, Serialize, Eq, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SystemRequirements {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub minimum: Option<RequirementsTier>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recommended: Option<RequirementsTier>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, Eq, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct RequirementsTier {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub os: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpu: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ram: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gpu: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub directx: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storage: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+impl RequirementsTier {
+    /// Trims whitespace and drops empty fields; returns `None` when nothing remains.
+    pub fn cleaned(&self) -> Option<Self> {
+        let trim = |value: &Option<String>| {
+            value
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+        };
+        let cleaned = Self {
+            os: trim(&self.os),
+            cpu: trim(&self.cpu),
+            ram: trim(&self.ram),
+            gpu: trim(&self.gpu),
+            directx: trim(&self.directx),
+            storage: trim(&self.storage),
+            notes: trim(&self.notes),
+        };
+        (!cleaned.is_empty()).then_some(cleaned)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.os.is_none()
+            && self.cpu.is_none()
+            && self.ram.is_none()
+            && self.gpu.is_none()
+            && self.directx.is_none()
+            && self.storage.is_none()
+            && self.notes.is_none()
+    }
+
+    pub fn validate(&self, prefix: &str) -> Result<()> {
+        for (name, value, limit) in [
+            ("os", self.os.as_deref(), MAX_REQ_FIELD_BYTES),
+            ("cpu", self.cpu.as_deref(), MAX_REQ_FIELD_BYTES),
+            ("ram", self.ram.as_deref(), MAX_REQ_FIELD_BYTES),
+            ("gpu", self.gpu.as_deref(), MAX_REQ_FIELD_BYTES),
+            ("directx", self.directx.as_deref(), MAX_REQ_FIELD_BYTES),
+            ("storage", self.storage.as_deref(), MAX_REQ_FIELD_BYTES),
+            ("notes", self.notes.as_deref(), MAX_REQ_NOTES_BYTES),
+        ] {
+            if let Some(text) = value {
+                plain_text(&format!("{prefix}.{name}"), text, Some(limit))?;
+            }
+        }
+        Ok(())
+    }
+}
+
+impl SystemRequirements {
+    /// Trims and strips empty tiers; returns `None` when nothing remains.
+    pub fn cleaned(&self) -> Option<Self> {
+        let minimum = self.minimum.as_ref().and_then(RequirementsTier::cleaned);
+        let recommended = self.recommended.as_ref().and_then(RequirementsTier::cleaned);
+        (minimum.is_some() || recommended.is_some()).then_some(Self {
+            minimum,
+            recommended,
+        })
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        if let Some(tier) = &self.minimum {
+            tier.validate("page.requirements.minimum")?;
+        }
+        if let Some(tier) = &self.recommended {
+            tier.validate("page.requirements.recommended")?;
+        }
+        Ok(())
+    }
 }
 
 impl Page {
@@ -394,6 +499,9 @@ impl Manifest {
         }
         if let Some(attribution) = &page.attribution {
             attribution.validate()?;
+        }
+        if let Some(requirements) = &page.requirements {
+            requirements.validate()?;
         }
         let native = self.requires(NATIVE_WINDOWS_X64);
         let byoa = self.requires(BYOA);

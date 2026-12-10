@@ -93,7 +93,7 @@ impl Delivery {
             request_id
         };
         awaited(request_id);
-        self.send_download(request_id, None, hash, size)?;
+        self.send_showcase_download(request_id, hash, size, root)?;
         Ok(request_id)
     }
 

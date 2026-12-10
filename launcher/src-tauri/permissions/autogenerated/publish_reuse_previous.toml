@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-publish-reuse-previous"
+description = "Enables the publish_reuse_previous command without any pre-configured scope."
+commands.allow = ["publish_reuse_previous"]
+
+[[permission]]
+identifier = "deny-publish-reuse-previous"
+description = "Denies the publish_reuse_previous command without any pre-configured scope."
+commands.deny = ["publish_reuse_previous"]

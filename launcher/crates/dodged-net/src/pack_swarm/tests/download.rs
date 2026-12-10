@@ -925,8 +925,8 @@ async fn round_ends_at_once_when_nobody_has_the_object() -> Result<()> {
 }
 
 /// A provider that refuses an Observe subscription for its limits is busy,
-/// not absent: the download comes back to it. Eight subscriptions from this
-/// IP fill the provider's limit; the ninth is refused with `ERR_LIMIT`.
+/// not absent: the download comes back to it. Filling the provider's per-IP
+/// Observe limit makes the next subscription fail with `ERR_LIMIT`.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn observe_refused_for_the_limit_is_busy_not_absent() -> Result<()> {
     let root = tempfile::tempdir()?;
@@ -937,9 +937,14 @@ async fn observe_refused_for_the_limit_is_busy_not_absent() -> Result<()> {
     let blobs = PackBlobStore::new(pack_store(&root, "receiver")?);
     let other = endpoint().await?;
     let mut held = Vec::new();
-    for _ in 0..2 {
+    let per_conn = crate::serve::MAX_OBSERVERS_PER_CONNECTION;
+    let conns = crate::serve::MAX_OBSERVERS_PER_IP.div_ceil(per_conn);
+    for _ in 0..conns {
         let connection = connect(&other, router.endpoint().addr(), crate::BLOBS_ALPN).await?;
-        for _ in 0..4 {
+        for _ in 0..per_conn {
+            if held.len() >= crate::serve::MAX_OBSERVERS_PER_IP as usize {
+                break;
+            }
             let request = iroh_blobs::protocol::ObserveRequest::new(hash);
             let mut observe = Box::pin(blobs.remote().observe(connection.clone(), request));
             observe.next().await.context("a first bitfield")??;

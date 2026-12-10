@@ -111,6 +111,7 @@
     "allow-publish-register",
     "allow-publish-bind",
     "allow-publish-release",
+    "allow-publish-reuse-previous",
     "allow-publish-forget",
     "allow-publish-source",
     "allow-publish-image",

@@ -279,6 +279,50 @@ label[aria-disabled="true"]:is(.publish-place, .secondary-button) {
   background: var(--row);
 }
 
+/* Режим обновления игры: переключатель «Как в прошлом релизе / Изменить
+   выборочно», компактная сводка и независимые секции. */
+.publish-update-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+.publish-summary > .row > dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-16);
+}
+.publish-summary-text {
+  flex: 1 1 12em;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.publish-sections {
+  display: grid;
+  gap: var(--s-16);
+}
+
+/* Редактор системных требований: вкладки уровней и быстрые ориентиры. */
+.req-editor {
+  display: grid;
+  gap: var(--s-16);
+}
+.req-editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+.req-presets {
+  display: grid;
+  gap: var(--s-4);
+}
+
 /* «Управление записью»: группы изменений одной разметки — заголовок, поле,
    подсказка, ряд подписей, итог; по две в ряд, пока каждой хватает 480px:
    две подписи стоят в одну строку, QR — рядом с текстом. */

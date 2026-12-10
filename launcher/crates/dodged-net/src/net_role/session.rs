@@ -33,8 +33,8 @@ use crate::{
     peers::{self, unix_now, Directory, Lookup, PeersProtocol, Reach, Round},
     serve::Placed,
     server_key, whoami_responder, ConnectionPool, DhtKey, DirectBlobsProtocol, MainlineBackend,
-    PackBlobStore, PackStore, PeerHealth, Provider, ServeController, MAINLINE_BOOTSTRAP,
-    MAX_RECORD_ADDRS,
+    PackBlobStore, PackStore, PeerBudget, PeerHealth, Provider, ServeController,
+    MAINLINE_BOOTSTRAP, MAX_RECORD_ADDRS,
 };
 
 use super::bootstrap::{board_nodes, bootstrap_list, shuffled_snapshot};
@@ -46,21 +46,33 @@ const DHT_LOOKUP_TIMEOUT: Duration = Duration::from_secs(5);
 /// Confirmed nodes one search asks for the seeders registered at them, in
 /// the order they answered: as many as one `Find` answer holds records.
 const NODES_PER_SEARCH: usize = 32;
-/// Request streams a peer may have open on one connection: the window of
-/// `Get` requests, its `Observe` subscriptions and a margin, instead of the
-/// 100 of the QUIC default.
-const MAX_PEER_STREAMS: u32 = 16;
-/// QUIC receive windows (DoS guard):
-/// - Client (`invisible`): never accepts peer-initiated streams; downloads 1 MiB
-///   pieces in parallel, so 2 MiB/stream and 8 MiB/connection preserve throughput
-///   while bounding worst-case receive heap per seeder.
-/// - Server (`public`): only receives short headers (≤64 KiB on `blobs/1`,
-///   ≤2.7 KiB on `peers/1`, 32 B on `outboard/1` and `changes/1`), so 128 KiB/stream
-///   and 512 KiB/connection bound total QUIC buffer heap across 128 peers.
-const CLIENT_STREAM_RECEIVE_WINDOW: u32 = 2 * 1024 * 1024;
-const CLIENT_RECEIVE_WINDOW: u32 = 8 * 1024 * 1024;
+/// Request streams a peer may have open on one connection (desktop vs
+/// dedicated headless `dodged-seed` server).
+const DESKTOP_MAX_PEER_STREAMS: u32 = 32;
+const DEDICATED_MAX_PEER_STREAMS: u32 = 64;
+/// QUIC flow-control windows (high-BDP friendly while DoS-bounded):
+/// - Client (`invisible`): never accepts peer-initiated streams; downloads up
+///   to 16 MiB/stream and 32 MiB/connection so 250 ms intercontinental links
+///   saturate 500+ Mbps while bounding worst-case receive heap per seeder.
+///   Outbound client requests are tiny, so 1 MiB `send_window` suffices.
+/// - Server (`public`): receives only short headers (<= 64 KiB `blobs/1`,
+///   <= 2.7 KiB `peers/1`), so inbound stays tiny (128 KiB/stream, 512 KiB/conn).
+///   Outbound `send_window` (16 MiB desktop, 32 MiB dedicated) matches 250 ms
+///   BDP while `MAX_SERVED_CONNECTIONS = 64` caps worst-case SendBuffer RAM.
+const CLIENT_STREAM_RECEIVE_WINDOW: u32 = 16 * 1024 * 1024;
+const CLIENT_RECEIVE_WINDOW: u32 = 32 * 1024 * 1024;
+const CLIENT_SEND_WINDOW: u64 = 1024 * 1024;
 const SERVER_STREAM_RECEIVE_WINDOW: u32 = 128 * 1024;
 const SERVER_RECEIVE_WINDOW: u32 = 512 * 1024;
+const DESKTOP_SERVER_SEND_WINDOW: u64 = 16 * 1024 * 1024;
+const DEDICATED_SERVER_SEND_WINDOW: u64 = 32 * 1024 * 1024;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum EndpointProfile {
+    Client,
+    DesktopSeeder,
+    DedicatedSeeder,
+}
 
 /// Contacts kept in `dht-contacts.json`; they come first in the bootstrap
 /// list ([`bootstrap_list`]).
@@ -93,6 +105,11 @@ pub(super) struct Session {
     pub(super) health: Arc<PeerHealth>,
     /// Pooled QUIC connections to blob providers shared by all downloads.
     pub(super) pool: Arc<ConnectionPool>,
+    /// Shared per-peer AIMD concurrency budgets across concurrent downloads.
+    pub(super) budget: Arc<PeerBudget>,
+    /// True for dedicated headless `dodged-seed` (`PublicNode`), false for
+    /// desktop launcher nodes.
+    dedicated_seeder: bool,
     state_root: PathBuf,
     pub(super) invisible: Router,
     pub(super) public: Option<Router>,
@@ -149,7 +166,14 @@ impl Session {
     ) -> anyhow::Result<Self> {
         let relays = network.relays.iter().map(|url| url.parse());
         let relays = relays.collect::<Result<Vec<RelayUrl>, _>>()?;
-        let endpoint = bind_endpoint(SecretKey::generate(), &relays, false, 0, false).await?;
+        let endpoint = bind_endpoint(
+            SecretKey::generate(),
+            &relays,
+            false,
+            0,
+            EndpointProfile::Client,
+        )
+        .await?;
         let invisible = Router::builder(endpoint)
             .incoming_filter(Arc::new(|_| IncomingFilterOutcome::Reject))
             .spawn();
@@ -186,6 +210,8 @@ impl Session {
             relays,
             health: Arc::default(),
             pool: Arc::default(),
+            budget: Arc::default(),
+            dedicated_seeder: false,
             state_root,
             invisible,
             public: None,
@@ -696,6 +722,13 @@ impl Session {
         (candidates, uptime::silent(&book, written, now))
     }
 
+    /// Marks this session as a dedicated headless seeder (`dodged-seed`) so
+    /// its public endpoint binds with `EndpointProfile::DedicatedSeeder`.
+    pub(super) fn with_dedicated_seeder(mut self) -> Self {
+        self.dedicated_seeder = true;
+        self
+    }
+
     pub(super) fn mode(&self) -> Mode {
         if self.public.is_some() {
             Mode::Public
@@ -711,7 +744,12 @@ impl Session {
             (Mode::Public, None) => {
                 let key = load_or_create_node_key(&self.state_root)?;
                 let (portmapper, port) = (self.network.portmapper, self.ports.quic);
-                let endpoint = bind_endpoint(key, &self.relays, portmapper, port, true).await?;
+                let profile = if self.dedicated_seeder {
+                    EndpointProfile::DedicatedSeeder
+                } else {
+                    EndpointProfile::DesktopSeeder
+                };
+                let endpoint = bind_endpoint(key, &self.relays, portmapper, port, profile).await?;
                 if !self.relays.is_empty() {
                     // Let iroh pick a home relay quickly so the first DGWHO1
                     // and open-node registration carry a reachable relay URL.
@@ -941,7 +979,7 @@ async fn bind_endpoint(
     relays: &[RelayUrl],
     portmapper: bool,
     port: u16,
-    public: bool,
+    profile: EndpointProfile,
 ) -> anyhow::Result<Endpoint> {
     let relay_mode = if relays.is_empty() {
         RelayMode::Disabled
@@ -956,17 +994,24 @@ async fn bind_endpoint(
     let mut transport = QuicTransportConfig::builder()
         .max_concurrent_uni_streams(0u32.into())
         .datagram_receive_buffer_size(None)
+        .datagram_send_buffer_size(0)
         .keep_alive_interval(Duration::from_secs(15));
-    transport = if public {
-        transport
-            .max_concurrent_bidi_streams(MAX_PEER_STREAMS.into())
-            .stream_receive_window(SERVER_STREAM_RECEIVE_WINDOW.into())
-            .receive_window(SERVER_RECEIVE_WINDOW.into())
-    } else {
-        transport
+    transport = match profile {
+        EndpointProfile::Client => transport
             .max_concurrent_bidi_streams(0u32.into())
             .stream_receive_window(CLIENT_STREAM_RECEIVE_WINDOW.into())
             .receive_window(CLIENT_RECEIVE_WINDOW.into())
+            .send_window(CLIENT_SEND_WINDOW),
+        EndpointProfile::DesktopSeeder => transport
+            .max_concurrent_bidi_streams(DESKTOP_MAX_PEER_STREAMS.into())
+            .stream_receive_window(SERVER_STREAM_RECEIVE_WINDOW.into())
+            .receive_window(SERVER_RECEIVE_WINDOW.into())
+            .send_window(DESKTOP_SERVER_SEND_WINDOW),
+        EndpointProfile::DedicatedSeeder => transport
+            .max_concurrent_bidi_streams(DEDICATED_MAX_PEER_STREAMS.into())
+            .stream_receive_window(SERVER_STREAM_RECEIVE_WINDOW.into())
+            .receive_window(SERVER_RECEIVE_WINDOW.into())
+            .send_window(DEDICATED_SERVER_SEND_WINDOW),
     };
     let transport = transport.build();
     let mut builder = Endpoint::builder(presets::Minimal)

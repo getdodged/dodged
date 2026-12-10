@@ -391,28 +391,36 @@ async fn import_bao(
     );
     let tree = BaoTree::new(size, IROH_BLOCK_SIZE);
     let mut parents = Vec::new();
-    let mut data = Vec::with_capacity(IMPORT_BATCH_BYTES);
+    let mut data = Vec::with_capacity((size as usize).min(256 * 1024));
     let mut start = 0u64;
-    while let Some(item) = rx.recv().await? {
-        match item {
-            BaoContentItem::Parent(parent) => {
-                // Nodes inside a 16 KiB group are not stored in the outboard.
-                if let Some(index) = tree.pre_order_offset(parent.node) {
-                    let mut pair = [0u8; 64];
-                    pair[..32].copy_from_slice(parent.pair.0.as_bytes());
-                    pair[32..].copy_from_slice(parent.pair.1.as_bytes());
-                    parents.push((index, pair));
+    loop {
+        match rx.recv().await {
+            Ok(Some(item)) => match item {
+                BaoContentItem::Parent(parent) => {
+                    // Nodes inside a 16 KiB group are not stored in the outboard.
+                    if let Some(index) = tree.pre_order_offset(parent.node) {
+                        let mut pair = [0u8; 64];
+                        pair[..32].copy_from_slice(parent.pair.0.as_bytes());
+                        pair[32..].copy_from_slice(parent.pair.1.as_bytes());
+                        parents.push((index, pair));
+                    }
                 }
-            }
-            BaoContentItem::Leaf(leaf) => {
-                let contiguous = start + data.len() as u64 == leaf.offset;
-                if !data.is_empty() && (!contiguous || data.len() >= IMPORT_BATCH_BYTES) {
-                    flush_import(&store, id, size, &mut parents, start, &mut data).await?;
+                BaoContentItem::Leaf(leaf) => {
+                    let contiguous = start + data.len() as u64 == leaf.offset;
+                    if !data.is_empty() && (!contiguous || data.len() >= IMPORT_BATCH_BYTES) {
+                        flush_import(&store, id, size, &mut parents, start, &mut data).await?;
+                    }
+                    if data.is_empty() {
+                        start = leaf.offset;
+                    }
+                    data.extend_from_slice(&leaf.data);
                 }
-                if data.is_empty() {
-                    start = leaf.offset;
-                }
-                data.extend_from_slice(&leaf.data);
+            },
+            Ok(None) => break,
+            Err(error) => {
+                // Persist already-verified leaves buffered before the stream failed.
+                let _ = flush_import(&store, id, size, &mut parents, start, &mut data).await;
+                return Err(error.into());
             }
         }
     }

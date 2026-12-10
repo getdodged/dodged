@@ -570,26 +570,58 @@ impl Delivery {
             let downloads = downloads.filter(|d| d.state == DownloadState::Downloading);
             let unfinished = downloads.filter_map(|d| {
                 let hash = hex::decode(&d.hash).ok()?.try_into().ok()?;
-                Some((d.request_id, d.game, hash, d.size))
+                Some((d.request_id, d.game, hash, d.size, d.root))
             });
             unfinished.collect::<Vec<_>>()
         };
-        for (request_id, game, hash, size) in unfinished {
-            requests.push(self.download_request(request_id, game, hash, size));
-        }
+        requests.extend(self.build_download_requests(&unfinished));
         requests
     }
 
-    /// Tells a new role process its restore set. A failed send is shown and
-    /// ends the set: the supervisor has then stopped the process and
-    /// scheduled its restart, after which the monitor sends the set again.
-    fn restore(&self, handle: &mut RoleHandle) {
+    /// Tells a new role process its restore set, draining any events produced
+    /// while sending so the role's stdout queue cannot fill and deadlock
+    /// during large startup restores. Stops immediately if the child exits or
+    /// fails. Returns drained events for `monitor_role` to dispatch in order.
+    fn send_restore(&self, handle: &mut RoleHandle, requests: Vec<Request>) -> Vec<PollResult> {
         // A new process knows nothing of the `Accept` an earlier one got.
         lock(&self.acceptances).waiting.clear();
-        for request in self.restore_requests() {
+        let mut drained = Vec::new();
+        for request in requests {
+            let mut dead = false;
+            loop {
+                match handle.supervisor.poll() {
+                    PollResult::Running => break,
+                    result => {
+                        if matches!(result, PollResult::Exited(_) | PollResult::Failed(_)) {
+                            dead = true;
+                        }
+                        drained.push(result);
+                        if dead {
+                            break;
+                        }
+                    }
+                }
+            }
+            if dead {
+                break;
+            }
             if let Err(error) = handle.send(&request) {
                 self.role_failed(failure(NO_ANSWER, format!("restore: {error}")));
-                return;
+                break;
+            }
+        }
+        drained
+    }
+
+    fn dispatch_poll_results(&self, results: Vec<PollResult>) {
+        for result in results {
+            match result {
+                PollResult::Event(event) => self.role_event(event),
+                PollResult::Exited(status) => {
+                    self.role_failed(failure(EXITED, format!("exited: {status}")))
+                }
+                PollResult::Failed(error) => self.role_failed(failure(NO_ANSWER, error)),
+                PollResult::Running => {}
             }
         }
     }
@@ -635,7 +667,7 @@ impl Delivery {
             let board_nodes = crate::ton_reads::saved_board_nodes(&state);
             let start = Request::Start {
                 mode: Mode::Invisible,
-                limits: self.limits()?,
+                limits: self.limits(),
                 // The direct path first, a relay when hole punching fails.
                 // Port mapping is asked for the public endpoint only: the
                 // role opens no port while it is invisible (policy §5).
@@ -663,15 +695,22 @@ impl Delivery {
                 supervisor,
                 stop: stop.clone(),
             };
-            self.restore(&mut handle);
+            let restore = self.restore_requests();
+            let drained = self.send_restore(&mut handle, restore);
             *role = Some(handle);
 
             let role_state = self.role.clone();
             let state = self.clone();
-            thread::Builder::new()
+            if let Err(error) = thread::Builder::new()
                 .name("dodged-net-supervisor".into())
-                .spawn(move || monitor_role(role_state, stop, state))
-                .map_err(|error| failure(NOT_STARTED, format!("start the monitor: {error}")))?;
+                .spawn(move || monitor_role(role_state, stop, state, drained))
+            {
+                if let Some(mut handle) = role.take() {
+                    handle.stop.store(true, Ordering::Release);
+                    let _ = handle.supervisor.shutdown();
+                }
+                return Err(failure(NOT_STARTED, format!("start the monitor: {error}")));
+            }
         }
         Ok(())
     }
@@ -788,12 +827,12 @@ impl Delivery {
         Ok(())
     }
 
-    pub(super) fn limits(&self) -> Result<Limits, String> {
+    pub(super) fn limits(&self) -> Limits {
         let limits = lock(&self.limits);
-        Ok(Limits {
-            slots: 4,
+        Limits {
+            slots: 16,
             ..limits.clone()
-        })
+        }
     }
 
     /// The sharing button. Turning sharing on starts the role or makes a
@@ -845,7 +884,7 @@ impl Delivery {
             limits.upload_bytes_per_second = dodged_core::clamp_upload_limit(upload);
         }
         if self.role_running()? {
-            self.send_request(Request::SetLimits(self.limits()?))?;
+            self.send_request(Request::SetLimits(self.limits()))?;
         }
         Ok(())
     }
@@ -979,7 +1018,11 @@ pub(super) fn monitor_role(
     role: Arc<Mutex<Option<RoleHandle>>>,
     stop: Arc<AtomicBool>,
     state: Delivery,
+    initial: Vec<PollResult>,
 ) {
+    if !stop.load(Ordering::Acquire) {
+        state.dispatch_poll_results(initial);
+    }
     while !stop.load(Ordering::Acquire) {
         let mut results = Vec::new();
         {
@@ -994,26 +1037,27 @@ pub(super) fn monitor_role(
             }
         }
 
-        for result in results {
-            match result {
-                PollResult::Event(event) => state.role_event(event),
-                PollResult::Exited(status) => {
-                    state.role_failed(failure(EXITED, format!("exited: {status}")))
-                }
-                PollResult::Failed(error) => state.role_failed(failure(NO_ANSWER, error)),
-                PollResult::Running => {}
-            }
+        if stop.load(Ordering::Acquire) {
+            break;
         }
+        state.dispatch_poll_results(results);
 
         let restart_result = {
             let mut guard = lock(&role);
             let Some(handle) = guard.as_mut() else { break };
-            let restarted = handle.supervisor.restart_if_due();
-            if matches!(restarted, Ok(true)) {
-                state.restore(handle);
-            }
-            restarted
+            handle.supervisor.restart_if_due()
         };
+        if matches!(restart_result, Ok(true)) {
+            let requests = state.restore_requests();
+            let drained = {
+                let mut guard = lock(&role);
+                let Some(handle) = guard.as_mut() else { break };
+                state.send_restore(handle, requests)
+            };
+            if !stop.load(Ordering::Acquire) {
+                state.dispatch_poll_results(drained);
+            }
+        }
         // A failed restart is shown; the monitor stays and tries again. Once
         // the budget is spent the role stays stopped: one error, and the next
         // user action (sharing button, download) starts it again.

@@ -48,9 +48,9 @@ use rate::rate_status;
 mod publish;
 use publish::{
     publish_bind, publish_board_place, publish_choose, publish_collection,
-    publish_collection_status, publish_deposit, publish_drafts,
-    publish_forget, publish_pack, publish_record_change, publish_record_status, publish_records,
-    publish_register, publish_release, publish_source,
+    publish_collection_status, publish_deposit, publish_drafts, publish_forget, publish_pack,
+    publish_record_change, publish_record_status, publish_records, publish_register,
+    publish_release, publish_reuse_previous, publish_source,
 };
 use publish::{publish_image, publish_image_data};
 mod servers;
@@ -288,24 +288,24 @@ async fn app_open_explorer(kind: String, value: String) -> Result<(), String> {
     crate::work::blocking(move || open_in_shell(page.as_ref())).await
 }
 
-/// Builds the external TON purchase URL for `provider` and a validated TON
-/// address (mainnet `UQ...` or testnet `0Q...` non-bounceable friendly form).
-/// No developer API key is required; the URL is built strictly here from
-/// known providers and a parsed TON address.
-fn buy_ton_page(testnet: bool, provider: &str, address: &str) -> Result<String, String> {
-    let parsed = dodged_ton::parse_address(address)
-        .map_err(|_| "Для пополнения нужен адрес TON")?;
-    let friendly = parsed.to_base64_url_flags(false, testnet);
+/// Builds the HTTPS URL for a verified TON (GRAM) purchase/swap provider after
+/// validating `address`. No developer API key is required; the URL is built
+/// strictly here from known providers.
+fn buy_ton_page(_testnet: bool, provider: &str, address: &str) -> Result<String, String> {
+    let _ = dodged_ton::parse_address(address).map_err(|_| "Для пополнения нужен адрес TON")?;
     match provider {
-        "changenow" => Ok(format!(
-            "https://changenow.io/exchange?from=usd&to=ton&fiatMode=true&address={friendly}"
-        )),
-        "simpleswap" => Ok("https://simpleswap.io/buy-crypto/buy-ton".to_owned()),
-        // Telegram Wallet: P2P market (rubles and other local cards); the
-        // bought TON is withdrawn by the player to the shown address.
+        // Paybis: auto-localized fiat card onramp (Visa/Mastercard, Apple/Google Pay) with GRAM (Ton) preselected.
+        "paybis" => Ok("https://paybis.com/buy-toncoin/".to_owned()),
+        // ChangeNOW: no-KYC crypto swap preselecting 20 USDT (TRC20) -> GRAM (TON).
+        "changenow" => Ok(
+            "https://changenow.io/exchange?from=usdttrc20&to=ton&amount=20&fiatMode=false"
+                .to_owned(),
+        ),
+        // CryptoBot (@send): Telegram P2P market (SBP, local cards, crypto swap to TON, no KYC).
+        "cryptobot" => Ok("https://t.me/send".to_owned()),
+        // Telegram Wallet: native TON wallet & P2P market (rubles, cards).
         "wallet" => Ok("https://t.me/wallet".to_owned()),
-        // «Другие способы покупки»: the Russian TON community channel that lists
-        // every way to buy (owner 09.12).
+        // «Другие способы покупки»: the Russian TON community channel listing all ways to buy.
         "more" => Ok("https://t.me/toncoin_rus".to_owned()),
         _ => Err("Неизвестный сервис покупки TON".into()),
     }
@@ -1180,6 +1180,7 @@ fn main() {
             publish_register,
             publish_bind,
             publish_release,
+            publish_reuse_previous,
             publish_forget,
             publish_image,
             publish_image_data,
@@ -1199,6 +1200,7 @@ fn main() {
                     let delivery = app.state::<Delivery>();
                     delivery.shutdown_games();
                     let _ = delivery.stop_role();
+                    crate::core::flush_delivered();
                     // A version staged for the automatic update: the next
                     // start runs it.
                     if let Some(updater) = app.try_state::<Updater>() {
@@ -1427,56 +1429,43 @@ mod tests {
         Ok(())
     }
 
-    /// `buy_ton_page` builds fixed HTTPS URLs (with prefilled friendly address
-    /// for ChangeNOW) and rejects unknown providers or invalid addresses.
+    /// `buy_ton_page` builds fixed HTTPS URLs with TON (GRAM) preselected and
+    /// rejects unknown providers or invalid addresses.
     #[test]
     fn buy_ton_page_builds_known_providers_and_rejects_bad_input() -> anyhow::Result<()> {
         let raw = format!("0:{}", "11".repeat(32));
-        let parsed = dodged_ton::parse_address(&raw)?;
-        let main_friendly = parsed.to_base64_url_flags(false, false);
-        let test_friendly = parsed.to_base64_url_flags(false, true);
 
         assert_eq!(
+            super::buy_ton_page(false, "paybis", &raw).unwrap(),
+            "https://paybis.com/buy-toncoin/"
+        );
+        assert_eq!(
             super::buy_ton_page(false, "changenow", &raw).unwrap(),
-            format!(
-                "https://changenow.io/exchange?from=usd&to=ton&fiatMode=true&address={main_friendly}"
-            )
+            "https://changenow.io/exchange?from=usdttrc20&to=ton&amount=20&fiatMode=false"
         );
         assert_eq!(
-            super::buy_ton_page(true, "changenow", &raw).unwrap(),
-            format!(
-                "https://changenow.io/exchange?from=usd&to=ton&fiatMode=true&address={test_friendly}"
-            )
-        );
-        assert_eq!(
-            super::buy_ton_page(false, "simpleswap", &raw).unwrap(),
-            "https://simpleswap.io/buy-crypto/buy-ton"
-        );
-        assert_eq!(
-            super::buy_ton_page(true, "more", &raw).unwrap(),
-            "https://t.me/toncoin_rus"
+            super::buy_ton_page(false, "cryptobot", &raw).unwrap(),
+            "https://t.me/send"
         );
         assert_eq!(
             super::buy_ton_page(false, "wallet", &raw).unwrap(),
             "https://t.me/wallet"
         );
+        assert_eq!(
+            super::buy_ton_page(true, "more", &raw).unwrap(),
+            "https://t.me/toncoin_rus"
+        );
 
-        for provider in ["", "moonpay", "url", "ChangeNOW", "ton"] {
+        for provider in ["", "simpleswap", "changenow_swap", "moonpay", "url", "Paybis", "ton"] {
             assert!(super::buy_ton_page(false, provider, &raw).is_err(), "{provider:?}");
         }
         for bad_addr in ["", "https://evil.test", "not-an-address"] {
-            assert!(
-                super::buy_ton_page(false, "changenow", bad_addr).is_err(),
-                "{bad_addr:?}"
-            );
-            assert!(
-                super::buy_ton_page(false, "simpleswap", bad_addr).is_err(),
-                "{bad_addr:?}"
-            );
-            assert!(
-                super::buy_ton_page(false, "wallet", bad_addr).is_err(),
-                "{bad_addr:?}"
-            );
+            for provider in ["paybis", "changenow", "cryptobot", "wallet", "more"] {
+                assert!(
+                    super::buy_ton_page(false, provider, bad_addr).is_err(),
+                    "{provider} / {bad_addr:?}"
+                );
+            }
         }
         Ok(())
     }
@@ -1605,6 +1594,7 @@ mod tests {
             game,
             providers: &[by],
         });
+        crate::core::flush_delivered();
         let journal = std::fs::read(state.join("payment-providers.json"))?;
         let journal: serde_json::Value = serde_json::from_slice(&journal)?;
         let seeder = &journal["games"][game.to_hex()]["seeders"]["51".repeat(32)];

@@ -299,7 +299,7 @@ test("downloads screen aligns bars and actions cleanly without peer jargon", asy
   const doneRow = page.locator(".network-download-row", {
     hasText: "Готовая игра",
   });
-  await expect(activeRow).toContainText("3 раздающих");
+  await expect(activeRow).not.toContainText("раздающ");
   await expect(activeRow).not.toContainText("пир");
   await expect(doneRow.locator(".network-download-meta")).toHaveText("700,0 МиБ");
 

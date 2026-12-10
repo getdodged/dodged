@@ -149,48 +149,146 @@ pub(super) fn journal_path(dir: &Path) -> PathBuf {
     dir.join("payment-providers.json")
 }
 
+/// How long rapid `record_delivered` bursts are coalesced before writing
+/// `payment-providers.json` (reads, updates, and exit always flush first).
+const DELIVERED_FLUSH_INTERVAL: Duration = Duration::from_secs(5);
+
+type PendingBatch = Vec<(GameKey, Vec<DeliveredBy>, u64)>;
+
+#[derive(Default)]
+struct PendingDeliveries {
+    /// Buffered `(game, delivered, unix_now)` entries per state directory.
+    by_dir: BTreeMap<PathBuf, PendingBatch>,
+    /// Whether a background flush thread is already running.
+    flusher_running: bool,
+}
+
+static PENDING_DELIVERED: Mutex<PendingDeliveries> = Mutex::new(PendingDeliveries {
+    by_dir: BTreeMap::new(),
+    flusher_running: false,
+});
+
+/// Serializes journal writes/flushes so `load_journal`, `update`, and
+/// `flush_delivered` always wait for any in-flight background flush to finish.
+static FLUSH_LOCK: Mutex<()> = Mutex::new(());
+
+fn requeue_batch(dir: &Path, mut batch: PendingBatch) {
+    if batch.is_empty() || !dir.is_dir() {
+        return;
+    }
+    let mut pending = PENDING_DELIVERED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let entry = pending.by_dir.entry(dir.to_path_buf()).or_default();
+    batch.append(entry);
+    *entry = batch;
+}
+
+/// Applies buffered `record_delivered` updates for `dir` plus optional extra
+/// `change` in ONE atomic JSON write under `FLUSH_LOCK`, re-queuing the batch
+/// on transient I/O errors and scheduling background TON checks only AFTER the
+/// journal is persisted.
+fn persist_dir(dir: &Path, change: Option<Box<dyn FnOnce(&mut Journal) + '_>>) {
+    let mut games_to_check = Vec::new();
+    {
+        let _flush = FLUSH_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let batch = {
+            let mut pending = PENDING_DELIVERED
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            pending.by_dir.remove(dir).unwrap_or_default()
+        };
+        if batch.is_empty() && change.is_none() {
+            return;
+        }
+        let tag = family_tag();
+        let updated = dodged_core::update_json(&journal_path(dir), |journal: &mut Journal| {
+            normalize_family(journal, &tag);
+            for (game, delivered, now) in &batch {
+                merge(journal, *game, delivered, *now);
+            }
+            if let Some(change) = change {
+                change(journal);
+            }
+            Ok(())
+        });
+        match updated {
+            Ok(()) => {
+                for (game, _, _) in &batch {
+                    if !games_to_check.contains(game) {
+                        games_to_check.push(*game);
+                    }
+                }
+            }
+            Err(error) => {
+                eprintln!("seeders journal: {error:#}");
+                requeue_batch(dir, batch);
+            }
+        }
+    }
+    #[cfg(not(test))]
+    if !games_to_check.is_empty() {
+        schedule_checks(dir, &games_to_check);
+    }
+    #[cfg(test)]
+    let _ = games_to_check;
+}
+
+/// Persists all buffered `Event::Delivered` credits immediately (called on
+/// launcher shutdown so no credit is lost across restarts).
+pub(crate) fn flush_delivered() {
+    let dirs: Vec<PathBuf> = {
+        let pending = PENDING_DELIVERED
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        pending.by_dir.keys().cloned().collect()
+    };
+    for dir in dirs {
+        persist_dir(&dir, None);
+    }
+    // Wait for any in-flight flush on a directory already removed from `by_dir`.
+    drop(FLUSH_LOCK.lock());
+}
+
 /// A missing file is an empty journal; so is one that does not read — the
 /// journal of the previous format among them — and its bytes are kept beside
 /// it as `.bad`.
 pub(super) fn load_journal(dir: &Path) -> Journal {
+    persist_dir(dir, None);
     let mut journal: Journal = dodged_core::load_json(&journal_path(dir)).unwrap_or_default();
     normalize_family(&mut journal, &family_tag());
     journal
 }
 
-/// Changes the journal in `dir`: read, changed and written as one step.
+/// Changes the journal in `dir`: merges any buffered deliveries and `change`
+/// in one atomic write.
 fn update(dir: &Path, change: impl FnOnce(&mut Journal)) {
-    let tag = family_tag();
-    let updated = dodged_core::update_json(&journal_path(dir), |journal: &mut Journal| {
-        normalize_family(journal, &tag);
-        change(journal);
-        Ok(())
-    });
-    if let Err(error) = updated {
-        eprintln!("seeders journal: {error:#}");
-    }
+    persist_dir(dir, Some(Box::new(change)));
 }
 
-/// Games whose new wallets wait for [`check`], and whether a thread checks
-/// them: one thread at a time, not one per event (22.11, E4).
+/// Games whose new wallets wait for [`check_games`], and whether a thread
+/// checks them: one thread at a time, not one per event (22.11, E4).
+#[cfg(not(test))]
 static CHECKS: Mutex<(std::collections::BTreeSet<GameKey>, bool)> =
     Mutex::new((std::collections::BTreeSet::new(), false));
 
-/// `Event::Delivered` of a download of `game`: who sent verified bytes, added
-/// to the journal in `dir`; the new wallets are then checked in the background.
-pub(crate) fn record_delivered(dir: &Path, game: GameKey, delivered: &[DeliveredBy]) {
-    update(dir, |journal| merge(journal, game, delivered, unix_now()));
-    // Tests read no network.
-    if cfg!(not(test)) {
-        let mut checks = CHECKS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        checks.0.insert(game);
-        if !checks.1 {
-            checks.1 = true;
-            let dir = dir.to_owned();
-            std::thread::spawn(move || loop {
+#[cfg(not(test))]
+fn schedule_checks(dir: &Path, games: &[GameKey]) {
+    let mut checks = CHECKS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    checks.0.extend(games.iter().copied());
+    if !checks.1 {
+        let dir = dir.to_owned();
+        if std::thread::Builder::new()
+            .name("dodged-seeder-checks".into())
+            .spawn(move || loop {
                 let next = {
-                    let mut checks =
-                        CHECKS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                    let mut checks = CHECKS
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
                     let next = checks.0.pop_first();
                     checks.1 = next.is_some();
                     next
@@ -201,8 +299,54 @@ pub(crate) fn record_delivered(dir: &Path, game: GameKey, delivered: &[Delivered
                     }
                     None => break,
                 }
-            });
+            })
+            .is_ok()
+        {
+            checks.1 = true;
         }
+    }
+}
+
+/// `Event::Delivered` of a download of `game`: who sent verified bytes, added
+/// to the journal in `dir`; rapid bursts are coalesced in memory and flushed
+/// every [`DELIVERED_FLUSH_INTERVAL`] (or immediately on read/update/exit),
+/// after which new wallets are checked in the background.
+pub(crate) fn record_delivered(dir: &Path, game: GameKey, delivered: &[DeliveredBy]) {
+    if !delivered.iter().any(|by| by.bytes > 0) {
+        return;
+    }
+    let now = unix_now();
+    let mut sync_fallback = false;
+    {
+        let mut pending = PENDING_DELIVERED
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        pending
+            .by_dir
+            .entry(dir.to_path_buf())
+            .or_default()
+            .push((game, delivered.to_vec(), now));
+        if !pending.flusher_running {
+            match std::thread::Builder::new()
+                .name("dodged-delivered-flush".into())
+                .spawn(|| loop {
+                    std::thread::sleep(DELIVERED_FLUSH_INTERVAL);
+                    flush_delivered();
+                    let mut pending = PENDING_DELIVERED
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    if pending.by_dir.is_empty() {
+                        pending.flusher_running = false;
+                        break;
+                    }
+                }) {
+                Ok(_) => pending.flusher_running = true,
+                Err(_) => sync_fallback = true,
+            }
+        }
+    }
+    if sync_fallback {
+        persist_dir(dir, None);
     }
 }
 

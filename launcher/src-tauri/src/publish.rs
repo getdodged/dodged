@@ -44,9 +44,9 @@ mod view;
 
 pub use commands::{
     publish_bind, publish_board_place, publish_choose, publish_collection,
-    publish_collection_status, publish_deposit, publish_drafts,
-    publish_forget, publish_pack, publish_record_change, publish_record_status, publish_records,
-    publish_register, publish_release, publish_source,
+    publish_collection_status, publish_deposit, publish_drafts, publish_forget, publish_pack,
+    publish_record_change, publish_record_status, publish_records, publish_register,
+    publish_release, publish_reuse_previous, publish_source,
 };
 pub use commands::{publish_image, publish_image_data};
 pub use steps::{marks_changed, on_collection_updated, on_preferences_updated};

@@ -25,6 +25,7 @@ import ReleasePanel from "./ReleasePanel";
 import Sources from "./Sources";
 import GameLabels from "./GameLabels";
 import GameMark from "./GameMark";
+import GameRequirements from "./GameRequirements";
 import GameVotes from "./GameVotes";
 import Price from "./Price";
 import { TileSigns } from "./TileParts";
@@ -588,6 +589,7 @@ export default function GameDetails({
           onVoted={licence.noteVoteSent}
         />
       </div>
+      <GameRequirements requirements={page?.requirements} />
       <GameAssetNotice notice={assetNotice} />
       <GameLabels game={effectiveGame} />
       {desktop && page?.sources && (

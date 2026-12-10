@@ -19,7 +19,9 @@ use std::{
 };
 
 use anyhow::{bail, ensure, Context, Result};
-use dodged_net::{package, ObjectState, PackStore, PublicPorts, STAGING_DIR};
+use dodged_net::{
+    package, ObjectState, PackStore, PublicPorts, DEFAULT_PUBLIC_SLOTS, STAGING_DIR,
+};
 use dodged_sdk_proto::whoami::is_global_unicast;
 use dodged_ton::lite::config::Network;
 
@@ -59,7 +61,7 @@ COMMON OPTIONS:
 SERVE OPTIONS:
   --quic-port <PORT>        Fixed public QUIC UDP port (env: DODGED_SEED_QUIC_PORT, 0 = auto)
   --dht-port <PORT>         Fixed public DHT/DGWHO1 UDP port (env: DODGED_SEED_DHT_PORT, 0 = auto)
-  --slots <N>               Concurrent upload slots (env: DODGED_SEED_SLOTS, default: 8)
+  --slots <N>               Concurrent upload slots (env: DODGED_SEED_SLOTS, default: 32)
   --upload-limit <B/s>      Upload rate limit in bytes/sec (env: DODGED_SEED_UPLOAD_LIMIT, 0 = off)
   --download-limit <B/s>    Download rate limit in bytes/sec (env: DODGED_SEED_DOWNLOAD_LIMIT, 0 = off)
   --max-bytes <BYTES>       Disk quota for stored packs (env: DODGED_SEED_MAX_BYTES, e.g. 1T, 0 = unlimited)
@@ -191,7 +193,7 @@ fn parse_serve_config(args: &[String]) -> Result<ServeConfig> {
     let mut network = env_network_opt()?.unwrap_or(Network::Mainnet);
     let mut quic = env_parse::<u16>("DODGED_SEED_QUIC_PORT")?.unwrap_or(0);
     let mut dht = env_parse::<u16>("DODGED_SEED_DHT_PORT")?.unwrap_or(0);
-    let mut slots = env_parse::<u16>("DODGED_SEED_SLOTS")?.unwrap_or(8);
+    let mut slots = env_parse::<u16>("DODGED_SEED_SLOTS")?.unwrap_or(DEFAULT_PUBLIC_SLOTS);
     let mut upload_limit = env_parse::<u64>("DODGED_SEED_UPLOAD_LIMIT")?.unwrap_or(0);
     let mut download_limit = env_parse::<u64>("DODGED_SEED_DOWNLOAD_LIMIT")?.unwrap_or(0);
     let mut max_bytes = match std::env::var("DODGED_SEED_MAX_BYTES") {

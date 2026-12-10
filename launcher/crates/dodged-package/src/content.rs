@@ -584,9 +584,18 @@ fn validate_slices_base(base: &Path) -> Result<()> {
         base.as_os_str().len() <= MAX_SLICES_BASE_BYTES,
         "pack slices base path is too long"
     );
+    let raw = base.to_string_lossy();
+    ensure!(
+        base.parent().is_some() && !raw.ends_with(['\\', '/']),
+        "pack slices base must be a directory path without a trailing separator"
+    );
     for component in base.components() {
         match component {
             Component::ParentDir | Component::CurDir => {
+                anyhow::bail!("pack slices base must not contain relative segments");
+            }
+            // Windows verbatim `\\?\` paths treat literal `.` / `..` as Normal components.
+            Component::Normal(seg) if seg == "." || seg == ".." => {
                 anyhow::bail!("pack slices base must not contain relative segments");
             }
             #[cfg(windows)]
@@ -638,9 +647,6 @@ impl ResolvedSlices {
                 "installed slices size ({total}) does not match state ({expected})"
             );
         }
-        for ancestor in map.base.ancestors() {
-            link_free(ancestor)?;
-        }
         let base = fs::canonicalize(&map.base)
             .with_context(|| format!("resolve slice base {}", map.base.display()))?;
         ensure!(
@@ -648,17 +654,55 @@ impl ResolvedSlices {
             "slice base is not a directory: {}",
             base.display()
         );
-        if let Some(roots) = allowed_roots {
-            let confined = roots.iter().any(|root| {
-                fs::canonicalize(root)
-                    .map(|canon| path_within(&base, &canon))
-                    .unwrap_or(false)
-            });
+        let check_dir = |ancestor: &Path| -> Result<()> {
+            let Some(meta) = link_free(ancestor)? else {
+                anyhow::bail!("missing slice ancestor {}", ancestor.display());
+            };
             ensure!(
-                confined,
-                "slice base {} is outside allowed library roots",
-                base.display()
+                meta.is_dir(),
+                "slice ancestor is not a directory: {}",
+                ancestor.display()
             );
+            Ok(())
+        };
+        if let Some(roots) = allowed_roots {
+            // Inside an AppContainer the process has no metadata access to
+            // ungranted parents above `allowed_roots` (such as `\\?\C:\`).
+            // The host validated each allowed root before granting it; enforce
+            // both canonical and lexical confinement, then verify every
+            // directory from `map.base` up to (and including) the matched root.
+            let matched = roots.iter().find_map(|root| {
+                let canon = fs::canonicalize(root).ok()?;
+                path_within(&base, &canon).then_some((root.as_path(), canon))
+            });
+            let Some((raw_root, canon_root)) = matched else {
+                anyhow::bail!(
+                    "slice base {} is outside allowed library roots",
+                    base.display()
+                );
+            };
+            let lexically_within =
+                path_within(&map.base, raw_root) || path_within(&map.base, &canon_root);
+            ensure!(
+                lexically_within,
+                "slice base {} is outside allowed library roots",
+                map.base.display()
+            );
+            for ancestor in map.base.ancestors() {
+                if ancestor.parent().is_none()
+                    || (!path_within(ancestor, raw_root) && !path_within(ancestor, &canon_root))
+                {
+                    break;
+                }
+                check_dir(ancestor)?;
+            }
+        } else {
+            for ancestor in map.base.ancestors() {
+                if ancestor.parent().is_none() {
+                    break;
+                }
+                check_dir(ancestor)?;
+            }
         }
         let mut checked_dirs = BTreeSet::new();
         checked_dirs.insert(base.clone());
@@ -762,10 +806,24 @@ impl ResolvedSlices {
 fn path_within(path: &Path, root: &Path) -> bool {
     #[cfg(windows)]
     {
-        let p = path.to_string_lossy().to_ascii_lowercase();
-        let r = root.to_string_lossy().to_ascii_lowercase();
-        let r = r.trim_end_matches('\\');
-        p == r || p.strip_prefix(r).is_some_and(|rest| rest.starts_with('\\'))
+        use std::path::Prefix;
+        let norm_component = |c: Component<'_>| -> Option<String> {
+            match c {
+                Component::Prefix(p) => match p.kind() {
+                    Prefix::Disk(d) | Prefix::VerbatimDisk(d) => {
+                        Some(format!("{}:", (d as char).to_ascii_lowercase()))
+                    }
+                    _ => Some(p.as_os_str().to_string_lossy().to_lowercase()),
+                },
+                Component::RootDir => Some("\\".to_owned()),
+                Component::Normal(seg) => Some(seg.to_string_lossy().to_lowercase()),
+                Component::CurDir => None,
+                Component::ParentDir => Some("..".to_owned()),
+            }
+        };
+        let p: Vec<String> = path.components().filter_map(norm_component).collect();
+        let r: Vec<String> = root.components().filter_map(norm_component).collect();
+        !r.is_empty() && p.len() >= r.len() && p[..r.len()] == r[..]
     }
     #[cfg(not(windows))]
     {
@@ -1069,5 +1127,24 @@ mod slice_tests {
         let err = reader.read_exact(&mut out).unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::UnexpectedEof);
         Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn path_within_handles_cyrillic_casing_verbatim_prefixes_and_rejects_traversal() {
+        assert!(path_within(
+            Path::new(r"\\?\D:\ИГРЫ\common\Игра\files"),
+            Path::new(r"d:\игры\common")
+        ));
+        assert!(path_within(
+            Path::new(r"D:\Lib\\common\Game"),
+            Path::new(r"D:\Lib\common")
+        ));
+        assert!(!path_within(
+            Path::new(r"D:\Lib\common2\Game"),
+            Path::new(r"D:\Lib\common")
+        ));
+        assert!(validate_slices_base(Path::new(r"\\?\C:\a\..\b")).is_err());
+        assert!(validate_slices_base(Path::new(r"C:\Lib\common\Game\")).is_err());
     }
 }

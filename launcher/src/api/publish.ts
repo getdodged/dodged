@@ -1,6 +1,6 @@
 // The publisher wizard, «Управление записью» and «Подборка куратора».
 import { invoke } from "@tauri-apps/api/core";
-import type { BoardOffer, ObjectRef } from "./catalog";
+import type { BoardOffer, ObjectRef, SystemRequirements } from "./catalog";
 import type { Sent } from "./index";
 
 /** Publisher wizard (policy §8): the page and launch fields of a release. */
@@ -12,7 +12,19 @@ export interface PublishPage {
   genres?: string[];
   /** Mandatory seeding (`payload.requireSeeding`). */
   requireSeeding?: boolean;
+  /** Optional system requirements (`page.requirements`). */
+  requirements?: SystemRequirements | null;
 }
+
+/** Previous published release data of this record found locally. */
+export interface PublishPreviousRelease {
+  releaseId: number | null;
+  page: PublishPage;
+  images: PublishImages;
+  canCopyImages: boolean;
+}
+
+export type PublishReuseScope = "all" | "info" | "images" | "requirements";
 
 /** The record of a draft, read with proofs. */
 export interface PublishRecord {
@@ -71,6 +83,8 @@ export interface PublishCollection {
 export interface PublishDraft {
   id: string;
   folder: string;
+  /** Approximate size of `folder` in bytes, used as a storage hint. */
+  folderBytes?: number | null;
   /** The EXE files at the top of the folder, all of them. */
   executables: string[];
   /** The one of them put in by default; null — the developer chooses. */
@@ -121,6 +135,8 @@ export interface PublishDraft {
   notes: string[];
   /** A curator's list (it has no folder): the name of the collection. */
   list?: { name: string } | null;
+  /** Previous release data of this record available locally for one-click reuse. */
+  previous?: PublishPreviousRelease | null;
 }
 
 /** The terms of a new record: an empty key is the launcher's wallet. */
@@ -231,6 +247,11 @@ export function publishBind(id: string, address: string | null) {
 
 export function publishRelease(id: string, sign: PublishSign) {
   return invoke<PublishSigned>("publish_release", { id, sign });
+}
+
+/** Copies the selected slice (`all`, `info`, `images`, `requirements`) from the previous release into draft `id`. */
+export function publishReusePrevious(id: string, scope: PublishReuseScope) {
+  return invoke<PublishDraft>("publish_reuse_previous", { id, scope });
 }
 
 /** «Подборка куратора»: its name, what a press would publish, its address. */

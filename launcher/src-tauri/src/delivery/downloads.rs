@@ -2,12 +2,13 @@
 //! that main allocates; sizes come from verified manifests, never from the
 //! WebView. Reserving, sending, cancelling and failing entries live here.
 
-use super::{Delivery, DownloadSnapshot, DownloadState, NetworkSnapshot, Notice};
+use super::role::humanize_download_error;
+use super::{lock, Delivery, DownloadSnapshot, DownloadState, NetworkSnapshot, Notice};
 use dodged_core::PackLibrary;
-use dodged_ipc::{DownloadSpec, Event, ObjectHash, ObjectSize, Request};
+use dodged_ipc::{DownloadSpec, ObjectHash, ObjectSize, Request};
 use dodged_sdk_proto::ids::GameKey;
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// Finished downloads kept for the UI; older ones are forgotten.
 pub(super) const FINISHED_KEPT: usize = 64;
@@ -51,6 +52,28 @@ impl NetworkSnapshot {
         hash: ObjectHash,
         size: ObjectSize,
     ) -> u64 {
+        self.prepare_reserve(game);
+        self.insert_reserved(game, hash, size)
+    }
+
+    /// Reserves a batch of object downloads for `game` in O(N), pruning old
+    /// entries once instead of once per object.
+    pub(super) fn reserve_batch(
+        &mut self,
+        game: Option<GameKey>,
+        items: impl IntoIterator<Item = (ObjectHash, ObjectSize)>,
+    ) -> Vec<(u64, ObjectHash, ObjectSize)> {
+        self.prepare_reserve(game);
+        items
+            .into_iter()
+            .map(|(hash, size)| {
+                let request_id = self.insert_reserved(game, hash, size);
+                (request_id, hash, size)
+            })
+            .collect()
+    }
+
+    fn prepare_reserve(&mut self, game: Option<GameKey>) {
         if let Some(g) = game {
             self.downloads.retain(|_, d| {
                 !(d.game == Some(g)
@@ -58,6 +81,14 @@ impl NetworkSnapshot {
             });
         }
         self.trim_finished();
+    }
+
+    fn insert_reserved(
+        &mut self,
+        game: Option<GameKey>,
+        hash: ObjectHash,
+        size: ObjectSize,
+    ) -> u64 {
         self.last_request_id += 1;
         let request_id = self.last_request_id;
         let snapshot = DownloadSnapshot::new(request_id, game, hash, size);
@@ -108,104 +139,228 @@ impl DownloadSnapshot {
 }
 
 impl Delivery {
-    /// Queues one object download. Sizes come from the verified manifest and
-    /// peers from the DHT (§4.3), never from the WebView. An object the game
-    /// downloads already is not queued again: each descriptor of a root
-    /// finishes with the same plan.
-    pub(super) fn queue_download(
+    /// Marks a batch of reserved downloads failed in a single `network` lock
+    /// pass (avoiding O(N^2) per-item `apply_event` / `release_install_receipts`).
+    fn mark_downloads_failed(
         &self,
         game: Option<GameKey>,
-        hash: ObjectHash,
-        size: ObjectSize,
-    ) -> Result<(), String> {
-        let mut network = self
-            .network
-            .lock()
-            .map_err(|_| "sharing network state poisoned")?;
-        if game.is_some_and(|game| network.running(game, &hash).is_some()) {
-            return Ok(());
+        items: &[(u64, ObjectHash, ObjectSize)],
+        reason: &str,
+    ) {
+        if items.is_empty() {
+            return;
         }
-        let request_id = network.reserve(game, hash, size);
-        drop(network);
-        self.send_download(request_id, game, hash, size)
+        let shown = humanize_download_error(reason);
+        eprintln!(
+            "download batch failed ({} item(s), first req={}): {reason}",
+            items.len(),
+            items[0].0
+        );
+        let mut network = lock(&self.network);
+        for &(request_id, hash, _) in items {
+            let hash_hex = hex::encode(hash);
+            let Some(entry) = network.downloads.get_mut(&request_id).filter(|d| {
+                d.hash == hash_hex
+                    && !matches!(d.state, DownloadState::Failed | DownloadState::Paused)
+            }) else {
+                continue;
+            };
+            entry.state = DownloadState::Failed;
+            entry.error = Some(shown.clone());
+        }
+        if let Some(game) = game {
+            network.release_install_receipts(game);
+        }
     }
 
-    /// `Download` of a reserved request: the roots to look up (policy §5)
-    /// and, for a pack of an update, its `import_partial` base. The request's
-    /// entry remembers the first root, announced from its first verified group.
-    pub(super) fn download_request(
+    /// Builds `Request::Download` frames for a restore batch, resolving
+    /// library roots, role stores, and update bases in one library lock and
+    /// updating `entry.root` in one network lock.
+    pub(super) fn build_download_requests(
         &self,
-        request_id: u64,
-        game: Option<GameKey>,
-        hash: ObjectHash,
-        size: ObjectSize,
-    ) -> Request {
-        let (base, roots, root) = match game {
-            Some(game) => self
-                .with_library(|library| {
-                    // Reuse is optional: without the descriptors of the
-                    // release the whole object is fetched.
-                    let base = library.update_base(game, &hash);
-                    let root = library.game_library(game);
-                    Ok((base, release_roots(library, game), Some(root)))
+        items: &[(u64, Option<GameKey>, ObjectHash, ObjectSize, Option<ObjectHash>)],
+    ) -> Vec<Request> {
+        if items.is_empty() {
+            return Vec::new();
+        }
+        let mut game_info: HashMap<GameKey, (Option<std::path::PathBuf>, Vec<ObjectHash>)> =
+            HashMap::new();
+        let bases: Vec<_> = self
+            .with_library(|library| {
+                Ok(items
+                    .iter()
+                    .map(|(_, game, hash, _, _)| match game {
+                        Some(game) => {
+                            game_info.entry(*game).or_insert_with(|| {
+                                (
+                                    Some(library.game_library(*game)),
+                                    release_roots(library, *game),
+                                )
+                            });
+                            library.update_base(*game, hash)
+                        }
+                        None => Vec::new(),
+                    })
+                    .collect())
+            })
+            .unwrap_or_else(|_| vec![Vec::new(); items.len()]);
+        let game_stores: HashMap<GameKey, u32> = game_info
+            .iter()
+            .map(|(game, (root, _))| {
+                let idx = root
+                    .as_deref()
+                    .and_then(|root| self.role_store(root))
+                    .unwrap_or(u32::MAX);
+                (*game, idx)
+            })
+            .collect();
+        let mut root_updates = Vec::with_capacity(items.len());
+        let requests = items
+            .iter()
+            .zip(bases)
+            .map(|(&(request_id, game, hash, size, saved_root), base)| {
+                let (roots, library) = match game {
+                    Some(game) => {
+                        let roots = game_info
+                            .get(&game)
+                            .map(|(_, roots)| roots.clone())
+                            .unwrap_or_default();
+                        let library = game_stores.get(&game).copied().unwrap_or(0);
+                        (roots, library)
+                    }
+                    None => (vec![saved_root.unwrap_or(hash)], 0),
+                };
+                root_updates.push((request_id, roots.first().copied()));
+                Request::Download(DownloadSpec {
+                    request_id,
+                    hash,
+                    size,
+                    peers: Vec::new(),
+                    base,
+                    roots,
+                    library,
                 })
-                .unwrap_or_default(),
-            // A showcase object: under the release root reserved with it.
-            None => {
-                let root = self
-                    .network
-                    .lock()
-                    .ok()
-                    .and_then(|network| network.downloads.get(&request_id)?.root);
-                (Vec::new(), vec![root.unwrap_or(hash)], None)
-            }
-        };
-        // The object goes into the store of the game's library; one the role
-        // has no store for refuses the download there.
-        let library = match root {
-            Some(root) => self.role_store(&root).unwrap_or(u32::MAX),
-            None => 0,
-        };
-        if let Ok(mut network) = self.network.lock() {
+            })
+            .collect();
+        let mut network = lock(&self.network);
+        for (request_id, first_root) in root_updates {
             if let Some(entry) = network.downloads.get_mut(&request_id) {
-                entry.root = roots.first().copied();
+                entry.root = first_root;
             }
         }
-        Request::Download(DownloadSpec {
+        requests
+    }
+
+    /// Sends one already-reserved showcase object download (`library = 0`).
+    pub(super) fn send_showcase_download(
+        &self,
+        request_id: u64,
+        hash: ObjectHash,
+        size: ObjectSize,
+        root: ObjectHash,
+    ) -> Result<(), String> {
+        let result = self.send_request(Request::Download(DownloadSpec {
             request_id,
             hash,
             size,
             peers: Vec::new(),
-            base,
-            roots,
-            library,
-        })
-    }
-
-    pub(super) fn send_download(
-        &self,
-        request_id: u64,
-        game: Option<GameKey>,
-        hash: ObjectHash,
-        size: ObjectSize,
-    ) -> Result<(), String> {
-        let ready = match game {
-            Some(game) => self
-                .with_library(|library| Ok(library.game_library(game)))
-                .and_then(|root| self.ensure_role_store(&root).map(drop)),
-            None => Ok(()),
-        };
-        let result = ready.and_then(|()| {
-            self.send_request(self.download_request(request_id, game, hash, size))
-        });
+            base: Vec::new(),
+            roots: vec![root],
+            library: 0,
+        }));
         if let Err(error) = &result {
-            self.apply_event(Event::DownloadFailed {
-                request_id,
-                hash,
-                reason: error.clone(),
-            });
+            self.mark_downloads_failed(None, &[(request_id, hash, size)], error);
         }
         result
+    }
+
+    /// Queues a batch of objects for `game` in O(N): attaches the role store
+    /// BEFORE reserving (so a role restart to mount a library cannot replay
+    /// newly reserved IDs), deduplicates both against active transfers and
+    /// within `items`, and sends with one library/network lock pass.
+    pub(super) fn queue_downloads(
+        &self,
+        game: GameKey,
+        items: Vec<(ObjectHash, ObjectSize)>,
+    ) -> Result<(), String> {
+        if items.is_empty() {
+            return Ok(());
+        }
+        let root = self.with_library(|library| Ok(library.game_library(game)))?;
+        let library = self.ensure_role_store(&root)?;
+        let reserved = {
+            let mut network = lock(&self.network);
+            let mut running: HashSet<String> = network
+                .downloads
+                .values()
+                .filter(|d| d.game == Some(game) && d.state == DownloadState::Downloading)
+                .map(|d| d.hash.clone())
+                .collect();
+            let pending: Vec<(ObjectHash, ObjectSize)> = items
+                .into_iter()
+                .filter(|(hash, _)| running.insert(hex::encode(hash)))
+                .collect();
+            if pending.is_empty() {
+                return Ok(());
+            }
+            network.reserve_batch(Some(game), pending)
+        };
+        self.send_game_downloads(game, library, reserved)
+    }
+
+    /// Sends a batch of already-reserved object downloads for `game` into
+    /// pre-verified role store `library`, failing fast on the first IPC error
+    /// and marking any unsent entries failed in one `network` lock pass.
+    pub(super) fn send_game_downloads(
+        &self,
+        game: GameKey,
+        library: u32,
+        reserved: Vec<(u64, ObjectHash, ObjectSize)>,
+    ) -> Result<(), String> {
+        if reserved.is_empty() {
+            return Ok(());
+        }
+        let (roots, bases) = match self.with_library(|lib| {
+            let roots = release_roots(lib, game);
+            let bases: Vec<_> = reserved
+                .iter()
+                .map(|(_, hash, _)| lib.update_base(game, hash))
+                .collect();
+            Ok((roots, bases))
+        }) {
+            Ok(values) => values,
+            Err(error) => {
+                self.mark_downloads_failed(Some(game), &reserved, &error);
+                return Err(error);
+            }
+        };
+        let first_root = roots.first().copied();
+        {
+            let mut network = lock(&self.network);
+            for (request_id, _, _) in &reserved {
+                if let Some(entry) = network.downloads.get_mut(request_id) {
+                    entry.root = first_root;
+                }
+            }
+        }
+        for (idx, ((request_id, hash, size), base)) in
+            reserved.iter().copied().zip(bases).enumerate()
+        {
+            let result = self.send_request(Request::Download(DownloadSpec {
+                request_id,
+                hash,
+                size,
+                peers: Vec::new(),
+                base,
+                roots: roots.clone(),
+                library,
+            }));
+            if let Err(error) = result {
+                self.mark_downloads_failed(Some(game), &reserved[idx..], &error);
+                return Err(error);
+            }
+        }
+        Ok(())
     }
 
     /// `content.json` or the declaration of a root: its completion continues
@@ -218,20 +373,21 @@ impl Delivery {
         size: u64,
     ) -> Result<(), String> {
         let size = ObjectSize::Exact(size);
-        let mut network = self
-            .network
-            .lock()
-            .map_err(|_| "sharing network state poisoned")?;
-        // The first descriptor to finish still misses the other one: the
-        // request that downloads it continues the release, not a second one.
-        if let Some(running) = network.running(game, &hash) {
-            network.manifests.insert(running, (game, manifest));
-            return Ok(());
-        }
-        let request_id = network.reserve(Some(game), hash, size);
-        network.manifests.insert(request_id, (game, manifest));
-        drop(network);
-        self.send_download(request_id, Some(game), hash, size)
+        let root = self.with_library(|library| Ok(library.game_library(game)))?;
+        let library = self.ensure_role_store(&root)?;
+        let request_id = {
+            let mut network = lock(&self.network);
+            // The first descriptor to finish still misses the other one: the
+            // request that downloads it continues the release, not a second one.
+            if let Some(running) = network.running(game, &hash) {
+                network.manifests.insert(running, (game, manifest));
+                return Ok(());
+            }
+            let request_id = network.reserve(Some(game), hash, size);
+            network.manifests.insert(request_id, (game, manifest));
+            request_id
+        };
+        self.send_game_downloads(game, library, vec![(request_id, hash, size)])
     }
 
     /// Detach the previous generation before dispatching its cancellation.
@@ -277,11 +433,8 @@ impl Delivery {
         }) {
             return Ok(None);
         }
-        let reserved = pending.into_iter().map(|(hash, size)| {
-            let request_id = network.reserve(Some(game), hash, size);
-            (request_id, hash, size)
-        });
-        Ok(Some(reserved.collect()))
+        let reserved = network.reserve_batch(Some(game), pending);
+        Ok(Some(reserved))
     }
 
     pub(super) fn cancel_download(&self, request_id: u64) -> Result<(), String> {

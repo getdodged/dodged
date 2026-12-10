@@ -7,7 +7,10 @@ use std::{
     collections::{HashMap, HashSet},
     hash::Hash,
     net::IpAddr,
-    sync::Arc,
+    sync::{
+        atomic::{AtomicBool, AtomicU64, Ordering},
+        Arc, Mutex, MutexGuard,
+    },
     time::Duration,
 };
 
@@ -21,16 +24,15 @@ use iroh_blobs::provider::events::{
     AbortReason, EventResult, EventSender, ProviderMessage, RequestUpdate,
 };
 use irpc::channel::{mpsc, oneshot};
-use tokio::sync::Mutex;
 
 const BYTES_PER_KIB: u64 = 1024;
 /// Observe subscriptions of one connection, of one IP (an IPv4 address or
 /// an IPv6 /64, as for upload slots) and of the whole node (policy §5). A
 /// subscription without a direct IP (its path goes through a relay) has no
 /// IP to count: all such together hold at most half of [`MAX_OBSERVERS`].
-const MAX_OBSERVERS_PER_CONNECTION: u32 = 4;
-const MAX_OBSERVERS_PER_IP: u32 = 8;
-const MAX_OBSERVERS: u32 = 256;
+pub(crate) const MAX_OBSERVERS_PER_CONNECTION: u32 = 16;
+pub(crate) const MAX_OBSERVERS_PER_IP: u32 = 32;
+const MAX_OBSERVERS: u32 = 512;
 /// Upload slots (policy §5): a request (`Get` or `outboard/1`) that sends
 /// less than [`MIN_REQUEST_RATE`] over [`SLOW_WINDOW`], when not held back by
 /// our own upload limit, or that lasts longer than [`MAX_REQUEST_DURATION`],
@@ -47,7 +49,7 @@ pub(crate) const CLOSE_SLOW_REQUEST: u32 = 0x103;
 /// together hold at most half of [`MAX_SERVED_CONNECTIONS`]. Loopback is this host
 /// (local test networks) and has no limit of its own.
 const MAX_SERVED_CONNECTIONS_PER_IP: u32 = 4;
-const MAX_SERVED_CONNECTIONS: u32 = 128;
+const MAX_SERVED_CONNECTIONS: u32 = 64;
 /// A blobs connection without a request (no `Get` in flight, no `Observe`
 /// subscription) for this long is closed.
 pub(crate) const IDLE_CONNECTION: Duration = Duration::from_secs(60);
@@ -157,7 +159,6 @@ pub struct ServeStats {
 #[derive(Debug, Default)]
 struct MutableState {
     config: ServeConfig,
-    paused: bool,
     active_slots: u32,
     bytes_sent: u64,
     requests_completed: u64,
@@ -257,12 +258,18 @@ impl Default for TokenBucket {
 /// Потокобезопасный контроллер отдачи.
 #[derive(Debug, Clone)]
 pub struct ServeController {
+    /// Short-held state lock (never held across `.await`), so `ServePermit::drop`
+    /// releases slots synchronously without spawning a task.
     state: Arc<Mutex<MutableState>>,
-    /// Incoming connections; a plain mutex, because the filter of the
-    /// endpoint asks before the handshake, outside async code.
-    places: Arc<std::sync::Mutex<Places>>,
+    /// Incoming connections; checked before the handshake, outside async code.
+    places: Arc<Mutex<Places>>,
     /// Cross-connection rate limiter for `peers/1` and `changes/1` requests.
-    control: Arc<std::sync::Mutex<ControlLimiter>>,
+    control: Arc<Mutex<ControlLimiter>>,
+    /// Lock-free mirror of `config.upload_kib_per_second` for unlimited
+    /// throttle fast-paths.
+    upload_kib: Arc<AtomicU64>,
+    /// Single source of truth for game-running pause state.
+    paused: Arc<AtomicBool>,
 }
 
 /// Per-second pre-TLS handshake budget checked in [`ServeController::incoming_filter`].
@@ -482,10 +489,13 @@ impl ServeController {
             ..MutableState::default()
         };
         state.bucket.tokens = config.bucket_capacity_bytes() as f64;
+        let upload_kib = config.upload_kib_per_second;
         Ok(Self {
             state: Arc::new(Mutex::new(state)),
             places: Arc::default(),
             control: Arc::default(),
+            upload_kib: Arc::new(AtomicU64::new(upload_kib)),
+            paused: Arc::new(AtomicBool::new(false)),
         })
     }
 
@@ -543,22 +553,28 @@ impl ServeController {
         })
     }
 
+    fn lock_state(&self) -> MutexGuard<'_, MutableState> {
+        self.state.lock().expect("serve state lock")
+    }
+
     /// Меняет лимиты на месте: пауза, принятые слоты и счётчики сохраняются,
     /// поэтому активные отдачи не обрываются.
     pub async fn set_config(&self, config: ServeConfig) -> Result<(), ServeError> {
         let config = config.validate()?;
-        let mut state = self.state.lock().await;
+        let mut state = self.lock_state();
         state.config = config;
         state.bucket.tokens = state
             .bucket
             .tokens
             .min(config.bucket_capacity_bytes() as f64);
+        self.upload_kib
+            .store(config.upload_kib_per_second, Ordering::Release);
         Ok(())
     }
 
     /// Whether a rate limit is set: the token bucket paces the transfer.
     pub async fn is_limited(&self) -> bool {
-        self.state.lock().await.config.upload_kib_per_second != 0
+        self.upload_kib.load(Ordering::Acquire) != 0
     }
 
     /// Создаёт канал для `BlobsProtocol::new(store, Some(sender))`.
@@ -616,9 +632,7 @@ impl ServeController {
                     let connection_id = message.inner.connection_id;
                     // The IP of the path now; it is released under the same key.
                     let ip = self
-                        .state
-                        .lock()
-                        .await
+                        .lock_state()
                         .connections
                         .get(&connection_id)
                         .and_then(|(_, connection, ..)| crate::direct_ip(connection));
@@ -642,13 +656,20 @@ impl ServeController {
                     let _ = message.tx.send(Err(AbortReason::Permission)).await;
                 }
                 ProviderMessage::Throttle(message) => {
-                    let controller = self.clone();
                     let key = (message.inner.connection_id, message.inner.request_id);
-                    tokio::spawn(async move {
-                        controller.note_sent(key, message.inner.size).await;
-                        controller.throttle(message.inner.size).await;
+                    if self.upload_kib.load(Ordering::Acquire) == 0 {
+                        // Unlimited fast path: avoid spawning a Tokio task per
+                        // 16 KiB group (~3,500 spawns/s at 458 Mbps).
+                        self.note_sent(key, message.inner.size);
                         let _ = message.tx.send(Ok(())).await;
-                    });
+                    } else {
+                        let controller = self.clone();
+                        tokio::spawn(async move {
+                            controller.note_sent(key, message.inner.size);
+                            controller.throttle(message.inner.size).await;
+                            let _ = message.tx.send(Ok(())).await;
+                        });
+                    }
                 }
                 ProviderMessage::ConnectionClosed(_)
                 | ProviderMessage::ClientConnectedNotify(_)
@@ -672,13 +693,13 @@ impl ServeController {
     ) {
         let now = std::time::Instant::now();
         let entry = (peer, connection, now, now);
-        self.state.lock().await.connections.insert(id, entry);
+        self.lock_state().connections.insert(id, entry);
     }
 
     /// The last moment connection `id` had a `Get` in flight: `now` while
     /// one is; `None` for a connection the blobs provider does not know.
-    async fn last_get(&self, id: u64, now: std::time::Instant) -> Option<std::time::Instant> {
-        let state = self.state.lock().await;
+    fn last_get(&self, id: u64, now: std::time::Instant) -> Option<std::time::Instant> {
+        let state = self.lock_state();
         if state
             .requests
             .keys()
@@ -696,15 +717,15 @@ impl ServeController {
             let left = (since + term).saturating_duration_since(std::time::Instant::now());
             tokio::time::sleep(left).await;
             let now = std::time::Instant::now();
-            match self.last_get(id, now).await {
+            match self.last_get(id, now) {
                 Some(at) if now.saturating_duration_since(at) < term => since = at,
                 _ => return,
             }
         }
     }
 
-    async fn note_sent(&self, key: (u64, u64), bytes: u64) {
-        if let Some(served) = self.state.lock().await.requests.get_mut(&key) {
+    fn note_sent(&self, key: (u64, u64), bytes: u64) {
+        if let Some(served) = self.lock_state().requests.get_mut(&key) {
             served.sent = served.sent.saturating_add(bytes);
         }
     }
@@ -713,7 +734,7 @@ impl ServeController {
     /// (policy §5) and the connections without a request for
     /// [`IDLE_CONNECTION`].
     pub(crate) async fn sweep(&self, now: std::time::Instant) {
-        let mut state = self.state.lock().await;
+        let mut state = self.lock_state();
         let state = &mut *state;
         let limited = state.limited();
         let losing = state
@@ -743,12 +764,12 @@ impl ServeController {
     /// Whether a request served outside the sweep (`outboard/1`) loses its
     /// slot now, by the same rule as a `Get`.
     pub(crate) async fn loses_slot(&self, served: &mut Served) -> bool {
-        let limited = self.state.lock().await.limited();
+        let limited = self.lock_state().limited();
         served.loses_slot(std::time::Instant::now(), limited)
     }
 
     pub(crate) async fn forget_connection(&self, id: u64) {
-        self.state.lock().await.connections.remove(&id);
+        self.lock_state().connections.remove(&id);
     }
 
     /// Допуск Get: слот держится до конца запроса. IP берётся у пути
@@ -760,9 +781,7 @@ impl ServeController {
         updates: mpsc::Receiver<RequestUpdate>,
     ) {
         let peer = self
-            .state
-            .lock()
-            .await
+            .lock_state()
             .connections
             .get(&key.0)
             .map(|(peer, connection, ..)| (*peer, crate::direct_ip(connection)));
@@ -773,12 +792,12 @@ impl ServeController {
         match permit {
             Ok(permit) => {
                 let served = Served::new(std::time::Instant::now());
-                self.state.lock().await.requests.insert(key, served);
+                self.lock_state().requests.insert(key, served);
                 let _ = tx.send(Ok(())).await;
                 let controller = self.clone();
                 tokio::spawn(async move {
                     track_request_updates(updates, permit).await;
-                    let mut state = controller.state.lock().await;
+                    let mut state = controller.lock_state();
                     state.requests.remove(&key);
                     if let Some((.., got)) = state.connections.get_mut(&key.0) {
                         *got = std::time::Instant::now();
@@ -799,7 +818,7 @@ impl ServeController {
         ip: Option<IpAddr>,
     ) -> Result<(), ServeError> {
         let ip = ip.map(source_key);
-        let mut state = self.state.lock().await;
+        let mut state = self.lock_state();
         let count = state
             .connection_observers
             .get(&connection_id)
@@ -828,7 +847,7 @@ impl ServeController {
 
     async fn release_observer(&self, connection_id: u64, ip: Option<IpAddr>) {
         let ip = ip.map(source_key);
-        let mut state = self.state.lock().await;
+        let mut state = self.lock_state();
         state.observers = state.observers.saturating_sub(1);
         release_slot(&mut state.connection_observers, connection_id);
         match ip {
@@ -839,15 +858,15 @@ impl ServeController {
 
     /// Приостанавливает новые запросы. Уже принятые permits завершаются.
     pub async fn set_paused(&self, paused: bool) {
-        self.state.lock().await.paused = paused;
+        self.paused.store(paused, Ordering::Release);
     }
 
     pub async fn is_paused(&self) -> bool {
-        self.state.lock().await.paused
+        self.paused.load(Ordering::Acquire)
     }
 
     pub async fn stats(&self) -> ServeStats {
-        let state = self.state.lock().await;
+        let state = self.lock_state();
         ServeStats {
             active_slots: state.active_slots,
             bytes_sent: state.bytes_sent,
@@ -866,8 +885,8 @@ impl ServeController {
         ip: Option<IpAddr>,
     ) -> Result<ServePermit, ServeError> {
         let ip = ip.map(source_key);
-        let mut state = self.state.lock().await;
-        if state.paused {
+        let mut state = self.lock_state();
+        if self.paused.load(Ordering::Acquire) {
             state.requests_rejected = state.requests_rejected.saturating_add(1);
             return Err(ServeError::Paused);
         }
@@ -898,13 +917,13 @@ impl ServeController {
         })
     }
 
-    async fn release(
+    fn release_sync(
         &self,
         (peer_id, ip): (EndpointId, Option<IpAddr>),
         bytes: u64,
         completed: bool,
     ) {
-        let mut state = self.state.lock().await;
+        let mut state = self.lock_state();
         state.active_slots = state.active_slots.saturating_sub(1);
         release_slot(&mut state.peer_slots, peer_id);
         match ip {
@@ -922,8 +941,11 @@ impl ServeController {
     /// Token bucket: ждёт, пока `bytes` укладываются в лимит. Нехватка
     /// записывается в долг, поэтому ожидание всегда конечно.
     pub async fn throttle(&self, bytes: u64) {
+        if bytes == 0 || self.upload_kib.load(Ordering::Acquire) == 0 {
+            return;
+        }
         let (balance, rate) = {
-            let mut state = self.state.lock().await;
+            let mut state = self.lock_state();
             let config = state.config;
             if bytes == 0 || config.upload_kib_per_second == 0 {
                 return;
@@ -1053,12 +1075,10 @@ async fn track_request_updates(
     while let Ok(Some(update)) = updates.recv().await {
         match update {
             RequestUpdate::Completed(done) => {
-                return permit.release(done.stats.payload_bytes_sent, true).await
+                return permit.release(done.stats.payload_bytes_sent, true)
             }
             RequestUpdate::Aborted(aborted) => {
-                return permit
-                    .release(aborted.stats.payload_bytes_sent, false)
-                    .await
+                return permit.release(aborted.stats.payload_bytes_sent, false)
             }
             RequestUpdate::Started(_) | RequestUpdate::Progress(_) => {}
         }
@@ -1094,27 +1114,20 @@ impl ServePermit {
 
     /// Устанавливает явное завершение запроса и записывает отправленные байты.
     pub async fn finish(mut self, bytes: u64) {
-        self.release(bytes, true).await;
+        self.release(bytes, true);
     }
 
-    async fn release(&mut self, bytes: u64, completed: bool) {
+    fn release(&mut self, bytes: u64, completed: bool) {
         if !self.released {
             self.released = true;
-            self.controller.release(self.peer, bytes, completed).await;
+            self.controller.release_sync(self.peer, bytes, completed);
         }
     }
 }
 
 impl Drop for ServePermit {
     fn drop(&mut self) {
-        if !self.released {
-            let controller = self.controller.clone();
-            let peer = self.peer;
-            self.released = true;
-            tokio::spawn(async move {
-                controller.release(peer, 0, false).await;
-            });
-        }
+        self.release(0, false);
     }
 }
 
@@ -1205,7 +1218,7 @@ mod tests {
         for permit in [second, third, fourth, again] {
             permit.finish(0).await;
         }
-        let state = controller.state.lock().await;
+        let state = controller.lock_state();
         assert_eq!((state.active_slots, state.relayed_slots), (0, 0));
         assert!(state.peer_slots.is_empty() && state.ip_slots.is_empty());
         drop(state);

@@ -302,6 +302,42 @@ span.game-price {
   font-variant-numeric: tabular-nums;
 }
 
+/* Системные требования: на широкой карточке обе колонки рядом, на узкой —
+   переключение сегментами `.tabs` в шапке. */
+.game-req-tabs {
+  display: none;
+}
+.game-req-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-24);
+  align-items: start;
+}
+.game-req-col {
+  display: grid;
+  gap: var(--s-12);
+  min-width: 0;
+}
+.game-req-col > h3 {
+  font: var(--type-text);
+  font-weight: 700;
+  color: var(--ink);
+}
+@container card (width < 680px) {
+  .game-req-tabs {
+    display: inline-flex;
+  }
+  .game-req-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .game-req-col:not(.active) {
+    display: none;
+  }
+  .game-req-col > h3 {
+    display: none;
+  }
+}
+
 /* Подготовка игры: фаза, действия (главная первой), шаги, оригиналы, ход,
    сообщения. В широком блоке шаги слева, действия — колонкой справа. */
 .network-game-install {

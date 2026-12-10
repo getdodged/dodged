@@ -83,9 +83,14 @@ fn the_role_gets_every_library_and_a_game_downloads_into_its_own() -> anyhow::Re
             library.set_packs(game, vec![(hash, pack.len() as u64)])
         })
         .map_err(anyhow::Error::msg)?;
-    let Request::Download(spec) =
-        state.download_request(7, Some(game), hash, ObjectSize::Exact(pack.len() as u64))
-    else {
+    let requests = state.build_download_requests(&[(
+        7,
+        Some(game),
+        hash,
+        ObjectSize::Exact(pack.len() as u64),
+        None,
+    )]);
+    let [Request::Download(spec)] = requests.as_slice() else {
         panic!("a download");
     };
     assert_eq!(spec.library, 1);
@@ -187,24 +192,21 @@ fn saved_network_limits_survive_restart_and_reach_role_start() -> anyhow::Result
         )
         .map_err(anyhow::Error::msg)?;
     assert_eq!(
-        state.limits().map_err(anyhow::Error::msg)?,
+        state.limits(),
         Limits {
             upload_bytes_per_second: 10 << 20,
             download_bytes_per_second: 5 << 20,
-            slots: 4,
+            slots: 16,
         }
     );
     // Any positive upload below the floor is raised to 10 MiB/s; 0 stays unlimited.
     state.set_limits(0, 2 << 20).map_err(anyhow::Error::msg)?;
     assert_eq!(
-        state.limits().map_err(anyhow::Error::msg)?.upload_bytes_per_second,
+        state.limits().upload_bytes_per_second,
         dodged_core::MIN_UPLOAD_BYTES_PER_SECOND
     );
     state.set_limits(0, 0).map_err(anyhow::Error::msg)?;
-    assert_eq!(
-        state.limits().map_err(anyhow::Error::msg)?.upload_bytes_per_second,
-        0
-    );
+    assert_eq!(state.limits().upload_bytes_per_second, 0);
     Ok(())
 }
 
@@ -494,7 +496,7 @@ fn only_a_game_download_announces_its_root() -> anyhow::Result<()> {
         .fetch_object([7; 32], size, [3; 32])
         .map_err(anyhow::Error::msg)?;
     state
-        .queue_download(Some(test_game(5)), [8; 32], size)
+        .queue_downloads(test_game(5), vec![([8; 32], size)])
         .map_err(anyhow::Error::msg)?;
     for (request_id, hash) in [(shown, [7; 32]), (shown + 1, [8; 32])] {
         state.apply_event(Event::DownloadProgress {
@@ -682,7 +684,7 @@ fn spent_restart_budget_stops_the_role_once() -> anyhow::Result<()> {
     });
     let monitor = {
         let (role, stop, state) = (state.role.clone(), stop.clone(), state.clone());
-        thread::spawn(move || monitor_role(role, stop, state))
+        thread::spawn(move || monitor_role(role, stop, state, Vec::new()))
     };
     let deadline = std::time::Instant::now() + Duration::from_secs(20);
     while !monitor.is_finished() && std::time::Instant::now() < deadline {

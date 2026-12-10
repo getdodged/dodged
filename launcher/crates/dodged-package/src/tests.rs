@@ -1019,3 +1019,45 @@ fn deps_v1_accepts_data_only_and_dependent_games_and_rejects_invalid_forms() {
         assert!(package(&bad, &game_bytes).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn page_requirements_validate_plain_text_and_limits() {
+    let bytes = content(vec![file("Game.exe", b"exe")], vec![]);
+    let mut valid = manifest_value(&bytes);
+    valid["page"]["requirements"] = json!({
+        "minimum": {
+            "os": "Windows 10 (64-bit)",
+            "cpu": "Intel Core i5-10400 / AMD Ryzen 5 3600",
+            "ram": "8 ГБ",
+            "gpu": "NVIDIA GeForce GTX 1060 (6 ГБ) / AMD Radeon RX 580",
+            "directx": "DirectX 11",
+            "storage": "25 ГБ SSD",
+            "notes": "Интернет для сетевой игры"
+        },
+        "recommended": {
+            "cpu": "Intel Core i5-12400F / AMD Ryzen 5 5600",
+            "ram": "16 ГБ",
+            "gpu": "NVIDIA GeForce RTX 3060 / AMD Radeon RX 6700 XT"
+        }
+    });
+    let parsed = package(&valid, &bytes).unwrap();
+    let req = parsed.manifest.page.requirements.as_ref().unwrap();
+    assert_eq!(req.minimum.as_ref().unwrap().ram.as_deref(), Some("8 ГБ"));
+    assert_eq!(
+        req.recommended.as_ref().unwrap().gpu.as_deref(),
+        Some("NVIDIA GeForce RTX 3060 / AMD Radeon RX 6700 XT")
+    );
+
+    let mut hidden = valid.clone();
+    hidden["page"]["requirements"]["minimum"]["cpu"] = "Intel\u{200B}Core".into();
+    assert!(package(&hidden, &bytes).is_err());
+
+    let mut long = valid.clone();
+    long["page"]["requirements"]["minimum"]["gpu"] = "G".repeat(MAX_REQ_FIELD_BYTES + 1).into();
+    assert!(package(&long, &bytes).is_err());
+
+    let mut long_notes = valid.clone();
+    long_notes["page"]["requirements"]["minimum"]["notes"] =
+        "N".repeat(MAX_REQ_NOTES_BYTES + 1).into();
+    assert!(package(&long_notes, &bytes).is_err());
+}

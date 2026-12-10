@@ -12,10 +12,17 @@ import RecordManager, {
   Warnings,
 } from "./RecordManager";
 import Select from "./Select";
+import RequirementsEditor from "./RequirementsEditor";
 import Orb from "./decor/Orb";
 import { day, formatBytes, gram, pluralForm } from "./format";
 import { base64, shrink, type PictureKind } from "./pageImage";
 import { t } from "./i18n";
+import {
+  cleanRequirements,
+  hasRequirements,
+  requirementsSummary,
+  sameRequirements,
+} from "./requirements";
 import {
   CANONICAL_GENRES,
   genreKey,
@@ -68,6 +75,45 @@ const noImages: api.PublishImages = { cover: null, screenshots: [] };
 
 /** A page shows at most this many screenshots. */
 const SCREENSHOTS = 8;
+
+type UpdateSection = "info" | "images" | "requirements";
+
+function imagesSummary(images: api.PublishImages): string {
+  const parts: string[] = [];
+  if (images.cover) parts.push(t("обложка"));
+  if (images.header) parts.push(t("баннер"));
+  if (images.hero) parts.push(t("фон страницы"));
+  if (images.screenshots.length > 0) {
+    parts.push(
+      `${images.screenshots.length} ${pluralForm(images.screenshots.length, "скриншот", "скриншота", "скриншотов")}`,
+    );
+  }
+  return parts.length > 0 ? parts.join(", ") : t("Не добавлены");
+}
+
+function sameImages(a: api.PublishImages, b: api.PublishImages): boolean {
+  const key = (ref?: api.ObjectRef | null) =>
+    ref ? `${ref.blake3}:${ref.size}` : "";
+  return (
+    key(a.cover) === key(b.cover) &&
+    key(a.header) === key(b.header) &&
+    key(a.hero) === key(b.hero) &&
+    a.screenshots.length === b.screenshots.length &&
+    a.screenshots.every((s, i) => key(s) === key(b.screenshots[i]))
+  );
+}
+
+function sameInfo(a: api.PublishPage, b: api.PublishPage): boolean {
+  const ga = a.genres ?? [];
+  const gb = b.genres ?? [];
+  return (
+    a.title === b.title &&
+    a.summary === b.summary &&
+    Boolean(a.requireSeeding) === Boolean(b.requireSeeding) &&
+    ga.length === gb.length &&
+    ga.every((g, i) => g === gb[i])
+  );
+}
 
 /** The name of a draft: its title, else its folder. */
 const draftName = (d: api.PublishDraft) =>
@@ -404,6 +450,8 @@ export default function PublishWizard({
   const [draft, setDraft] = useState<api.PublishDraft | null>(null);
   const [page, setPage] = useState<api.PublishPage>(emptyPage);
   const [genreInput, setGenreInput] = useState("");
+  const [updateMode, setUpdateMode] = useState<"keep" | "edit">("keep");
+  const [openSection, setOpenSection] = useState<UpdateSection | null>(null);
   const [keys, setKeys] = useState<api.PublishKeys>(emptyKeys);
   const [signed, setSigned] = useState<{
     step: "register" | "publish";
@@ -457,6 +505,8 @@ export default function PublishWizard({
     setDrafts((all) => [next, ...all.filter((d) => d.id !== next.id)]);
     setPage(next.page ?? { ...emptyPage, entrypoint: next.chosen ?? "" });
     setGenreInput("");
+    setUpdateMode(next.gameKey && next.previous && !next.launcher ? "keep" : "edit");
+    setOpenSection(null);
     setKeys(emptyKeys);
     setSigned(null);
   };
@@ -495,9 +545,14 @@ export default function PublishWizard({
   const reopen = (kept: api.PublishDraft) => {
     open(kept);
     if (kept.gameKey)
-      void run("release", t("Читаем запись в TON…"), async () =>
-        refresh(await api.publishBind(kept.id, null)),
-      );
+      void run("release", t("Читаем запись в TON…"), async () => {
+        const next = await api.publishBind(kept.id, null);
+        refresh(next);
+        if (next.previous && !next.launcher) {
+          setUpdateMode("keep");
+          setOpenSection(null);
+        }
+      });
   };
 
   // A draft handed from «Мои изменения» opens with the working folder as
@@ -549,15 +604,39 @@ export default function PublishWizard({
 
   /**
    * The folder gets a record that exists already — a moved folder, a new
-   * build folder, or a record of another computer: bind first so `publishPack`
-   * knows the record's current release and reuses unchanged packs from disk.
+   * build folder, or a record of another computer: bind first so main
+   * pre-fills page fields, requirements and images from the previous release
+   * when the draft is still blank.
    */
   const bind = (draft: api.PublishDraft, address: string) =>
     run("game", t("Читаем запись в TON…"), async () => {
       setSigned(null);
-      refresh(await api.publishBind(draft.id, address));
-      setBusy(t("Упаковываем папку игры…"));
-      refresh(await api.publishPack(draft.id, page));
+      const boundDraft = await api.publishBind(draft.id, address);
+      refresh(boundDraft);
+      if (boundDraft.page) {
+        setPage(boundDraft.page);
+      }
+      if (boundDraft.previous && !boundDraft.launcher) {
+        setUpdateMode("keep");
+        setOpenSection(null);
+      }
+    });
+
+  /** Restores the selected slice (`all`, `info`, `images`, `requirements`) from the previous release. */
+  const reusePrevious = (
+    currentDraft: api.PublishDraft,
+    scope: api.PublishReuseScope,
+  ) =>
+    run("game", t("Подставляем данные прошлого релиза…"), async () => {
+      const next = await api.publishReusePrevious(currentDraft.id, scope);
+      refresh(next);
+      if (next.page) {
+        setPage(next.page);
+      }
+      if (scope === "all") {
+        setUpdateMode("keep");
+        setOpenSection(null);
+      }
     });
 
   /** Sends `Publish` for an already-packed & bound draft (no re-packing). */
@@ -631,6 +710,23 @@ export default function PublishWizard({
 
   const record = draft?.record ?? null;
   const facts = draft?.packed ?? null;
+  const prev = draft && !draft.launcher ? (draft.previous ?? null) : null;
+  const hasPrevious = Boolean(draft?.gameKey && prev);
+  const currentImages = draft?.images ?? noImages;
+  const infoChanged = Boolean(prev && !sameInfo(page, prev.page));
+  const imagesChanged = Boolean(prev && !sameImages(currentImages, prev.images));
+  const reqChanged = Boolean(
+    prev && !sameRequirements(page.requirements, prev.page.requirements),
+  );
+  const anyChanged = infoChanged || imagesChanged || reqChanged;
+  const editSection = (section: UpdateSection) => {
+    setOpenSection(section);
+    setUpdateMode("edit");
+  };
+  const setRequirements = (next: api.SystemRequirements | undefined) => {
+    const { requirements: _, ...rest } = page;
+    setPage(next ? { ...rest, requirements: next } : rest);
+  };
   const filled = Boolean(page.title && (page.entrypoint || draft?.dataOnly));
   const ready = busy === null && filled;
   /** The bar, the result and the error of the card `where`, above its buttons. */
@@ -780,18 +876,8 @@ export default function PublishWizard({
                 <code>{draft.folder}</code>
                 {draft.found && <p className="field-note">{draft.found}</p>}
               </div>
-              <div className="publish-grid">
-                <label className="field">
-                  {t("Название")}
-                  <input
-                    value={page.title}
-                    maxLength={128}
-                    onChange={(e) =>
-                      setPage({ ...page, title: e.target.value })
-                    }
-                  />
-                </label>
-                {draft.dataOnly ? (
+              {(() => {
+                const exeField = draft.dataOnly ? (
                   <div className="field">
                     {t("EXE игры")}
                     <span className="field-note">
@@ -831,217 +917,513 @@ export default function PublishWizard({
                       )}
                     </span>
                   </label>
-                )}
-                {!draft.gameKey && (
-                  <label className="field">
-                    {t("Цена, $")}
-                    <input
-                      className="publish-amount"
-                      inputMode="decimal"
-                      value={keys.priceUsd}
-                      placeholder="0"
-                      onChange={(e) =>
-                        setKeys({ ...keys, priceUsd: e.target.value.trim() })
-                      }
-                    />
-                    <span className="field-note">
-                      {t("0 — бесплатно; сменить можно потом.")}
-                    </span>
-                  </label>
-                )}
-                <label className="field publish-wide">
-                  {t("Описание")}
-                  <textarea
-                    rows={3}
-                    value={page.summary}
-                    onChange={(e) =>
-                      setPage({ ...page, summary: e.target.value })
-                    }
-                  />
-                </label>
-                <div
-                  className="field publish-wide"
-                  role="group"
-                  aria-label={t("Жанры")}
-                >
-                  {t("Жанры")}
-                  <div className="field-row">
-                    <input
-                      list="publish-genres-list"
-                      value={genreInput}
-                      maxLength={MAX_GENRE_BYTES}
-                      placeholder={t("Например: Экшен, Port, Recomp")}
-                      disabled={(page.genres?.length ?? 0) >= MAX_GENRES}
-                      onChange={(e) => setGenreInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key !== "Enter") return;
-                        e.preventDefault();
-                        const items = genreInput
-                          .split(",")
-                          .map(normalizeGenreInput)
-                          .filter((s): s is string => s !== null);
-                        if (!items.length) return;
-                        const current = [...(page.genres ?? [])];
-                        for (const item of items) {
-                          if (current.length >= MAX_GENRES) break;
-                          if (
-                            !current.some((g) => genreKey(g) === genreKey(item))
-                          ) {
-                            current.push(item);
-                          }
+                );
+
+                const infoFields = (
+                  <div className="publish-grid">
+                    <label className="field">
+                      {t("Название")}
+                      <input
+                        value={page.title}
+                        maxLength={128}
+                        onChange={(e) =>
+                          setPage({ ...page, title: e.target.value })
                         }
-                        const { genres: _, ...rest } = page;
-                        setPage(
-                          current.length ? { ...rest, genres: current } : rest,
-                        );
-                        setGenreInput("");
-                      }}
-                    />
-                    <datalist id="publish-genres-list">
-                      {CANONICAL_GENRES.map((g) => (
-                        <option key={g.label} value={t(g.label)} />
-                      ))}
-                    </datalist>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      disabled={
-                        !genreInput.trim() ||
-                        (page.genres?.length ?? 0) >= MAX_GENRES
-                      }
-                      onClick={() => {
-                        const items = genreInput
-                          .split(",")
-                          .map(normalizeGenreInput)
-                          .filter((s): s is string => s !== null);
-                        if (!items.length) return;
-                        const current = [...(page.genres ?? [])];
-                        for (const item of items) {
-                          if (current.length >= MAX_GENRES) break;
-                          if (
-                            !current.some((g) => genreKey(g) === genreKey(item))
-                          ) {
-                            current.push(item);
-                          }
-                        }
-                        const { genres: _, ...rest } = page;
-                        setPage(
-                          current.length ? { ...rest, genres: current } : rest,
-                        );
-                        setGenreInput("");
-                      }}
-                    >
-                      {t("Добавить")}
-                    </button>
-                  </div>
-                  <div className="publish-categories">
-                    {(page.genres ?? [])
-                      .filter(
-                        (g) =>
-                          !SUGGESTED_GENRES.some(
-                            (s) => genreKey(s) === genreKey(g),
-                          ),
-                      )
-                      .map((label) => (
-                        <button
-                          key={label}
-                          type="button"
-                          className="secondary-button small"
-                          aria-pressed={true}
-                          onClick={() => {
-                            const next = (page.genres ?? []).filter(
-                              (g) => genreKey(g) !== genreKey(label),
-                            );
-                            const { genres: _, ...rest } = page;
-                            setPage(
-                              next.length ? { ...rest, genres: next } : rest,
-                            );
-                          }}
-                        >
-                          <Icon name="check" size={14} />
-                          {t(label)}
-                        </button>
-                      ))}
-                    {SUGGESTED_GENRES.map((label) => {
-                      const chosen =
-                        page.genres?.some(
-                          (g) => genreKey(g) === genreKey(label),
-                        ) ?? false;
-                      return (
-                        <button
-                          key={label}
-                          type="button"
-                          className="secondary-button small"
-                          aria-pressed={chosen}
-                          disabled={
-                            !chosen && (page.genres?.length ?? 0) >= MAX_GENRES
-                          }
-                          onClick={() => {
-                            const next = chosen
-                              ? (page.genres ?? []).filter(
-                                  (g) => genreKey(g) !== genreKey(label),
-                                )
-                              : [...(page.genres ?? []), label];
-                            const { genres: _, ...rest } = page;
-                            setPage(
-                              next.length ? { ...rest, genres: next } : rest,
-                            );
-                          }}
-                        >
-                          {chosen && <Icon name="check" size={14} />}
-                          {t(label)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <span className="field-note">
-                    {t(
-                      "Пишите любые жанры и теги — на Главной автоматически появляются самые популярные (до 8 штук).",
-                    )}
-                  </span>
-                </div>
-                {!draft.launcher && (
-                  <div className="field publish-wide publish-toggle-field">
-                    <div className="publish-toggle-row">
-                      <button
-                        type="button"
-                        className="switch-button"
-                        role="switch"
-                        aria-checked={Boolean(page.requireSeeding)}
-                        aria-label={t("Обязательная раздача")}
-                        onClick={() => {
-                          const { requireSeeding: current, ...rest } = page;
-                          setPage(
-                            current ? rest : { ...rest, requireSeeding: true },
-                          );
-                        }}
-                      >
-                        <i className="switch-track" />
-                      </button>
-                      <span>{t("Обязательная раздача")}</span>
-                      <HelpTip
-                        id="require-seeding"
-                        title={t("Обязательная раздача")}
-                        text={t(
-                          "Если включить, игроки смогут скачать и запускать игру только при включённой раздаче — это помогает поддерживать скорость загрузки без серверов.",
-                        )}
                       />
+                    </label>
+                    {exeField}
+                    {!draft.gameKey && (
+                      <label className="field">
+                        {t("Цена, $")}
+                        <input
+                          className="publish-amount"
+                          inputMode="decimal"
+                          value={keys.priceUsd}
+                          placeholder="0"
+                          onChange={(e) =>
+                            setKeys({
+                              ...keys,
+                              priceUsd: e.target.value.trim(),
+                            })
+                          }
+                        />
+                        <span className="field-note">
+                          {t("0 — бесплатно; сменить можно потом.")}
+                        </span>
+                      </label>
+                    )}
+                    <label className="field publish-wide">
+                      {t("Описание")}
+                      <textarea
+                        rows={3}
+                        value={page.summary}
+                        onChange={(e) =>
+                          setPage({ ...page, summary: e.target.value })
+                        }
+                      />
+                    </label>
+                    <div
+                      className="field publish-wide"
+                      role="group"
+                      aria-label={t("Жанры")}
+                    >
+                      {t("Жанры")}
+                      <div className="field-row">
+                        <input
+                          list="publish-genres-list"
+                          value={genreInput}
+                          maxLength={MAX_GENRE_BYTES}
+                          placeholder={t("Например: Экшен, Port, Recomp")}
+                          disabled={(page.genres?.length ?? 0) >= MAX_GENRES}
+                          onChange={(e) => setGenreInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Enter") return;
+                            e.preventDefault();
+                            const items = genreInput
+                              .split(",")
+                              .map(normalizeGenreInput)
+                              .filter((s): s is string => s !== null);
+                            if (!items.length) return;
+                            const current = [...(page.genres ?? [])];
+                            for (const item of items) {
+                              if (current.length >= MAX_GENRES) break;
+                              if (
+                                !current.some(
+                                  (g) => genreKey(g) === genreKey(item),
+                                )
+                              ) {
+                                current.push(item);
+                              }
+                            }
+                            const { genres: _, ...rest } = page;
+                            setPage(
+                              current.length
+                                ? { ...rest, genres: current }
+                                : rest,
+                            );
+                            setGenreInput("");
+                          }}
+                        />
+                        <datalist id="publish-genres-list">
+                          {CANONICAL_GENRES.map((g) => (
+                            <option key={g.label} value={t(g.label)} />
+                          ))}
+                        </datalist>
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          disabled={
+                            !genreInput.trim() ||
+                            (page.genres?.length ?? 0) >= MAX_GENRES
+                          }
+                          onClick={() => {
+                            const items = genreInput
+                              .split(",")
+                              .map(normalizeGenreInput)
+                              .filter((s): s is string => s !== null);
+                            if (!items.length) return;
+                            const current = [...(page.genres ?? [])];
+                            for (const item of items) {
+                              if (current.length >= MAX_GENRES) break;
+                              if (
+                                !current.some(
+                                  (g) => genreKey(g) === genreKey(item),
+                                )
+                              ) {
+                                current.push(item);
+                              }
+                            }
+                            const { genres: _, ...rest } = page;
+                            setPage(
+                              current.length
+                                ? { ...rest, genres: current }
+                                : rest,
+                            );
+                            setGenreInput("");
+                          }}
+                        >
+                          {t("Добавить")}
+                        </button>
+                      </div>
+                      <div className="publish-categories">
+                        {(page.genres ?? [])
+                          .filter(
+                            (g) =>
+                              !SUGGESTED_GENRES.some(
+                                (s) => genreKey(s) === genreKey(g),
+                              ),
+                          )
+                          .map((label) => (
+                            <button
+                              key={label}
+                              type="button"
+                              className="secondary-button small"
+                              aria-pressed={true}
+                              onClick={() => {
+                                const next = (page.genres ?? []).filter(
+                                  (g) => genreKey(g) !== genreKey(label),
+                                );
+                                const { genres: _, ...rest } = page;
+                                setPage(
+                                  next.length
+                                    ? { ...rest, genres: next }
+                                    : rest,
+                                );
+                              }}
+                            >
+                              <Icon name="check" size={14} />
+                              {t(label)}
+                            </button>
+                          ))}
+                        {SUGGESTED_GENRES.map((label) => {
+                          const chosen =
+                            page.genres?.some(
+                              (g) => genreKey(g) === genreKey(label),
+                            ) ?? false;
+                          return (
+                            <button
+                              key={label}
+                              type="button"
+                              className="secondary-button small"
+                              aria-pressed={chosen}
+                              disabled={
+                                !chosen &&
+                                (page.genres?.length ?? 0) >= MAX_GENRES
+                              }
+                              onClick={() => {
+                                const next = chosen
+                                  ? (page.genres ?? []).filter(
+                                      (g) => genreKey(g) !== genreKey(label),
+                                    )
+                                  : [...(page.genres ?? []), label];
+                                const { genres: _, ...rest } = page;
+                                setPage(
+                                  next.length
+                                    ? { ...rest, genres: next }
+                                    : rest,
+                                );
+                              }}
+                            >
+                              {chosen && <Icon name="check" size={14} />}
+                              {t(label)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <span className="field-note">
+                        {t(
+                          "Пишите любые жанры и теги — на Главной автоматически появляются самые популярные (до 8 штук).",
+                        )}
+                      </span>
                     </div>
-                    <span className="field-note">
-                      {t(
-                        "Для скачивания и запуска нужна включённая раздача. При скачивании раздача включится сама.",
-                      )}
-                    </span>
+                    {!draft.launcher && (
+                      <div className="field publish-wide publish-toggle-field">
+                        <div className="publish-toggle-row">
+                          <button
+                            type="button"
+                            className="switch-button"
+                            role="switch"
+                            aria-checked={Boolean(page.requireSeeding)}
+                            aria-label={t("Обязательная раздача")}
+                            onClick={() => {
+                              const { requireSeeding: current, ...rest } = page;
+                              setPage(
+                                current
+                                  ? rest
+                                  : { ...rest, requireSeeding: true },
+                              );
+                            }}
+                          >
+                            <i className="switch-track" />
+                          </button>
+                          <span>{t("Обязательная раздача")}</span>
+                          <HelpTip
+                            id="require-seeding"
+                            title={t("Обязательная раздача")}
+                            text={t(
+                              "Если включить, игроки смогут скачать и запускать игру только при включённой раздаче — это помогает поддерживать скорость загрузки без серверов.",
+                            )}
+                          />
+                        </div>
+                        <span className="field-note">
+                          {t(
+                            "Для скачивания и запуска нужна включённая раздача. При скачивании раздача включится сама.",
+                          )}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              <PagePictures
-                key={draft.id}
-                id={draft.id}
-                images={draft.images ?? noImages}
-                disabled={busy !== null}
-                onChange={(images) => pictured(draft.id, images)}
-              />
+                );
+
+                const picturesField = (
+                  <PagePictures
+                    key={draft.id}
+                    id={draft.id}
+                    images={currentImages}
+                    disabled={busy !== null}
+                    onChange={(images) => pictured(draft.id, images)}
+                  />
+                );
+
+                const requirementsField = !draft.launcher && !draft.dataOnly && (
+                  <RequirementsEditor
+                    value={page.requirements}
+                    folderBytes={draft.folderBytes ?? facts?.bytes ?? null}
+                    disabled={busy !== null}
+                    onChange={setRequirements}
+                  />
+                );
+
+                if (hasPrevious && prev) {
+                  const prevLabel = prev.releaseId
+                    ? t("Использовать из релиза №{id}", { id: prev.releaseId })
+                    : t("Использовать предыдущие");
+                  return (
+                    <>
+                      <div className="publish-update-bar">
+                        <div
+                          className="tabs"
+                          role="tablist"
+                          aria-label={t("Данные страницы при обновлении")}
+                        >
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={updateMode === "keep"}
+                            className={
+                              updateMode === "keep" ? "current" : undefined
+                            }
+                            onClick={() => setUpdateMode("keep")}
+                          >
+                            {t("Как в прошлом релизе")}
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={updateMode === "edit"}
+                            className={
+                              updateMode === "edit" ? "current" : undefined
+                            }
+                            onClick={() => setUpdateMode("edit")}
+                          >
+                            {t("Изменить выборочно")}
+                          </button>
+                        </div>
+                        {anyChanged && (
+                          <button
+                            type="button"
+                            className="secondary-button small"
+                            disabled={busy !== null}
+                            onClick={() => void reusePrevious(draft, "all")}
+                          >
+                            {prevLabel}
+                          </button>
+                        )}
+                      </div>
+
+                      {updateMode === "keep" ? (
+                        <>
+                          {!draft.dataOnly && !page.entrypoint && (
+                            <div className="publish-grid">{exeField}</div>
+                          )}
+                          <dl className="rows publish-summary">
+                            <div className="row">
+                              <dt>{t("Страница")}</dt>
+                              <dd>
+                                <span className="publish-summary-text">
+                                  {page.title || t("Без названия")}
+                                  {page.genres?.length
+                                    ? ` · ${page.genres.join(", ")}`
+                                    : ""}
+                                  {infoChanged && (
+                                    <>
+                                      {" "}
+                                      <span className="chip warn">
+                                        {t("изменено")}
+                                      </span>
+                                    </>
+                                  )}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="text-button"
+                                  disabled={busy !== null}
+                                  onClick={() => editSection("info")}
+                                >
+                                  {t("Изменить")}
+                                </button>
+                              </dd>
+                            </div>
+                            <div className="row">
+                              <dt>{t("Картинки")}</dt>
+                              <dd>
+                                <span className="publish-summary-text">
+                                  {imagesSummary(currentImages)}
+                                  {imagesChanged && (
+                                    <>
+                                      {" "}
+                                      <span className="chip warn">
+                                        {t("изменено")}
+                                      </span>
+                                    </>
+                                  )}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="text-button"
+                                  disabled={busy !== null}
+                                  onClick={() => editSection("images")}
+                                >
+                                  {t("Изменить")}
+                                </button>
+                              </dd>
+                            </div>
+                            {!draft.dataOnly && (
+                              <div className="row">
+                                <dt>{t("Системные требования")}</dt>
+                                <dd>
+                                  <span className="publish-summary-text">
+                                    {requirementsSummary(page.requirements)}
+                                    {reqChanged && (
+                                      <>
+                                        {" "}
+                                        <span className="chip warn">
+                                          {t("изменено")}
+                                        </span>
+                                      </>
+                                    )}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    className="text-button"
+                                    disabled={busy !== null}
+                                    onClick={() => editSection("requirements")}
+                                  >
+                                    {t("Изменить")}
+                                  </button>
+                                </dd>
+                              </div>
+                            )}
+                          </dl>
+                        </>
+                      ) : (
+                        <div className="publish-sections">
+                          <details
+                            key={`${draft.id}:info:${openSection === "info"}`}
+                            open={openSection === "info"}
+                          >
+                            <summary>
+                              {t("Название, описание и жанры")}
+                              {infoChanged && (
+                                <span className="chip warn">
+                                  {t("изменено")}
+                                </span>
+                              )}
+                            </summary>
+                            {infoChanged && (
+                              <div className="actions">
+                                <button
+                                  type="button"
+                                  className="text-button"
+                                  disabled={busy !== null}
+                                  onClick={() =>
+                                    void reusePrevious(draft, "info")
+                                  }
+                                >
+                                  {t("Вернуть из прошлого релиза")}
+                                </button>
+                              </div>
+                            )}
+                            {infoFields}
+                          </details>
+
+                          <details
+                            key={`${draft.id}:images:${openSection === "images"}`}
+                            open={openSection === "images"}
+                          >
+                            <summary>
+                              {t("Картинки страницы")}
+                              {imagesChanged && (
+                                <span className="chip warn">
+                                  {t("изменено")}
+                                </span>
+                              )}
+                            </summary>
+                            {imagesChanged && prev.canCopyImages && (
+                              <div className="actions">
+                                <button
+                                  type="button"
+                                  className="text-button"
+                                  disabled={busy !== null}
+                                  onClick={() =>
+                                    void reusePrevious(draft, "images")
+                                  }
+                                >
+                                  {t("Вернуть из прошлого релиза")}
+                                </button>
+                              </div>
+                            )}
+                            {picturesField}
+                          </details>
+
+                          {requirementsField && (
+                            <details
+                              key={`${draft.id}:req:${openSection === "requirements"}`}
+                              open={openSection === "requirements"}
+                            >
+                              <summary>
+                                {t("Системные требования")}
+                                {reqChanged && (
+                                  <span className="chip warn">
+                                    {t("изменено")}
+                                  </span>
+                                )}
+                              </summary>
+                              {reqChanged && (
+                                <div className="actions">
+                                  <button
+                                    type="button"
+                                    className="text-button"
+                                    disabled={busy !== null}
+                                    onClick={() =>
+                                      setRequirements(
+                                        cleanRequirements(
+                                          prev.page.requirements,
+                                        ),
+                                      )
+                                    }
+                                  >
+                                    {t("Вернуть из прошлого релиза")}
+                                  </button>
+                                </div>
+                              )}
+                              {requirementsField}
+                            </details>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  );
+                }
+
+                return (
+                  <>
+                    {infoFields}
+                    {picturesField}
+                    {requirementsField && (
+                      <details>
+                        <summary>
+                          {t("Системные требования")}
+                          {hasRequirements(page.requirements) && (
+                            <span className="chip good">{t("указаны")}</span>
+                          )}
+                        </summary>
+                        {requirementsField}
+                      </details>
+                    )}
+                  </>
+                );
+              })()}
               <div className="field" role="group" aria-label={t("Исходники")}>
                 {t("Исходники")}
                 <div className="field-row publish-source">
@@ -1150,9 +1532,14 @@ export default function PublishWizard({
                   </details>
                   <details>
                     <summary>{t("У этой игры уже есть запись")}</summary>
+                    <p className="field-note">
+                      {t(
+                        "Выберите запись — данные страницы, картинки и системные требования подставятся из прошлого релиза.",
+                      )}
+                    </p>
                     <RecordPicker
                       records={mine.filter((r) => r.kind !== "curatorList")}
-                      disabled={!ready}
+                      disabled={busy !== null}
                       action={t("Привязать к записи")}
                       onPick={(address) => void bind(draft, address)}
                     />

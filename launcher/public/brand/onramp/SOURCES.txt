@@ -1,8 +1,9 @@
 Logos of the services in «Купить GRAM» (BuyTonLinks.tsx)
-Retrieved: 2026-12-09
+Retrieved: 2026-12-09 / 2026-12-10
 
+paybis.png: https://paybis.com/apple-touch-icon.png, unchanged.
 changenow.png: https://changenow.io/images/icons/apple/apple-touch-icon-144x144-1.png, unchanged.
-simpleswap.png: https://simpleswap.io/apple-touch-icon.png, unchanged.
+cryptobot.jpg: official avatar of https://t.me/send (CryptoBot), unchanged.
 wallet.svg: mark of https://wallet.tg/images/favicon/favicon.svg, white on a blue
   square (the launcher frames every logo in the same tile).
 

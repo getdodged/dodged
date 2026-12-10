@@ -14,6 +14,7 @@ mod uptime;
 
 pub use seed::{
     is_release_root, serve_public, PublicFetcher, PublicNode, PublicNodeConfig, PublicNodeStatus,
+    DEFAULT_PUBLIC_SLOTS,
 };
 pub use session::PublicPorts;
 pub use uptime::place_nodes;
@@ -215,17 +216,16 @@ async fn run(
     sources_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     // `dht_unreachable` of the session as the tick saw it last.
     let mut dht_unreachable = false;
+    let mut last_receive_cfg: Option<crate::ServeConfig> = None;
     let (validated_tx, mut validated_rx) = tokio::sync::mpsc::channel::<Validated>(4);
 
     loop {
         let game_running = controller.is_paused().await;
-        receive
-            .set_config(receive_config(
-                download_limit,
-                game_running,
-                meter.peak_download,
-            ))
-            .await?;
+        let receive_cfg = receive_config(download_limit, game_running, meter.peak_download);
+        if last_receive_cfg != Some(receive_cfg) {
+            receive.set_config(receive_cfg).await?;
+            last_receive_cfg = Some(receive_cfg);
+        }
         let busy = downloads.busy() || session.as_ref().is_some_and(|s| s.peers() > 0);
         let public = session.as_ref().is_some_and(|s| s.public.is_some());
         let sourcing = downloads.sourcing();
@@ -312,6 +312,7 @@ async fn run(
                     if let Some(active) = session.as_ref() {
                         active.save_contacts();
                     }
+                    downloads.save_candidates();
                     continue;
                 }
                 message = rx.recv() => message,

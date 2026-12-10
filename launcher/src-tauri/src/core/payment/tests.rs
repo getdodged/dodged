@@ -247,6 +247,31 @@ fn a_journal_of_the_previous_format_starts_anew() {
 }
 
 #[test]
+fn record_delivered_coalesces_bursts_and_flushes_on_read_and_shutdown() {
+    let dir = tempfile::tempdir().unwrap();
+    let game = GameKey([0x33; 32]);
+    // Rapid burst stays buffered until read or explicit shutdown flush.
+    record_delivered(dir.path(), game, &[by(1, 100, Some(0xaa))]);
+    record_delivered(dir.path(), game, &[by(2, 250, Some(0xaa))]);
+    assert!(
+        !journal_path(dir.path()).exists(),
+        "burst should coalesce in memory before flush"
+    );
+    // `load_journal` flushes and merges the full burst in one write.
+    let loaded = load_journal(dir.path());
+    assert_eq!(loaded.games[&game].seeders[&wallet(0xaa)].bytes, 350);
+    assert!(journal_path(dir.path()).is_file());
+
+    // Shutdown flush persists subsequent buffered deliveries to disk.
+    record_delivered(dir.path(), game, &[by(3, 50, Some(0xbb))]);
+    flush_delivered();
+    let raw: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(journal_path(dir.path())).unwrap()).unwrap();
+    assert_eq!(raw["games"][game.to_hex()]["seeders"][wallet(0xaa)]["bytes"], 350);
+    assert_eq!(raw["games"][game.to_hex()]["seeders"][wallet(0xbb)]["bytes"], 50);
+}
+
+#[test]
 fn vip_settlement_prevents_double_paying_and_keeps_post_plan_updates_and_paid_reports() {
     use std::collections::BTreeMap;
 
