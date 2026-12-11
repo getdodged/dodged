@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import * as api from "./api";
 import { formatBytes, formatRate, formatRemaining, num } from "./format";
 import { t } from "./i18n";
@@ -533,7 +533,7 @@ export default function NetworkGameInstall({
           <p>{t("Для запуска установите требуемый пакет файлов или укажите свою папку:")}</p>
           <div className="actions">
             {status.missingDeps.map((depKey) => (
-              <span key={depKey} className="actions">
+              <Fragment key={depKey}>
                 {onOpenGame ? (
                   <button
                     type="button"
@@ -555,45 +555,40 @@ export default function NetworkGameInstall({
                 >
                   {t("Указать свою папку")}
                 </button>
-              </span>
+              </Fragment>
             ))}
           </div>
         </div>
       )}
-      {status.depFolders && Object.keys(status.depFolders).length > 0 && (
-        <div className="notice" role="status">
-          {Object.entries(status.depFolders).map(([depKey, folderPath]) => (
-            <div key={depKey} className="row">
-              <div>
-                <strong>{t("Папка файлов ({id})", { id: depKey.slice(0, 8) })}</strong>
-                <span className="field-note">{folderPath}</span>
-              </div>
-              <div className="actions">
-                <button
-                  type="button"
-                  className="secondary-button small"
-                  disabled={busy}
-                  onClick={() =>
-                    void run((id) => api.gameChooseDepFolder(id, depKey))
-                  }
-                >
-                  {t("Изменить папку")}
-                </button>
-                <button
-                  type="button"
-                  className="secondary-button small"
-                  disabled={busy}
-                  onClick={() =>
-                    void run((id) => api.gameClearDepFolder(id, depKey))
-                  }
-                >
-                  {t("Отвязать")}
-                </button>
-              </div>
+      {status.depFolders &&
+        Object.entries(status.depFolders).map(([depKey, folderPath]) => (
+          <div key={depKey} className="notice" role="status">
+            <strong>{t("Папка файлов ({id})", { id: depKey.slice(0, 8) })}</strong>
+            <p className="field-note">{folderPath}</p>
+            <div className="actions">
+              <button
+                type="button"
+                className="secondary-button small"
+                disabled={busy}
+                onClick={() =>
+                  void run((id) => api.gameChooseDepFolder(id, depKey))
+                }
+              >
+                {t("Изменить папку")}
+              </button>
+              <button
+                type="button"
+                className="secondary-button small"
+                disabled={busy}
+                onClick={() =>
+                  void run((id) => api.gameClearDepFolder(id, depKey))
+                }
+              >
+                {t("Отвязать")}
+              </button>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
       {status.outdatedDeps && status.outdatedDeps.length > 0 && (
         <div className="notice warn" role="status">
           <p>{t("Доступно обновление для требуемого пакета файлов:")}</p>

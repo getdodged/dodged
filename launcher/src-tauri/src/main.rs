@@ -1227,9 +1227,11 @@ fn main() {
     }
 }
 
-/// Fits the configured startup window size (`wanted`) inside the primary
-/// monitor's logical `work_area` (up to ~92 % so it never hides behind the
-/// taskbar on laptops / 125 %–150 % DPI) while respecting `min` when space allows.
+/// Picks a startup window size proportional to the monitor's logical
+/// `work_area`: fills ~88 % of the available height (capped at 1550 px on
+/// ultra-large screens) with the configured tall aspect ratio (`wanted.0 / wanted.1`),
+/// while keeping a comfortable width floor on 1080p/laptop screens and never
+/// exceeding ~92 % of `work_area` so it never hides behind the taskbar.
 fn startup_window_size(
     wanted: (f64, f64),
     min: (f64, f64),
@@ -1238,14 +1240,25 @@ fn startup_window_size(
     let Some((work_w, work_h)) = work_area else {
         return wanted;
     };
-    let fit = |want: f64, floor: f64, avail: f64| {
-        if avail <= 0.0 {
-            return want;
-        }
-        let comfortable = (avail * 0.92).floor();
-        want.min(comfortable.max(floor.min(avail)))
+    if work_w <= 0.0 || work_h <= 0.0 {
+        return wanted;
+    }
+    let aspect = if wanted.1 > 0.0 {
+        wanted.0 / wanted.1
+    } else {
+        1440.0 / 1240.0
     };
-    (fit(wanted.0, min.0, work_w), fit(wanted.1, min.1, work_h))
+    let max_h = (work_h * 0.92).floor().max(min.1.min(work_h));
+    let max_w = (work_w * 0.92).floor().max(min.0.min(work_w));
+    let target_h = (work_h * 0.88)
+        .round()
+        .min(1550.0)
+        .clamp(min.1.min(max_h), max_h);
+    let preferred_w = (target_h * aspect)
+        .round()
+        .max(1200.0_f64.min((work_w * 0.88).floor()));
+    let target_w = preferred_w.clamp(min.0.min(max_w), max_w);
+    (target_w, target_h)
 }
 
 #[cfg(test)]
@@ -1286,23 +1299,33 @@ mod tests {
 
     #[test]
     fn startup_window_size_fits_monitor_work_area() {
-        let wanted = (1440.0, 920.0);
+        let wanted = (1440.0, 1240.0);
         let min = (800.0, 620.0);
         assert_eq!(super::startup_window_size(wanted, min, None), wanted);
-        // 1920x1080 @ 100% DPI (work area ~1920x1040) keeps full 1440x920.
+        // 4K @ 100% DPI (work area ~3840x2100) scales up proportionally to cap.
+        assert_eq!(
+            super::startup_window_size(wanted, min, Some((3840.0, 2100.0))),
+            (1800.0, 1550.0)
+        );
+        // 2560x1440 @ 100% or 4K @ 150% DPI (work area ~2560x1400) keeps tall 1431x1232.
+        assert_eq!(
+            super::startup_window_size(wanted, min, Some((2560.0, 1400.0))),
+            (1431.0, 1232.0)
+        );
+        // 1920x1080 @ 100% DPI (work area ~1920x1040) scales height cleanly to 88%.
         assert_eq!(
             super::startup_window_size(wanted, min, Some((1920.0, 1040.0))),
-            (1440.0, 920.0)
+            (1200.0, 915.0)
         );
-        // 1920x1080 @ 125% DPI (work area ~1536x824) clamps cleanly above taskbar.
+        // 1920x1080 @ 125% DPI (work area ~1536x824) stays proportional above taskbar.
         assert_eq!(
             super::startup_window_size(wanted, min, Some((1536.0, 824.0))),
-            (1413.0, 758.0)
+            (1200.0, 725.0)
         );
         // 1366x768 @ 100% DPI (work area ~1366x728) stays within work area and >= min.
         assert_eq!(
             super::startup_window_size(wanted, min, Some((1366.0, 728.0))),
-            (1256.0, 669.0)
+            (1200.0, 641.0)
         );
     }
 

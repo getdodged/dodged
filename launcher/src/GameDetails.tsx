@@ -566,21 +566,25 @@ export default function GameDetails({
                   Object.keys(status.depFolders).length > 0))
             ) && (
             <div className="notice">
-              <span>{t("Требуется пакет файлов:")}</span>{" "}
-              {page.uses.map((depKey) =>
-                onOpenGame ? (
-                  <button
-                    key={depKey}
-                    type="button"
-                    className="text-button"
-                    onClick={() => onOpenGame(depKey)}
-                  >
-                    {t("Открыть пакет {id}", { id: depKey.slice(0, 8) })}
-                  </button>
-                ) : (
-                  <code key={depKey}>{depKey.slice(0, 8)}</code>
-                ),
-              )}
+              <p>
+                {t("Требуется пакет файлов:")}{" "}
+                {page.uses.map((depKey, i) => (
+                  <span key={depKey}>
+                    {i > 0 ? ", " : ""}
+                    {onOpenGame ? (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => onOpenGame(depKey)}
+                      >
+                        {t("Открыть пакет {id}", { id: depKey.slice(0, 8) })}
+                      </button>
+                    ) : (
+                      <code>{depKey.slice(0, 8)}</code>
+                    )}
+                  </span>
+                ))}
+              </p>
             </div>
           )}
           {(managed || (!status && installation.pollError)) && (
