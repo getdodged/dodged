@@ -6,6 +6,7 @@
 //! the plan of the release says, what the operation on the game does.
 
 use super::consent::{preparer_awaits_consent, CONSENT_BEFORE_PREPARER};
+use super::dep_folders;
 use super::{Games, Plan};
 use crate::delivery::{DownloadProgress, Phase};
 use crate::releases::{Gate, Offer};
@@ -92,6 +93,10 @@ pub struct GameStatus {
     /// (advisory only: does not block launch per policy §2).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) outdated_deps: Vec<GameKey>,
+    /// User-chosen local folders bound to `payload.uses` records (satisfies
+    /// the dependency without downloading the package through DODGED).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(super) dep_folders: std::collections::BTreeMap<GameKey, String>,
 }
 
 #[derive(Serialize)]
@@ -147,6 +152,7 @@ impl Games {
             data_only: false,
             missing_deps: Vec::new(),
             outdated_deps: Vec::new(),
+            dep_folders: std::collections::BTreeMap::new(),
         };
         self.downloaded(game, &mut status)?;
         if status.download.is_none() && !complete {
@@ -239,9 +245,19 @@ impl Games {
                         })
                         .collect())
                 })?;
+            let local_dep_folders = dep_folders::read_all(&shelf.paths);
             for (dep_key, dep_manifest, dep_update_started) in dep_releases {
+                if let Some(local_dir) = local_dep_folders.get(&dep_key) {
+                    status
+                        .dep_folders
+                        .insert(dep_key, local_dir.display().to_string());
+                }
                 match dep_manifest {
-                    None => status.missing_deps.push(dep_key),
+                    None => {
+                        if !local_dep_folders.contains_key(&dep_key) {
+                            status.missing_deps.push(dep_key);
+                        }
+                    }
                     Some(manifest_hash) => {
                         if let Ok(dep_desc) = self.cached_descriptor(&shelf.paths, &manifest_hash) {
                             status.require_seeding |= dep_desc.manifest.require_seeding();

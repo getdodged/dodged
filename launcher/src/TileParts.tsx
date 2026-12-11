@@ -333,7 +333,7 @@ export function LibraryTile({
 }: TileProps & {
   /** The one action of the game; none while it downloads (a thin bar of the
    * progress stands in its place). */
-  action: { label: string; run: () => void } | null;
+  action: { label: string; disabled?: boolean; run: () => void } | null;
   /** «Удалить игру» of an installed game. */
   remove: { disabled: boolean; run: () => void } | null;
 }) {
@@ -359,7 +359,11 @@ export function LibraryTile({
       </div>
       <div className="lib-foot">
         {action ? (
-          <button className="accent-button small" onClick={action.run}>
+          <button
+            className="accent-button small"
+            disabled={action.disabled}
+            onClick={action.run}
+          >
             {action.label}
           </button>
         ) : (

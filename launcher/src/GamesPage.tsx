@@ -61,6 +61,7 @@ export default function GamesPage({
   onDownload,
   onPause,
   onPlay,
+  launchingGameId = null,
   onStop,
   onUpdateGame,
   onOpenPublish,
@@ -90,6 +91,8 @@ export default function GamesPage({
   onPause: (game: Game) => void;
   /** Direct 1-click launch from a library tile (falls back to card on error). */
   onPlay?: (game: Game) => void;
+  /** GameKey whose 1-click launch is currently initializing (disables double-click). */
+  launchingGameId?: string | null;
   /** Stops a running game right from its library tile. */
   onStop?: (game: Game) => void;
   /** Direct 1-click update from a library tile (opens card if alarmed). */
@@ -165,7 +168,9 @@ export default function GamesPage({
       ? known.fresh.filter((game) => matchesGenre(game.genres, category))
       : known.fresh;
   const loading =
-    page === "discover" && (!catalog || catalog.state === "loading");
+    page === "discover" &&
+    api.desktop &&
+    (!catalog || catalog.state === "loading");
   const mine = known.games.filter((game) => known.library.has(game.id));
 
   const stateOf = (game: Game) => gameState(status, known, game.id);
@@ -186,6 +191,7 @@ export default function GamesPage({
     const state = stateOf(game);
     const installed = known.installed.has(game.id);
     const running = status.runningGame === game.id;
+    const launching = launchingGameId === game.id;
     const open = () => setSelected(game);
     const action = running
       ? { label: t("Остановить"), run: () => onStop?.(game) }
@@ -199,10 +205,14 @@ export default function GamesPage({
                 run: () => (onUpdateGame ? onUpdateGame(game) : open()),
               }
             : installed
-              ? {
-                  label: t("Играть"),
-                  run: () => (onPlay ? onPlay(game) : open()),
-                }
+              ? game.dataOnly
+                ? { label: t("Подробнее"), run: open }
+                : launching
+                  ? { label: t("Запуск…"), disabled: true, run: () => undefined }
+                  : {
+                      label: t("Играть"),
+                      run: () => (onPlay ? onPlay(game) : open()),
+                    }
               : { label: t("Скачать"), run: () => onDownload(game) };
     return (
       <LibraryTile
@@ -356,7 +366,25 @@ export default function GamesPage({
             )}
           </p>
         )}
-      {page === "discover" && <DhtNotice unreachable={status.dhtUnreachable} />}
+      {page === "discover" &&
+        catalog &&
+        !loading &&
+        catalog.state === "ready" &&
+        catalog.error && (
+          <p className="catalog-status notice" role="status">
+            {t("Нет связи с сетью · показаны сохранённые данные.")}{" "}
+            <button
+              className="text-button"
+              disabled={Boolean(catalog.refreshing)}
+              onClick={showcaseState.retry}
+            >
+              {catalog.refreshing ? t("Обновляем…") : t("Повторить")}
+            </button>
+          </p>
+        )}
+      {page === "discover" && !catalog?.error && (
+        <DhtNotice unreachable={status.dhtUnreachable} />
+      )}
       {banner && (
         <Banner
           game={banner}

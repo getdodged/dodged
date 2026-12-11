@@ -16,9 +16,12 @@ use tauri::State;
 /// `refreshing = true` synchronously BEFORE returning so an immediate `view()`
 /// never misses the loading state; concurrent requests coalesce into
 /// `pending_refresh` (where `Full` supersedes `More`).
-fn spawn(state: &Showcase, kind: PendingRefresh) {
+fn spawn(state: &Showcase, kind: PendingRefresh, clear_offline: bool) {
     let start = {
         let mut c = state.locked();
+        if clear_offline {
+            c.clear_offline_on_refresh = true;
+        }
         if c.refreshing {
             c.pending_refresh.merge(kind);
             false
@@ -35,11 +38,11 @@ fn spawn(state: &Showcase, kind: PendingRefresh) {
 }
 
 pub(super) fn spawn_refresh(state: &Showcase) {
-    spawn(state, PendingRefresh::Full);
+    spawn(state, PendingRefresh::Full, false);
 }
 
 fn spawn_more(state: &Showcase) {
-    spawn(state, PendingRefresh::More);
+    spawn(state, PendingRefresh::More, true);
 }
 
 /// Subscribes to curator `key`: subscriptions are direct, at most
@@ -70,12 +73,19 @@ pub async fn catalog_status(state: State<'_, Showcase>) -> Result<CatalogView, S
 }
 
 /// Reads TON again in the background; answers the showcase as it stands.
+/// Pass `force = true` on explicit user Retry so any active offline cooldown is
+/// cleared when the claimed pass begins.
 #[tauri::command]
-pub async fn catalog_refresh(state: State<'_, Showcase>) -> Result<CatalogView, String> {
+pub async fn catalog_refresh(
+    state: State<'_, Showcase>,
+    force: Option<bool>,
+) -> Result<CatalogView, String> {
     let state = state.inner().clone();
+    let explicit = force.unwrap_or(false);
     blocking(move || {
         expire(&state);
-        spawn_refresh(&state);
+        let clear = explicit || state.locked().error.is_some();
+        spawn(&state, PendingRefresh::Full, clear);
         Ok::<_, String>(view(&state))
     })
     .await
@@ -140,7 +150,8 @@ pub async fn catalog_subscribe(
             }
             c.save()?;
         }
-        spawn_refresh(&state);
+        super::snapshot::save(&state, true);
+        spawn(&state, PendingRefresh::Full, true);
         Ok(view(&state))
     })
     .await
@@ -160,6 +171,7 @@ pub(super) fn unsubscribe(state: &Showcase, key: GameKey) -> Result<()> {
         c.save()?;
     }
     super::reads::share_lists(state);
+    super::snapshot::save(state, true);
     Ok(())
 }
 

@@ -66,12 +66,28 @@ impl Delivery {
     /// A proven read of a record: kept for the gate; its changes
     /// become alarms, and a library card keeps its current effective price.
     pub(crate) fn note_release(&self, game: GameKey, read: Read) -> Result<(), String> {
-        let (price, price_usd) = crate::ton_reads::shown_price(&read.record, read.at);
-        super::lock(&self.releases)
+        let noted = super::lock(&self.releases)
             .note(game, read.clone())
             .map_err(|error| format!("{error:#}"))?;
+        if !noted {
+            return Ok(());
+        }
+        let (price, price_usd) = crate::ton_reads::shown_price(&read.record, read.at);
         super::lock(&self.release_errors).remove(&game);
-        let _ = self.with_library(|library| library.remember_price(game, price, price_usd));
+        let library_state_dir = self
+            .with_library(|library| {
+                library.remember_price(game, price, price_usd)?;
+                Ok(library
+                    .releases()
+                    .contains_key(&game)
+                    .then(|| library.paths().ensure_state().ok())
+                    .flatten())
+            })
+            .ok()
+            .flatten();
+        if let Some(state_dir) = library_state_dir {
+            crate::ton_reads::note_free_read(&state_dir, game, &read.record, read.at);
+        }
         self.tell(Notice::ReleaseRead(game, &read));
         Ok(())
     }

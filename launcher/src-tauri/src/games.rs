@@ -13,6 +13,7 @@
 
 mod commands;
 mod consent;
+mod dep_folders;
 mod launch;
 mod originals;
 mod plan;
@@ -23,9 +24,9 @@ mod tests;
 pub(crate) use tests::downloaded_release;
 
 pub use commands::{
-    game_cancel_prepare, game_check_update, game_choose_source, game_download, game_find_sources,
-    game_launch, game_prepare, game_status, game_stop, game_update, release_choose,
-    release_status,
+    game_cancel_prepare, game_check_update, game_choose_dep_folder, game_choose_source,
+    game_clear_dep_folder, game_download, game_find_sources, game_launch, game_prepare,
+    game_status, game_stop, game_update, release_choose, release_status,
 };
 
 use crate::delivery::{Delivery, InstallTrigger, Phase, Step};

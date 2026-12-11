@@ -602,9 +602,13 @@ pub fn current(game: GameKey) -> Option<Hash> {
 /// [`pass`] of `game` as this launcher makes it; answers the objects to
 /// remove.
 pub fn pass_now(delivery: &Delivery, game: GameKey) -> Result<Vec<Hash>> {
+    let free = record_now(game).is_some_and(|(_, free, _)| free);
+    pass_now_with_free(delivery, game, free)
+}
+
+fn pass_now_with_free(delivery: &Delivery, game: GameKey, free: bool) -> Result<Vec<Hash>> {
     let state = dodged_core::Paths::state_dir()?;
     let network = ton_reads::family().network_id;
-    let free = record_now(game).is_some_and(|(_, free, _)| free);
     let paid = paid_in_ton(game);
     let now = crate::freshness::unix_now();
     let ask = ask_role(delivery);
@@ -614,22 +618,28 @@ pub fn pass_now(delivery: &Delivery, game: GameKey) -> Result<Vec<Hash>> {
 /// The background pass of the author (§7): every record of the journal of
 /// publications whose current release has sources.
 pub fn pass_journal(delivery: &Delivery) {
-    let Ok(objects) = dodged_net::managed_pack_root() else {
-        return;
-    };
-    let extra = delivery.pack_stores();
-    for game in delivery.journal_records().into_keys() {
-        let Some((Some(current), _, _)) = record_now(game) else {
-            continue;
+    crate::ton_reads::in_background(|| {
+        let Ok(objects) = dodged_net::managed_pack_root() else {
+            return;
         };
-        if on_disk_in(&objects, &extra, |store| super::history::tip(store, &current)).is_none() {
-            continue;
+        let extra = delivery.pack_stores();
+        for game in delivery.journal_records().into_keys() {
+            if crate::ton_reads::is_offline() {
+                break;
+            }
+            let Some((Some(current), free, _)) = record_now(game) else {
+                continue;
+            };
+            if on_disk_in(&objects, &extra, |store| super::history::tip(store, &current)).is_none()
+            {
+                continue;
+            }
+            match pass_now_with_free(delivery, game, free) {
+                Ok(gone) => drop(delivery.remove_objects(&gone)),
+                Err(error) => eprintln!("offers not found: {error:#}"),
+            }
         }
-        match pass_now(delivery, game) {
-            Ok(gone) => drop(delivery.remove_objects(&gone)),
-            Err(error) => eprintln!("offers not found: {error:#}"),
-        }
-    }
+    });
 }
 
 /// `work` over the store of this disk only: nothing is fetched.

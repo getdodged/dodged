@@ -3,6 +3,7 @@
 //! preparer or the game, and the license check before the game.
 
 use super::consent::{ensure_consent, Question};
+use super::dep_folders;
 use super::status::GameStatus;
 use super::Games;
 use crate::delivery::{Phase, Step};
@@ -110,33 +111,52 @@ impl Games {
         if gate != Gate::Enable {
             return Err(gate.message());
         }
-        let mut dep_plans = Vec::new();
+        enum ResolvedDep {
+            Installed(GameKey, super::Plan),
+            LocalFolder(GameKey, std::path::PathBuf),
+        }
+        let local_dep_folders = dep_folders::read_all(&plan.paths);
+        let mut resolved_deps = Vec::new();
         for dep_hash in plan.descriptor.manifest.uses() {
             let dep_key = GameKey(*dep_hash);
             if self.delivery.is_busy_installing(dep_key) {
                 return Err("Дождитесь завершения установки требуемого пакета файлов".to_owned());
             }
-            let dep_plan = self
-                .game_plan(dep_key, true)
-                .map_err(|_| "Сначала установите требуемый пакет файлов".to_owned())?;
-            if !dep_plan.release.installed {
-                return Err("Сначала завершите установку требуемого пакета файлов".to_owned());
+            if let Ok(dep_plan) = self.game_plan(dep_key, true) {
+                if dep_plan.release.installed {
+                    if !dep_plan.descriptor.manifest.uses().is_empty() {
+                        return Err("Вложенные зависимости не поддерживаются".to_owned());
+                    }
+                    let dep_gate = self
+                        .delivery
+                        .candidate_gate(dep_key, &dep_plan.release.manifest);
+                    if dep_gate != Gate::Enable {
+                        return Err(dep_gate.message());
+                    }
+                    resolved_deps.push(ResolvedDep::Installed(dep_key, dep_plan));
+                    continue;
+                }
             }
-            if !dep_plan.descriptor.manifest.uses().is_empty() {
-                return Err("Вложенные зависимости не поддерживаются".to_owned());
+            if let Some(local_dir) = local_dep_folders.get(&dep_key) {
+                if !local_dir.is_dir() {
+                    return Err(format!(
+                        "Выбранная папка файлов больше недоступна: {}",
+                        local_dir.display()
+                    ));
+                }
+                resolved_deps.push(ResolvedDep::LocalFolder(dep_key, local_dir.clone()));
+                continue;
             }
-            let dep_gate = self
-                .delivery
-                .candidate_gate(dep_key, &dep_plan.release.manifest);
-            if dep_gate != Gate::Enable {
-                return Err(dep_gate.message());
-            }
-            dep_plans.push((dep_key, dep_plan));
+            return Err(
+                "Сначала установите требуемый пакет файлов или укажите свою папку с файлами"
+                    .to_owned(),
+            );
         }
         let require_seeding = plan.descriptor.manifest.require_seeding()
-            || dep_plans
-                .iter()
-                .any(|(_, dep)| dep.descriptor.manifest.require_seeding());
+            || resolved_deps.iter().any(|dep| match dep {
+                ResolvedDep::Installed(_, p) => p.descriptor.manifest.require_seeding(),
+                ResolvedDep::LocalFolder(_, _) => false,
+            });
         if require_seeding {
             self.delivery.check_seeding_gate(true)?;
         }
@@ -149,8 +169,10 @@ impl Games {
                 ensure_consent(&plan, crate::core::confirm)?;
                 let account = crate::core::wallet_address();
                 crate::ton_reads::ensure_game_access(game, account.as_ref())?;
-                for (dep_key, _) in &dep_plans {
-                    crate::ton_reads::ensure_game_access(*dep_key, account.as_ref())?;
+                for dep in &resolved_deps {
+                    if let ResolvedDep::Installed(dep_key, _) = dep {
+                        crate::ton_reads::ensure_game_access(*dep_key, account.as_ref())?;
+                    }
                 }
                 if require_seeding && !state.delivery.sharing_requested() {
                     anyhow::bail!("{}", crate::delivery::SEEDING_STOPPED_GAME);
@@ -161,12 +183,20 @@ impl Games {
                 // Only the start is under the gate, as for the preparer: the
                 // checks of the files before it keep no window waiting, and a
                 // game the pause cannot see does not start.
-                let mounted_deps: Vec<game::MountedDependency<'_>> = dep_plans
+                let mounted_deps: Vec<game::MountedDependency<'_>> = resolved_deps
                     .iter()
-                    .map(|(_, dep)| game::MountedDependency {
-                        identity: &dep.identity,
-                        manifest_hash: &dep.release.manifest,
-                        descriptor: &dep.descriptor,
+                    .map(|dep| match dep {
+                        ResolvedDep::Installed(_, p) => game::MountedDependency::Installed {
+                            identity: &p.identity,
+                            manifest_hash: &p.release.manifest,
+                            descriptor: &p.descriptor,
+                        },
+                        ResolvedDep::LocalFolder(dep_key, dir) => {
+                            game::MountedDependency::LocalFolder {
+                                game_key: dep_key.0,
+                                dir: dir.clone(),
+                            }
+                        }
                     })
                     .collect();
                 let mut process = None;

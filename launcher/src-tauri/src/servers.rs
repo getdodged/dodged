@@ -1,13 +1,15 @@
-//! Server browser (protocol §9). For a game of the library main asks the
-//! role `net` for the sockets its dedicated servers announced under
-//! `serverKey(GameKey)` in the Mainline DHT, adds the addresses the user
-//! entered, and polls them all at once with the signed `DGSRV1` beacon. The
-//! beacon's format and acceptance are `dodged_sdk_proto::beacon`; here are
-//! only the sockets and what the browser lists. No built-in address.
+//! Server browser (protocol §9). For a game of the library — or all library
+//! games when none is chosen — main asks the role `net` for the sockets their
+//! dedicated servers announced under `serverKey(GameKey)` in the Mainline DHT,
+//! adds the addresses the user entered, and polls them all at once with the
+//! signed `DGSRV1` beacon. The beacon's format and acceptance are
+//! `dodged_sdk_proto::beacon`; here are only the sockets and what the browser
+//! lists. No built-in address.
 use crate::work::blocking;
 use dodged_sdk_proto::{beacon, ids::GameKey, whoami::is_global_unicast};
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::BTreeSet,
     net::{Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket},
     thread,
     time::{Duration, Instant},
@@ -37,14 +39,18 @@ pub struct GameServerEntry {
 /// Entered addresses polled per refresh; the role's DHT finds come on top
 /// ([`server_query_addresses`]).
 const MAX_SERVER_QUERIES: usize = 32;
+/// At most this many library games are looked up in the DHT in one «Все игры»
+/// refresh so a large library does not flood the read-only lookup node.
+const MAX_ALL_GAMES_LOOKUPS: usize = 16;
 /// One shared deadline for all queries of a refresh.
 const SERVER_QUERY_TIMEOUT: Duration = Duration::from_millis(600);
 /// The role's DHT lookup for a game's servers (one 3 s `get_peers` round).
 const SERVER_LOOKUP_TIMEOUT: Duration = Duration::from_secs(4);
 
 /// With `game_key` (a library game) the browser looks up that game's servers
-/// in the DHT and lists only beacons that name it; without it, only the
-/// entered addresses, of any game (joining still needs a chosen game).
+/// in the DHT and lists only beacons that name it. Without `game_key` («Все
+/// игры») it looks up servers across the player's library games in parallel
+/// (plus any entered addresses, which may answer for any game).
 #[tauri::command]
 pub async fn servers_query(
     sharing: State<'_, crate::delivery::Delivery>,
@@ -55,18 +61,23 @@ pub async fn servers_query(
     blocking(move || {
         let entered = extra_addresses.unwrap_or_default();
         let game = game_key;
-        if let Some(game) = game {
+        let (found, lookup_error, allowed_games) = if let Some(game) = game {
             sharing.ensure_library_game(game)?;
-        }
-        let (mut found, mut lookup_error) = (Vec::new(), None);
-        if let Some(game) = game {
             match sharing.find_servers(game, SERVER_LOOKUP_TIMEOUT) {
-                Ok(sockets) => found = sockets,
-                Err(error) => lookup_error = Some(error),
+                Ok(sockets) => (sockets, None, BTreeSet::new()),
+                Err(error) => (Vec::new(), Some(error), BTreeSet::new()),
             }
-        }
+        } else {
+            let (lookup_games, all_games) = library_games_for_lookup(&sharing);
+            let (sockets, error) = lookup_all_servers(&sharing, &lookup_games);
+            (sockets, error, all_games)
+        };
         let addresses = server_query_addresses(&entered, &found);
-        let servers = probe_game_servers(&addresses, game, SERVER_QUERY_TIMEOUT, random_nonce);
+        let mut servers =
+            probe_game_servers(&addresses, game, SERVER_QUERY_TIMEOUT, random_nonce);
+        if game.is_none() {
+            servers = filter_all_games_servers(servers, &entered, &allowed_games);
+        }
         if servers.is_empty() {
             if let Some(error) = lookup_error {
                 return Err(error);
@@ -75,6 +86,126 @@ pub async fn servers_query(
         Ok(servers)
     })
     .await
+}
+
+/// Library games to look up in «Все игры» mode (installed games first, capped
+/// to [`MAX_ALL_GAMES_LOOKUPS`]) along with the full set of library games
+/// accepted from DHT lookups.
+fn library_games_for_lookup(
+    sharing: &crate::delivery::Delivery,
+) -> (Vec<GameKey>, BTreeSet<GameKey>) {
+    sharing
+        .library(|library| {
+            let mut installed = Vec::new();
+            let mut other = Vec::new();
+            let mut all = BTreeSet::new();
+            for (&key, release) in library.releases() {
+                all.insert(key);
+                if release.installed {
+                    installed.push(key);
+                } else {
+                    other.push(key);
+                }
+            }
+            installed.extend(other);
+            installed.truncate(MAX_ALL_GAMES_LOOKUPS);
+            Ok((installed, all))
+        })
+        .unwrap_or_default()
+}
+
+/// Looks up DHT server sockets across `games` in parallel (sharing one
+/// [`SERVER_LOOKUP_TIMEOUT`] window) and interleaves results so one busy game
+/// cannot crowd out the rest. Returns an error only when every lookup failed.
+fn lookup_all_servers(
+    sharing: &crate::delivery::Delivery,
+    games: &[GameKey],
+) -> (Vec<SocketAddr>, Option<String>) {
+    if games.is_empty() {
+        return (Vec::new(), None);
+    }
+    if let [only] = games {
+        return match sharing.find_servers(*only, SERVER_LOOKUP_TIMEOUT) {
+            Ok(sockets) => (sockets, None),
+            Err(error) => (Vec::new(), Some(error)),
+        };
+    }
+    thread::scope(|scope| {
+        let handles: Vec<_> = games
+            .iter()
+            .map(|&game| scope.spawn(move || sharing.find_servers(game, SERVER_LOOKUP_TIMEOUT)))
+            .collect();
+        let mut groups = Vec::with_capacity(handles.len());
+        let mut any_ok = false;
+        let mut first_error = None;
+        for handle in handles {
+            match handle.join() {
+                Ok(Ok(sockets)) => {
+                    any_ok = true;
+                    if !sockets.is_empty() {
+                        groups.push(sockets);
+                    }
+                }
+                Ok(Err(error)) => {
+                    if first_error.is_none() {
+                        first_error = Some(error);
+                    }
+                }
+                Err(_) => {}
+            }
+        }
+        let error = if any_ok { None } else { first_error };
+        (interleave_sockets(groups), error)
+    })
+}
+
+/// Round-robin merge of per-game DHT results so no single game can fill the
+/// whole query budget before other games are sampled.
+fn interleave_sockets(groups: Vec<Vec<SocketAddr>>) -> Vec<SocketAddr> {
+    let total: usize = groups.iter().map(Vec::len).sum();
+    let mut merged = Vec::with_capacity(total);
+    let mut iters: Vec<_> = groups.into_iter().map(Vec::into_iter).collect();
+    loop {
+        let mut progressed = false;
+        for iter in &mut iters {
+            if let Some(addr) = iter.next() {
+                merged.push(addr);
+                progressed = true;
+            }
+        }
+        if !progressed {
+            break;
+        }
+    }
+    merged
+}
+
+/// In «Все игры» mode, manually entered addresses may answer for any game,
+/// while DHT-discovered sockets must belong to a game in the player's library.
+fn filter_all_games_servers(
+    servers: Vec<GameServerEntry>,
+    entered: &[String],
+    allowed_games: &BTreeSet<GameKey>,
+) -> Vec<GameServerEntry> {
+    let entered_sockets: BTreeSet<SocketAddr> = entered
+        .iter()
+        .filter_map(|text| text.trim().parse().ok())
+        .collect();
+    servers
+        .into_iter()
+        .filter(|srv| {
+            let query_socket = srv
+                .host
+                .parse()
+                .ok()
+                .map(|ip| SocketAddr::new(ip, srv.query_port));
+            if query_socket.is_some_and(|addr| entered_sockets.contains(&addr)) {
+                return true;
+            }
+            GameKey::from_hex(&srv.game_key)
+                .is_some_and(|key| allowed_games.contains(&key))
+        })
+        .collect()
 }
 
 fn random_nonce() -> Option<[u8; 16]> {
@@ -339,6 +470,73 @@ mod tests {
         assert!(
             server_query_addresses(&[], &[]).is_empty(),
             "no built-in address"
+        );
+    }
+
+    #[test]
+    fn interleave_sockets_prevents_one_game_from_crowding_out_others() {
+        let crowded: Vec<SocketAddr> = (1..=40)
+            .map(|port| SocketAddr::from(([8, 8, 8, 8], port)))
+            .collect();
+        let second = vec![
+            SocketAddr::from(([1, 1, 1, 1], 27018)),
+            SocketAddr::from(([1, 1, 1, 1], 27019)),
+        ];
+        let merged = interleave_sockets(vec![crowded, second.clone()]);
+        let polled = server_query_addresses(&[], &merged);
+        assert!(second.iter().all(|addr| polled.contains(addr)));
+        assert_eq!(polled[0], SocketAddr::from(([8, 8, 8, 8], 1)));
+        assert_eq!(polled[1], second[0]);
+        assert_eq!(polled[3], second[1]);
+    }
+
+    #[test]
+    fn all_games_filter_keeps_library_games_and_entered_but_drops_spoofed_dht_games() {
+        let game_a = GameKey([0x50; 32]);
+        let game_b = GameKey([0x51; 32]);
+        let foreign = GameKey([0x52; 32]);
+        let sock_a = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let sock_b = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let sock_foreign = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let (addr_a, addr_b, addr_foreign) = (
+            sock_a.local_addr().unwrap(),
+            sock_b.local_addr().unwrap(),
+            sock_foreign.local_addr().unwrap(),
+        );
+        let serve = |socket: UdpSocket, packet: Vec<u8>| {
+            thread::spawn(move || {
+                let mut buf = [0u8; 2048];
+                let (_, from) = socket.recv_from(&mut buf).unwrap();
+                socket.send_to(&packet, from).unwrap();
+            })
+        };
+        let threads = [
+            serve(sock_a, beacon(&game_a, "Game A Server")),
+            serve(sock_b, beacon(&game_b, "Game B Server")),
+            serve(sock_foreign, beacon(&foreign, "Foreign Server")),
+        ];
+        let probed = probe_game_servers(
+            &[addr_a, addr_b, addr_foreign],
+            None,
+            Duration::from_millis(400),
+            vector_nonce,
+        );
+        threads.into_iter().for_each(|t| t.join().unwrap());
+        assert_eq!(probed.len(), 3);
+
+        let allowed = BTreeSet::from([game_a, game_b]);
+        // Without manual entry, the foreign DHT beacon is dropped.
+        let filtered = filter_all_games_servers(probed.clone(), &[], &allowed);
+        let names: BTreeSet<_> = filtered.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, BTreeSet::from(["Game A Server", "Game B Server"]));
+
+        // If the player explicitly entered the foreign server's query socket, it is kept.
+        let entered = [addr_foreign.to_string()];
+        let with_entered = filter_all_games_servers(probed, &entered, &allowed);
+        let names: BTreeSet<_> = with_entered.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(
+            names,
+            BTreeSet::from(["Game A Server", "Game B Server", "Foreign Server"])
         );
     }
 

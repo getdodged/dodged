@@ -109,12 +109,18 @@ pub struct PreparedGame {
     pub key: String,
 }
 
-/// One installed dependency record (`payload.uses`) whose verified active
-/// `files/` folder is mounted read-only into a dependent game.
-pub struct MountedDependency<'a> {
-    pub identity: &'a GameIdentity,
-    pub manifest_hash: &'a Hash,
-    pub descriptor: &'a Package,
+/// One dependency (`payload.uses`) mounted read-only into a dependent game:
+/// either a verified installed DODGED package or a user-chosen local folder.
+pub enum MountedDependency<'a> {
+    Installed {
+        identity: &'a GameIdentity,
+        manifest_hash: &'a Hash,
+        descriptor: &'a Package,
+    },
+    LocalFolder {
+        game_key: [u8; 32],
+        dir: PathBuf,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -513,37 +519,70 @@ pub fn launch(
     let mut mounted_deps = Vec::with_capacity(deps.len());
     for (expected_key, dep) in expected_uses.iter().zip(deps) {
         cancelled(cancel)?;
-        let dep_key = dep.identity.game_key()?;
-        ensure!(
-            dep_key == *expected_key,
-            "установленный пакет файлов не совпадает с манифестом"
-        );
-        ensure!(
-            dep.identity.network == identity.network
-                && dep.identity.store_root == identity.store_root,
-            "пакет файлов принадлежит другому магазину"
-        );
-        let dep_descriptor = verified_package(paths, dep.identity, dep.manifest_hash, dep.descriptor)?;
-        ensure!(
-            dep_descriptor.manifest.uses().is_empty(),
-            "вложенные зависимости не поддерживаются"
-        );
-        let dep_layout = Layout::new(paths, dep.identity)?;
-        let dep_code = dep_layout
-            .releases
-            .join(hex::encode(dep.manifest_hash))
-            .join("files");
-        pins.extend(verify_tree(
-            &dep_code,
-            dep_descriptor.files(),
-            cancel,
-            Check::Launch,
-        )?);
-        mounted_deps.push(context::MountedDep {
-            game_key: dodged_sdk_proto::ids::GameKey(dep_key),
-            dir: process_paths::directory(&dep_code)?,
-        });
-        dep_data_dirs.push(dep_code);
+        match dep {
+            MountedDependency::Installed {
+                identity: dep_identity,
+                manifest_hash: dep_manifest_hash,
+                descriptor: dep_descriptor,
+            } => {
+                let dep_key = dep_identity.game_key()?;
+                ensure!(
+                    dep_key == *expected_key,
+                    "установленный пакет файлов не совпадает с манифестом"
+                );
+                ensure!(
+                    dep_identity.network == identity.network
+                        && dep_identity.store_root == identity.store_root,
+                    "пакет файлов принадлежит другому магазину"
+                );
+                let dep_descriptor =
+                    verified_package(paths, dep_identity, dep_manifest_hash, dep_descriptor)?;
+                ensure!(
+                    dep_descriptor.manifest.uses().is_empty(),
+                    "вложенные зависимости не поддерживаются"
+                );
+                let dep_layout = Layout::new(paths, dep_identity)?;
+                let dep_code = dep_layout
+                    .releases
+                    .join(hex::encode(dep_manifest_hash))
+                    .join("files");
+                pins.extend(verify_tree(
+                    &dep_code,
+                    dep_descriptor.files(),
+                    cancel,
+                    Check::Launch,
+                )?);
+                mounted_deps.push(context::MountedDep {
+                    game_key: dodged_sdk_proto::ids::GameKey(dep_key),
+                    dir: process_paths::directory(&dep_code)?,
+                });
+                dep_data_dirs.push(dep_code);
+            }
+            MountedDependency::LocalFolder { game_key, dir } => {
+                ensure!(
+                    game_key == expected_key,
+                    "выбранная папка файлов не совпадает с манифестом"
+                );
+                ensure!(
+                    dir.is_dir(),
+                    "выбранная папка файлов недоступна: {}",
+                    dir.display()
+                );
+                let canonical = fs::canonicalize(dir).with_context(|| {
+                    format!("не удалось открыть выбранную папку файлов {}", dir.display())
+                })?;
+                ensure!(
+                    canonical.is_dir(),
+                    "указанный путь не является папкой: {}",
+                    canonical.display()
+                );
+                mounted_deps.push(context::MountedDep {
+                    game_key: dodged_sdk_proto::ids::GameKey(*game_key),
+                    dir: process_paths::directory(&canonical)?,
+                });
+                dep_data_dirs.push(canonical);
+            }
+        }
     }
     let prepared = layout.prepared.join(&key);
     pins.extend(verify_ready(

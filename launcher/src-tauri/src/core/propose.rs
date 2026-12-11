@@ -213,25 +213,28 @@ fn working(state: &Path, game: GameKey) -> Result<String, String> {
 /// gives the role what is left with the offers of others it keeps.
 pub(crate) fn run(delivery: Delivery) {
     loop {
-        if let Ok(state) = dodged_core::Paths::state_dir() {
-            let store = super::wallet_commands::wallet();
-            let working = |game| working(&state, game).ok();
-            // «Принято», as the page shows it ([`offers::own_accepted_in`]):
-            // its chain of releases read once a game, only for an offer due.
-            let mut by_game = BTreeMap::new();
-            let taken = |game, parent: &[u8; 32], source: &Source| {
-                let rule = (by_game.entry(game))
-                    .or_insert_with(|| offers::own_accepted_in(&delivery, game));
-                rule(parent, source).is_some()
-            };
-            let (mut games, freed) = renew_in(store.as_deref(), &state, unix_now(), working, taken);
-            delivery.remove_objects(&freed);
-            offers::pass_journal(&delivery);
-            games.extend(offers::games(&state));
-            for game in games {
-                give(&delivery, &state, game);
+        crate::ton_reads::in_background(|| {
+            if let Ok(state) = dodged_core::Paths::state_dir() {
+                let store = super::wallet_commands::wallet();
+                let working = |game| working(&state, game).ok();
+                // «Принято», as the page shows it ([`offers::own_accepted_in`]):
+                // its chain of releases read once a game, only for an offer due.
+                let mut by_game = BTreeMap::new();
+                let taken = |game, parent: &[u8; 32], source: &Source| {
+                    let rule = (by_game.entry(game))
+                        .or_insert_with(|| offers::own_accepted_in(&delivery, game));
+                    rule(parent, source).is_some()
+                };
+                let (mut games, freed) =
+                    renew_in(store.as_deref(), &state, unix_now(), working, taken);
+                delivery.remove_objects(&freed);
+                offers::pass_journal(&delivery);
+                games.extend(offers::games(&state));
+                for game in games {
+                    give(&delivery, &state, game);
+                }
             }
-        }
+        });
         std::thread::sleep(PASS);
     }
 }

@@ -81,6 +81,8 @@ export interface GameStatus {
   missingDeps?: string[];
   /** Installed `payload.uses` records that have a newer release available. */
   outdatedDeps?: string[];
+  /** User-chosen local folders bound to `payload.uses` records (read-only mount on launch). */
+  depFolders?: Record<string, string>;
 }
 
 export function gameStatus(gameKey: string) {
@@ -96,6 +98,22 @@ export function gameChooseSource(gameKey: string, sourceId: string) {
   return invoke<GameStatus>("game_choose_source", {
     gameKey,
     sourceId,
+  });
+}
+
+/** Main opens the native folder dialog to bind a local folder to a `deps/1` package. */
+export function gameChooseDepFolder(gameKey: string, depKey: string) {
+  return invoke<GameStatus>("game_choose_dep_folder", {
+    gameKey,
+    depKey,
+  });
+}
+
+/** Unbinds a user-chosen local folder for a `deps/1` package. */
+export function gameClearDepFolder(gameKey: string, depKey: string) {
+  return invoke<GameStatus>("game_clear_dep_folder", {
+    gameKey,
+    depKey,
   });
 }
 
@@ -266,6 +284,8 @@ export interface LibraryGame {
   assetNotice?: AssetNotice | null;
   /** The release names its sources: the mark «Open source». */
   openSource?: boolean;
+  /** Library Capsule (2:3) cached in the install journal for offline display. */
+  cover?: { blake3: string; size: number } | null;
 }
 
 export interface NetworkDownload {
@@ -294,8 +314,11 @@ export function setSharingEnabled(enabled: boolean) {
  * The update check of an opened game page: Rust reads the record from TON
  * and compares it with the installed release. Nothing is downloaded.
  */
-export function gameCheckUpdate(gameKey: string) {
-  return invoke<SharingStatus>("game_check_update", { gameKey });
+export function gameCheckUpdate(gameKey: string, interactive = false) {
+  return invoke<SharingStatus>(
+    "game_check_update",
+    interactive ? { gameKey, interactive: true } : { gameKey },
+  );
 }
 
 /**
@@ -343,7 +366,8 @@ export interface GameServerEntry {
   address: string;
 }
 
-/** With `gameKey` the launcher also looks up the game's servers in the Mainline DHT. */
+/** Looks up servers in the Mainline DHT for `gameKey` or for all library games
+ * when `gameKey` is omitted, plus any manually entered addresses. */
 export function serversQuery(extraAddresses?: string[], gameKey?: string) {
   return invoke<GameServerEntry[]>("servers_query", {
     extraAddresses,

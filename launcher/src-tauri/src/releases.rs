@@ -455,13 +455,13 @@ impl Book {
         }
     }
 
-    /// A new proven read of `game`: the alarms of its changes are kept. A
-    /// read of an earlier block than the last one changes nothing: reads of
-    /// one record run from several places at once and may finish late.
-    pub fn note(&mut self, game: GameKey, read: Read) -> Result<()> {
+    /// A new proven read of `game`: the alarms of its changes are kept. Returns
+    /// `Ok(false)` when a read of an earlier block than the last one is ignored:
+    /// reads of one record run from several places at once and may finish late.
+    pub fn note(&mut self, game: GameKey, read: Read) -> Result<bool> {
         let last = self.reads.get(&game).map(|(last, _)| last.at);
         if last.is_some_and(|last| read.at < last) {
-            return Ok(());
+            return Ok(false);
         }
         let now = Snapshot::of(&read.record);
         let entry = self.saved.games.entry(game).or_default();
@@ -479,7 +479,7 @@ impl Book {
             self.save()?;
         }
         self.reads.insert(game, (read, Instant::now()));
-        Ok(())
+        Ok(true)
     }
 
     /// Tests without TON: see [`Book::strict`].

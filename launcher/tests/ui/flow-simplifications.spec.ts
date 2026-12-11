@@ -380,3 +380,108 @@ test("downloads screen shows remaining time for downloading and installing rows"
     "Установка файлов… · осталось 8 мин",
   );
 });
+
+test("cached showcase shows quiet offline notice, library covers, local summary, and surfaces async launch errors", async ({
+  page,
+}) => {
+  const coverHash = "aa".repeat(32);
+  const pixelPng =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK9sAAAAASUVORK5CYII=";
+  await installMock(page, {
+    catalog: {
+      state: "ready",
+      refreshing: false,
+      error: "каталог в TON: TON сейчас не отвечает: повторите позже",
+      games: [card(GAME, 1, "Сохранённая игра", { price: "0" })],
+      fresh: [],
+      freshMore: false,
+      curators: [],
+      board: [],
+      boardLoading: false,
+    },
+    sharing: {
+      installedGames: [GAME2],
+      libraryGames: [
+        {
+          gameKey: GAME2,
+          title: "Офлайн-игра",
+          genre: "RPG",
+          price: "0",
+          cover: { blake3: coverHash, size: 68 },
+        },
+      ],
+    },
+  });
+  await replaceAnswers(
+    page,
+    (mock, { GAME2, coverHash, pixelPng }) => {
+      mock.handlers.catalog_image = (args) =>
+        args.blake3 === coverHash ? pixelPng : null;
+      mock.handlers.catalog_open_page = (args) =>
+        args.gameKey === GAME2
+          ? {
+              link: `dodged://-239/${GAME2}`,
+              releaseId: 1,
+              activationAt: 1_700_000_000,
+              hiddenText: null,
+              summary: "Описание из локального манифеста",
+              cover: { blake3: coverHash, size: 68 },
+              screenshots: [],
+            }
+          : {
+              link: `dodged://-239/${String(args.gameKey)}`,
+              releaseId: null,
+              activationAt: null,
+              hiddenText: null,
+              screenshots: [],
+            };
+      mock.handlers.game_launch = () => ({
+        kind: "native",
+        phase: "launching",
+        message: "Проверяем файлы и запускаем игру…",
+        sources: [],
+        hasUpdate: false,
+        canPlay: false,
+        running: false,
+      });
+      mock.handlers.game_status = () => ({
+        kind: "native",
+        phase: "launchError",
+        message: "Нет лицензии для запуска офлайн",
+        sources: [],
+        hasUpdate: false,
+        canPlay: true,
+        running: false,
+      });
+    },
+    { GAME2, coverHash, pixelPng },
+  );
+
+  await page.goto("/");
+  // Discover shows cached game alongside one quiet (non-red) offline notice.
+  const notice = page.locator(".catalog-status.notice");
+  await expect(notice).toBeVisible();
+  await expect(notice).not.toHaveClass(/\bbad\b/);
+  await expect(notice).toContainText(
+    "Нет связи с сетью · показаны сохранённые данные.",
+  );
+  await expect(notice.getByRole("button", { name: "Повторить" })).toBeVisible();
+  await expect(page.getByText("Сохранённая игра")).toBeVisible();
+
+  // Library renders offline game with cached cover art.
+  await page
+    .getByRole("button", { name: "Библиотека", exact: true })
+    .first()
+    .click();
+  const offlineTile = page.locator(".lib-tile", { hasText: "Офлайн-игра" });
+  await expect(offlineTile).toBeVisible();
+  await expect(offlineTile.locator("img")).toHaveAttribute("src", pixelPng);
+
+  // 1-click Play whose background launch fails automatically opens the game page
+  // showing both the launch error and the local manifest summary.
+  await offlineTile.getByRole("button", { name: "Играть" }).click();
+  await expect(
+    page.locator(".game-description"),
+  ).toContainText("Описание из локального манифеста");
+  await expect(page.getByText("Нет лицензии для запуска офлайн")).toBeVisible();
+});

@@ -1,6 +1,6 @@
 [package]
 name = "dodged"
-version = "0.1.32"
+version = "0.1.33"
 description = "DODGED desktop launcher"
 edition.workspace = true
 license.workspace = true

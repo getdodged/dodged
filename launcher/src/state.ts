@@ -47,7 +47,7 @@ export function useSharing(run: Run) {
   const status = useMemo(() => wholeStatus(poll.value ?? {}), [poll.value]);
   const [busy, setBusy] = useState(false);
   // Games whose download was asked for and is not in the queue yet.
-  const starting = useRef(new Set<string>());
+  const [starting, setStarting] = useState<string[]>([]);
   const change = (command: () => Promise<Partial<api.SharingStatus>>) =>
     run(async () => poll.set(await command()));
   const enable = async (enabled: boolean) => {
@@ -57,7 +57,7 @@ export function useSharing(run: Run) {
     return done;
   };
   const downloads = (gameKey: string) =>
-    starting.current.has(gameKey) ||
+    starting.includes(gameKey) ||
     status.installingGames.some((item) => item.gameKey === gameKey) ||
     status.downloads.some(
       (download) =>
@@ -82,9 +82,12 @@ export function useSharing(run: Run) {
     /** Downloads the current release; the window passes only the GameKey. */
     download: async (gameKey: string) => {
       if (!api.desktop || downloads(gameKey)) return;
-      starting.current.add(gameKey);
-      await change(() => api.gameDownload(gameKey));
-      starting.current.delete(gameKey);
+      setStarting((list) => (list.includes(gameKey) ? list : [...list, gameKey]));
+      try {
+        await change(() => api.gameDownload(gameKey));
+      } finally {
+        setStarting((list) => list.filter((id) => id !== gameKey));
+      }
     },
     cancel: (requestId: number) => change(() => api.downloadCancel(requestId)),
     pause: (gameKey: string) => change(() => api.gamePauseDownload(gameKey)),
@@ -115,8 +118,8 @@ const CATALOG_STALE_MS = 10 * 60_000;
 const CATALOG_ERROR_RETRY_MS = 15_000;
 
 export function useCatalog() {
-  const [attempt, setAttempt] = useState(0);
   const lastRefreshAt = useRef(0);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const poll = usePolled(
     async (reads) => {
       if (!api.desktop) return null;
@@ -127,27 +130,44 @@ export function useCatalog() {
       return await api.catalogStatus();
     },
     1000,
-    { while: (next) => next?.state === "loading", deps: [attempt] },
+    { while: (next) => next?.state === "loading" },
   );
-  const value: api.NetworkCatalog | null = poll.error
-    ? { state: "error", games: [], error: poll.error }
+  const ipcError = refreshError ?? poll.error;
+  const value: api.NetworkCatalog | null = ipcError
+    ? poll.value
+      ? { ...poll.value, refreshing: false, error: ipcError }
+      : { state: "error", games: [], error: ipcError }
     : poll.value;
-  /** The answer of a command of the showcase; a loading one is polled on. */
+  /** Applies an answer from a user mutation (`subscribe`, `more`, `refresh`). */
   const set = (next: api.NetworkCatalog) => {
+    setRefreshError(null);
     poll.set(next);
     if (next.state === "loading") poll.again();
   };
   /** Non-destructive background refresh: keeps existing games/board visible. */
-  const refresh = () => {
+  const refresh = (force = false) => {
     if (!api.desktop) return;
     lastRefreshAt.current = Date.now();
+    setRefreshError(null);
     void api
-      .catalogRefresh()
+      .catalogRefresh(force)
       .then(set)
-      .catch(() => undefined);
+      .catch((err) => setRefreshError(String(err)));
   };
-  const latest = useRef({ set, refresh, state: value?.state });
-  latest.current = { set, refresh, state: value?.state };
+  const latest = useRef({
+    pollSet: poll.set,
+    refresh,
+    state: value?.state,
+    error: value?.error,
+    refreshing: value?.refreshing,
+  });
+  latest.current = {
+    pollSet: poll.set,
+    refresh,
+    state: value?.state,
+    error: value?.error,
+    refreshing: value?.refreshing,
+  };
 
   // Main dispatches `dodged-catalog` after background refreshes (settle,
   // watch, arrived objects) so the showcase updates without restarting.
@@ -156,14 +176,18 @@ export function useCatalog() {
     const onUpdate = () =>
       void api
         .catalogStatus()
-        .then((next) => latest.current.set(next))
+        .then((next) => {
+          setRefreshError(null);
+          latest.current.pollSet(next);
+        })
         .catch(() => undefined);
     const onReturn = () => {
-      if (!inSight()) return;
+      if (!inSight() || latest.current.refreshing) return;
       const age = Date.now() - lastRefreshAt.current;
-      const isError = latest.current.state === "error";
+      const isError =
+        latest.current.state === "error" || Boolean(latest.current.error);
       if ((isError && age >= CATALOG_ERROR_RETRY_MS) || age >= CATALOG_STALE_MS) {
-        latest.current.refresh();
+        latest.current.refresh(isError);
       }
     };
     window.addEventListener("dodged-catalog", onUpdate);
@@ -179,18 +203,15 @@ export function useCatalog() {
     value,
     set,
     /** Background refresh without flashing the showcase to skeletons. */
-    refresh,
-    /** «Повторить» after an error. */
-    retry: () => {
-      if (poll.value && poll.value.state !== "error") refresh();
-      else setAttempt((n) => n + 1);
-    },
+    refresh: () => refresh(false),
+    /** «Повторить» after an error: clears offline cooldown without skeleton flash. */
+    retry: () => refresh(true),
     /** «Показать ещё» of «Отборочные». */
     more: () =>
       void api
         .catalogMore()
         .then(set)
-        .catch(() => undefined),
+        .catch((err) => setRefreshError(String(err))),
   };
 }
 

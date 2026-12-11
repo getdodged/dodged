@@ -4,7 +4,7 @@
 //! sharing button (`preferences_commands`), the download and the release
 //! choices of a game page (`games`).
 
-use super::{Delivery, InstallingGame, LibraryGame, SharingStatus};
+use super::{Delivery, InstallingGame, LibraryGame, LibraryObject, SharingStatus};
 use crate::releases::WizardStep;
 use crate::work::blocking;
 use dodged_ipc::{Mode, ObjectHash, Reachability};
@@ -79,6 +79,10 @@ impl Delivery {
                                     price_usd: metadata.and_then(|m| m.price_usd.clone()),
                                     asset_notice: metadata.and_then(|m| m.asset_notice.clone()),
                                     open_source: metadata.is_some_and(|m| m.open_source),
+                                    cover: metadata.and_then(|m| m.cover).map(|c| LibraryObject {
+                                        blake3: hex::encode(c.blake3),
+                                        size: c.size,
+                                    }),
                                 }
                             })
                             .collect();

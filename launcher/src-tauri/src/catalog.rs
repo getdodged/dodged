@@ -25,6 +25,7 @@ mod linked;
 mod picture;
 mod reads;
 mod rules;
+mod snapshot;
 #[cfg(test)]
 mod tests;
 mod text;
@@ -66,6 +67,8 @@ use text::PageText;
 pub struct Showcase {
     catalog: Arc<Mutex<Catalog>>,
     delivery: Delivery,
+    /// Serializes `state/showcase-snapshot.json` writes outside `catalog` lock.
+    snapshot_writer: Arc<Mutex<()>>,
 }
 
 /// While the launcher runs, the records of the subscribed curators are read
@@ -78,7 +81,14 @@ impl Showcase {
         Self {
             catalog: Arc::new(Mutex::new(Catalog::default())),
             delivery,
+            snapshot_writer: Arc::new(Mutex::new(())),
         }
+    }
+
+    /// Flushes any pending debounced showcase snapshot and cache journal on exit.
+    pub fn flush_snapshot(&self) {
+        snapshot::flush(self);
+        self.locked().cache.save(true);
     }
 
     /// All sealed-object stores managed by delivery (default store first, then
@@ -198,8 +208,10 @@ impl Showcase {
         catalog.saved.network_id = Some(network);
         catalog.path = Some(path);
         catalog.cache = cache::Journal::open(state.join("showcase-cache.json"));
+        let snapshot_path = state.join("showcase-snapshot.json");
         drop(catalog);
-        reads::restore_lists(self);
+        snapshot::load(self, snapshot_path);
+        reads::share_lists(self);
         Ok(())
     }
 
@@ -464,6 +476,8 @@ struct Record {
     price_usd: Option<String>,
     listed: bool,
     frozen: bool,
+    /// Current release qualified for «Отборочные» (`rules::qualifying`) at its proven read.
+    qualifying: bool,
     /// Votes of license owners: numbers for display only.
     likes: u32,
     dislikes: u32,
@@ -488,6 +502,9 @@ struct Record {
     error: Option<String>,
     /// A card is read once per [`READ_AGAIN`], whichever path asks.
     read_at: Option<Instant>,
+    /// Cooldown timestamp for transient `open_page` TON errors without
+    /// poisoning `read_at` for `refresh_once` when `manifest` is still absent.
+    open_page_error_at: Option<Instant>,
 }
 
 /// A count of seeders this recent is not counted again.
@@ -582,6 +599,9 @@ pub(super) const BOARD_COVERS: usize = 4;
 #[derive(Default)]
 struct Catalog {
     path: Option<PathBuf>,
+    snapshot_path: Option<PathBuf>,
+    snapshot_saved_at: Option<Instant>,
+    snapshot_pending: bool,
     saved: Saved,
     curators: BTreeMap<GameKey, Curator>,
     /// Valid `Kind::CuratorList` records discovered from recent `StoreRoot`
@@ -605,6 +625,8 @@ struct Catalog {
     /// transiently failed `hero`, `cover`, or screenshots can retry on demand
     /// without fetching them for unopened cards (policy §9).
     opened_pages: BTreeSet<GameKey>,
+    /// Pages whose TON facts are currently being fetched by `open_page` (dedups concurrent events).
+    reading_pages: BTreeSet<GameKey>,
     fetches: BTreeMap<u64, Fetch>,
     /// What the showcase downloaded and when it used it last.
     cache: cache::Journal,
@@ -630,6 +652,9 @@ struct Catalog {
     /// Another refresh was requested while a refresh was already running;
     /// coalesced into one immediate follow-up pass (`More` or `Full`).
     pending_refresh: PendingRefresh,
+    /// User-initiated refresh/retry asked to clear `ton_reads` offline cooldown
+    /// at the start of the next pass (not before an older pass finishes).
+    clear_offline_on_refresh: bool,
     /// Listener wired by `main` to notify the WebView (`dodged-catalog`).
     on_updated: Option<Arc<dyn Fn() + Send + Sync>>,
     /// Listener wired by `main` to notify the WebView (`dodged-preferences`) when `tidy` cleans up.
@@ -650,6 +675,7 @@ struct TestSource {
     /// The places of the Board, read at the block of time 0.
     board: Vec<(GameKey, u32)>,
     objects: PathBuf,
+    offline: bool,
 }
 
 impl Catalog {
@@ -874,6 +900,7 @@ impl Catalog {
             price_usd: card.price_usd.clone(),
             asset_notice: None,
             open_source: card.manifest.as_ref().is_some_and(|m| m.source().is_some()),
+            cover: card.manifest.as_ref().and_then(|m| m.page.cover),
         })
     }
 

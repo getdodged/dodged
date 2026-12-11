@@ -68,6 +68,12 @@ pub(crate) struct ReferralState {
     /// Last count of DODGED iroh nodes that stored `own_signed`.
     #[serde(default)]
     pub published_peers: u32,
+    /// Referral code last confirmed stored on remote DODGED iroh nodes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub published_code: Option<String>,
+    /// Unix time when `published_code` was last confirmed stored on peers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub published_at: Option<u64>,
     /// Whether the referral prompt was already completed or skipped on a
     /// free-game download.
     #[serde(default)]
@@ -260,6 +266,8 @@ pub(crate) fn ensure_own_code(dir: &Path, payer: Option<&TonAddress>, family: &F
                         stored.own_signed = None;
                         stored.own_signed_at = None;
                         stored.published_peers = 0;
+                        stored.published_code = None;
+                        stored.published_at = None;
                     }
                     Ok(stored.clone())
                 })
@@ -283,8 +291,14 @@ pub(crate) fn referral_view(
 }
 
 /// Signs (if needed / older than 7 days) and publishes this account's own
-/// 5-digit referral code to DODGED's iroh network.
-fn publish_own_once(paths: Option<&dodged_core::Paths>, delivery: &Delivery) -> Option<u32> {
+/// 5-digit referral code to DODGED's iroh network. When `force` is false and
+/// sharing is off, skips waking `--role=net` if the same code was already
+/// replicated within [`RESIGN_SECS`] (records live 30 days on open nodes).
+fn publish_own_once(
+    paths: Option<&dodged_core::Paths>,
+    delivery: &Delivery,
+    force: bool,
+) -> Option<u32> {
     let payer = wallet_address()?;
     let store = wallet()?;
     let dir = match paths {
@@ -296,8 +310,20 @@ fn publish_own_once(paths: Option<&dodged_core::Paths>, delivery: &Delivery) -> 
     let view = ensure_own_code(&dir, Some(&payer), family);
     let code = view.own_code?;
     let state = load_referral(&dir);
-    let need_sign = state.own_signed.is_none()
-        || now.saturating_sub(state.own_signed_at.unwrap_or(0)) >= RESIGN_SECS;
+    let fresh_age = |at: Option<u64>| at.is_some_and(|at| now >= at && now - at < RESIGN_SECS);
+    let need_sign = state.own_signed.is_none() || !fresh_age(state.own_signed_at);
+    let freshly_published = !need_sign
+        && state.published_peers > 0
+        && state.published_code.as_deref() == Some(code.as_str())
+        && fresh_age(state.published_at);
+    if !force && !delivery.sharing_requested() {
+        if freshly_published {
+            return Some(state.published_peers);
+        }
+        if ton_reads::is_offline() {
+            return None;
+        }
+    }
     let signed = if need_sign {
         let bytes = store
             .sign_referral(&dir, ton_reads::TESTNET, &code, false)
@@ -318,31 +344,48 @@ fn publish_own_once(paths: Option<&dodged_core::Paths>, delivery: &Delivery) -> 
     let _ = dodged_core::update_json(&file(&dir), |s: &mut ReferralState| {
         if s.own_code.as_deref() == Some(code.as_str()) {
             s.published_peers = stored;
+            if stored > 0 {
+                s.published_code = Some(code.clone());
+                s.published_at = Some(now);
+            }
         }
         Ok(())
     });
     Some(stored)
 }
 
+/// Bounded backoff when no remote iroh peers are reachable (`30 -> 60 -> 120 -> 300 s`).
+fn retry_wait(strikes: u32) -> Duration {
+    let shift = strikes.min(3);
+    let secs = RETRY_INTERVAL.as_secs().saturating_mul(1u64 << shift);
+    Duration::from_secs(secs.min(300))
+}
+
 /// Background worker started by `main`: keeps this account's 5-digit referral
 /// code signed and replicated on open DODGED iroh nodes (even while sharing is off).
-/// Retries every 30 s until at least one peer stores the code, then every 15 min.
+/// Retries with bounded backoff until at least one peer stores the code, then every 15 min.
 pub(crate) fn run_publisher(paths: Option<dodged_core::Paths>, delivery: Delivery) {
     // Give the launcher / DHT a brief moment to boot before the first push.
     std::thread::sleep(Duration::from_secs(4));
     let mut next_wait = Duration::ZERO;
     let mut last_try = std::time::Instant::now();
+    let mut strikes: u32 = 0;
     loop {
         let woken = PUBLISH_WAKE.swap(false, Ordering::AcqRel);
         if woken || last_try.elapsed() >= next_wait {
             if wallet_address().is_some() {
-                let stored = publish_own_once(paths.as_ref(), &delivery).unwrap_or(0);
+                if woken {
+                    strikes = 0;
+                }
+                let stored = publish_own_once(paths.as_ref(), &delivery, woken).unwrap_or(0);
                 last_try = std::time::Instant::now();
-                next_wait = if stored > 0 {
-                    REPUBLISH_INTERVAL
+                if stored > 0 {
+                    strikes = 0;
+                    next_wait = REPUBLISH_INTERVAL;
                 } else {
-                    RETRY_INTERVAL
-                };
+                    next_wait = retry_wait(strikes);
+                    strikes = strikes.saturating_add(1);
+                }
             }
         }
         std::thread::sleep(Duration::from_secs(5));
@@ -398,9 +441,6 @@ pub(crate) fn change_own_code(
         .sign_referral(dir, ton_reads::TESTNET, &code, false)
         .map_err(|e| format!("Не удалось подписать реферальный код: {e:#}"))?;
     let stored_peers = delivery.publish_referral(code.clone(), signed.clone()).unwrap_or(0);
-    if stored_peers == 0 {
-        PUBLISH_WAKE.store(true, Ordering::Release);
-    }
 
     // Best-effort revocation of previous 5-digit code so it becomes free again.
     if let Some(old) = old_code {
@@ -420,9 +460,19 @@ pub(crate) fn change_own_code(
         state.own_signed = Some(signed_hex.clone());
         state.own_signed_at = Some(now);
         state.published_peers = stored_peers;
+        if stored_peers > 0 {
+            state.published_code = Some(code.clone());
+            state.published_at = Some(now);
+        } else {
+            state.published_code = None;
+            state.published_at = None;
+        }
         Ok(state.clone())
     })
     .map_err(|err| format!("Не удалось сохранить реферальный код: {err:#}"))?;
+    if stored_peers == 0 {
+        PUBLISH_WAKE.store(true, Ordering::Release);
+    }
     Ok(view_of(&next, Some(&payer), family))
 }
 

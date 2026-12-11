@@ -158,18 +158,51 @@ const LIBRARY_DESCRIPTION =
 export const launcherText = (text: string): boolean =>
   text === NO_DESCRIPTION || text === LIBRARY_DESCRIPTION;
 
+function splitGenres(genre: string): string[] {
+  return genre
+    ? genre
+        .split(" · ")
+        .map((item) => item.trim())
+        .filter(Boolean)
+    : [];
+}
+
 /** A journal entry stays manageable even when no current catalogue lists it. */
 function libraryGame(entry: LibraryGame): Game {
+  const genres = splitGenres(entry.genre);
   return {
     id: entry.gameKey,
     title: entry.title,
-    genres: [],
-    genre: entry.genre,
+    genres,
+    genre: genres.join(" · "),
     description: LIBRARY_DESCRIPTION,
     assetNotice: entry.assetNotice ?? null,
     price: entry.price,
     priceUsd: entry.priceUsd ?? null,
+    cover: entry.cover ?? null,
     openSource: entry.openSource ?? false,
+  };
+}
+
+function mergeLibrary(game: Game, entry: LibraryGame | undefined): Game {
+  if (!entry) return game;
+  const fromEntry = game.price === null;
+  const genres = game.genres.length > 0 ? game.genres : splitGenres(entry.genre);
+  const namelessTitle =
+    !game.hiddenText &&
+    /^Игра\s+(№\d+|[0-9a-f]{8})/i.test(game.title) &&
+    entry.title &&
+    !/^Игра\s+[0-9a-f]{8}/i.test(entry.title);
+  return {
+    ...game,
+    title: namelessTitle ? entry.title : game.title,
+    genres,
+    genre: game.genre || genres.join(" · "),
+    price: fromEntry ? entry.price : game.price,
+    priceUsd: fromEntry ? (entry.priceUsd ?? null) : (game.priceUsd ?? null),
+    cover: game.cover ?? entry.cover ?? null,
+    assetNotice: game.assetNotice ?? entry.assetNotice ?? null,
+    openSource: game.openSource || Boolean(entry.openSource),
   };
 }
 
@@ -254,11 +287,6 @@ export function store(
   catalog: NetworkCatalog | null,
   sharing: SharingStatus,
 ): Store {
-  const picked = (catalog?.games ?? []).map(catalogGame);
-  const picks = new Set(picked.map((game) => game.id));
-  const fresh = (catalog?.fresh ?? []).map(catalogGame);
-  const games = [...picked, ...fresh.filter((game) => !picks.has(game.id))];
-  const known = new Set(games.map((game) => game.id));
   const installed = new Set(sharing.installedGames);
   const kept = new Map(sharing.libraryGames.map((g) => [g.gameKey, g]));
   for (const gameKey of installed)
@@ -269,6 +297,15 @@ export function store(
         genre: "",
         price: null,
       });
+  const picked = (catalog?.games ?? []).map((entry) =>
+    mergeLibrary(catalogGame(entry), kept.get(entry.gameKey)),
+  );
+  const picks = new Set(picked.map((game) => game.id));
+  const fresh = (catalog?.fresh ?? []).map((entry) =>
+    mergeLibrary(catalogGame(entry), kept.get(entry.gameKey)),
+  );
+  const games = [...picked, ...fresh.filter((game) => !picks.has(game.id))];
+  const known = new Set(games.map((game) => game.id));
   for (const entry of kept.values())
     if (!known.has(entry.gameKey)) games.push(libraryGame(entry));
   const downloading = new Set([

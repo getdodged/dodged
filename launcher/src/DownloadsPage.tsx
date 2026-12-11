@@ -337,15 +337,17 @@ export default function DownloadsPage({
                       )}
                       {state === "completed" && (
                         <>
-                          {onPlay && sharing.runningGame !== key && (
-                            <button
-                              className="accent-button small"
-                              onClick={() => onPlay(game ?? linkedGame(key))}
-                            >
-                              <Icon name="play" size={14} />
-                              {t("Играть")}
-                            </button>
-                          )}
+                          {onPlay &&
+                            sharing.runningGame !== key &&
+                            !game?.dataOnly && (
+                              <button
+                                className="accent-button small"
+                                onClick={() => onPlay(game ?? linkedGame(key))}
+                              >
+                                <Icon name="play" size={14} />
+                                {t("Играть")}
+                              </button>
+                            )}
                           <button
                             className="secondary-button small"
                             onClick={() => onOpen(game ?? linkedGame(key))}

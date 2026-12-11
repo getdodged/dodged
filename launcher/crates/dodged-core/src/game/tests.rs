@@ -691,7 +691,7 @@ fn deps_v1_data_only_prepares_refuses_launch_and_mounts_into_dependent_game() {
     assert!(!started);
 
     // Valid dependency reaches `start` with `deps` written to `context.json`.
-    let mounted = MountedDependency {
+    let mounted = MountedDependency::Installed {
         identity: &base_id,
         manifest_hash: &base_hash,
         descriptor: &base_pkg,
@@ -739,7 +739,7 @@ fn deps_v1_data_only_prepares_refuses_launch_and_mounts_into_dependent_game() {
 
     // Tampering the mounted dependency stops launch before `start`.
     fs::write(expected_dep_dir.join("assets/data.bin"), b"tampered").unwrap();
-    let mounted = MountedDependency {
+    let mounted = MountedDependency::Installed {
         identity: &base_id,
         manifest_hash: &base_hash,
         descriptor: &base_pkg,
@@ -762,6 +762,44 @@ fn deps_v1_data_only_prepares_refuses_launch_and_mounts_into_dependent_game() {
     );
     assert!(tampered.is_err());
     assert!(!started);
+
+    // User-chosen local folder satisfies the same dependency without installing the package.
+    let custom_dir = root.path().join("my-local-files");
+    fs::create_dir_all(&custom_dir).unwrap();
+    fs::write(custom_dir.join("marker.bin"), b"ok").unwrap();
+    let mut local_ctx: Option<context::LaunchContext> = None;
+    let local_probe = launch(
+        &paths,
+        &app_id,
+        &app_hash,
+        &app_pkg,
+        &none,
+        &[MountedDependency::LocalFolder {
+            game_key: base_id.game_key().unwrap(),
+            dir: custom_dir.clone(),
+        }],
+        1,
+        &app_prepared.key,
+        None,
+        &cancel,
+        &mut |_| {
+            let entry = fs::read_dir(&app_layout.work)
+                .unwrap()
+                .filter_map(|e| e.ok())
+                .find(|e| e.file_name().to_string_lossy().starts_with("launch-"))
+                .unwrap();
+            let raw = fs::read(entry.path().join("context.json")).unwrap();
+            local_ctx = Some(serde_json::from_slice(&raw).unwrap());
+            anyhow::bail!("stop before spawn")
+        },
+    );
+    assert!(local_probe.is_err());
+    let ctx = local_ctx.expect("local folder dependency reached start with context.json");
+    assert_eq!(ctx.deps.len(), 1);
+    assert_eq!(
+        fs::canonicalize(&ctx.deps[0].dir).unwrap(),
+        fs::canonicalize(&custom_dir).unwrap()
+    );
 }
 
 /// Windows' own codes of a process that could not start get the launcher's

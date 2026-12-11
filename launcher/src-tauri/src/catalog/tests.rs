@@ -117,6 +117,7 @@ fn showcase_on(
         count,
         board: Vec::new(),
         objects: objects.to_path_buf(),
+        offline: false,
     });
     catalog.saved.curators = curators.to_vec();
     drop(catalog);
@@ -2264,7 +2265,7 @@ fn open_page_retries_transient_error_after_cooldown() {
         .cards
         .get_mut(&game)
         .unwrap()
-        .read_at = Some(std::time::Instant::now() - Duration::from_secs(20));
+        .open_page_error_at = Some(std::time::Instant::now() - Duration::from_secs(20));
     open_page(&state, game);
     assert_eq!(calls.load(Ordering::SeqCst), 2);
     assert!(!page_json(&state)["price"].is_null());
@@ -2703,5 +2704,205 @@ fn board_curator_prefetches_up_to_four_pick_covers_and_opened_page_retries_hero(
     let mut retried = vec![hash(g_hero), hash(g_shot)];
     retried.sort();
     assert_eq!(awaited(&state), retried);
+    let _ = delivery.stop_role();
+}
+
+/// Snapshot round-trip, offline rehydration, library artwork pinning,
+/// `(networkId, storeRoot)` isolation, Board curator `needed()` protection,
+/// offline `sweep()` guard, and `open_page_error_at` separation.
+#[test]
+fn snapshot_rehydrates_offline_pins_library_art_and_guards_sweep() {
+    let dir = tempfile::tempdir().unwrap();
+    let objects = dir.path().join("objects");
+    let snap_path = dir.path().join("showcase-snapshot.json");
+    let paths = dodged_core::Paths::for_test(dir.path());
+    let delivery = Delivery::default();
+    delivery.open_library(&paths).unwrap();
+    delivery.with_sink_role();
+
+    // Build a subscribed curator with one pick, an unsubscribed Board curator,
+    // and an installed library game that is NOT in any curator's list.
+    let board_curator = GameKey([0x7b; 32]);
+    let lib_game = GameKey([0x9c; 32]);
+    let pick_cover = b"pick cover bytes";
+    let pick_manifest = json!({
+        "format": 3, "kind": "game", "gameKey": PICK.to_hex(),
+        "version": "1", "requires": ["native-windows-x64/1"], "permissions": {},
+        "page": {"title": "Пик дня", "summary": "Описание пика", "cover": reference(pick_cover)},
+        "payload": {"entrypoint": "Game.exe", "content": reference(b"pick bin")}
+    });
+    let root_pick = seal(&objects, &serde_json::to_vec(&pick_manifest).unwrap());
+    let hash_pick_cover = seal(&objects, pick_cover);
+
+    let list_bytes = serde_json::to_vec(&json!({
+        "picks": [{"game": PICK.to_hex(), "card": {"title": "Пик дня", "cover": reference(pick_cover)}}],
+        "labels": []
+    }))
+    .unwrap();
+    seal(&objects, &list_bytes);
+    let curator_manifest = json!({
+        "format": 3, "kind": "curator-list", "gameKey": CURATOR.to_hex(),
+        "version": "1", "requires": [], "permissions": {}, "page": {"title": "Куратор кэша"},
+        "payload": {"list": reference(&list_bytes), "objects": [reference(pick_cover)]}
+    });
+    let root_curator = seal(&objects, &serde_json::to_vec(&curator_manifest).unwrap());
+
+    let board_cover = b"board preview cover";
+    let board_list_bytes = serde_json::to_vec(&json!({
+        "picks": [{"game": GameKey([0x88; 32]).to_hex(), "card": {"title": "С доски", "cover": reference(board_cover)}}],
+        "labels": []
+    }))
+    .unwrap();
+    let hash_board_list = seal(&objects, &board_list_bytes);
+    let hash_board_cover = seal(&objects, board_cover);
+    let board_manifest = json!({
+        "format": 3, "kind": "curator-list", "gameKey": board_curator.to_hex(),
+        "version": "1", "requires": [], "permissions": {}, "page": {"title": "Куратор с доски"},
+        "payload": {"list": reference(&board_list_bytes), "objects": [reference(board_cover)]}
+    });
+    let root_board = seal(&objects, &serde_json::to_vec(&board_manifest).unwrap());
+
+    // Seal library game manifest + artwork into default library packs dir.
+    let lib_packs = paths.library_packs();
+    let lib_cover = b"library cover art";
+    let lib_hero = b"library hero art";
+    let lib_shot = b"library screenshot";
+    let lib_manifest = json!({
+        "format": 3, "kind": "game", "gameKey": lib_game.to_hex(),
+        "version": "1", "requires": ["native-windows-x64/1"], "permissions": {},
+        "page": {
+            "title": "Локальная игра",
+            "summary": "Подробное офлайн-описание",
+            "cover": reference(lib_cover),
+            "hero": reference(lib_hero),
+            "screenshots": [reference(lib_shot)]
+        },
+        "payload": {"entrypoint": "Local.exe", "content": reference(b"local bin")}
+    });
+    let root_lib = seal(&lib_packs, &serde_json::to_vec(&lib_manifest).unwrap());
+    let hash_lib_cover = seal(&lib_packs, lib_cover);
+    let hash_lib_hero = seal(&lib_packs, lib_hero);
+    let hash_lib_shot = seal(&lib_packs, lib_shot);
+    // Also mirror the library manifest in `objects` so test-mode `cached()` sees it.
+    let _ = seal(&objects, &serde_json::to_vec(&lib_manifest).unwrap());
+    delivery
+        .library_mut(|library| {
+            library.start_release(lib_game, root_lib, 1)?;
+            let dummy = [0x44; 32];
+            std::fs::write(library.pack_path(&dummy), b"pack")?;
+            crate::delivery::mark_installed(library, lib_game, vec![(dummy, 4)])
+        })
+        .unwrap();
+
+    // 1. Online refresh populates showcase + Board and saves snapshot.
+    let reads: Reads = Arc::new(move |key| match key {
+        k if k == CURATOR => Ok(read(1, root_curator, 1)),
+        k if k == PICK => Ok(read(2, root_pick, 2)),
+        k if k == board_curator => Ok(read(3, root_board, 3)),
+        _ => anyhow::bail!("no such record"),
+    });
+    let online = showcase_on(delivery.clone(), &objects, 3, &[CURATOR], reads);
+    {
+        let mut c = online.locked();
+        c.snapshot_path = Some(snap_path.clone());
+        c.test.as_mut().unwrap().board = vec![(board_curator, u32::MAX)];
+    }
+    refresh(&online);
+    super::snapshot::save(&online, true);
+    assert!(snap_path.is_file(), "snapshot must be persisted");
+
+    // `needed()` protects unsubscribed Board curator root, list, and cover!
+    let needed = online.locked().needed();
+    assert!(needed.contains(&root_board));
+    assert!(needed.contains(&hash_board_list));
+    assert!(needed.contains(&hash_board_cover));
+    assert!(needed.contains(&hash_pick_cover));
+
+    // `held_objects()` pins library game's cover, hero, and screenshot!
+    let held = delivery.held_objects().unwrap();
+    assert!(held.contains(&hash_lib_cover));
+    assert!(held.contains(&hash_lib_hero));
+    assert!(held.contains(&hash_lib_shot));
+
+    // 2. Cold start OFFLINE into a fresh Showcase: loads snapshot + library manifests with 0 network.
+    let offline_reads: Reads = Arc::new(|_| Err(anyhow::anyhow!(dodged_ton::lite::pool::ReadError::Offline)));
+    let offline = showcase_on(delivery.clone(), &objects, 0, &[CURATOR], offline_reads);
+    offline.locked().test.as_mut().unwrap().offline = true;
+    super::snapshot::load(&offline, snap_path.clone());
+
+    let restored = serde_json::to_value(view(&offline)).unwrap();
+    assert_eq!(restored["state"], json!("ready"));
+    assert_eq!(restored["boardLoading"], json!(false));
+    assert_eq!(restored["games"].as_array().unwrap().len(), 1);
+    assert_eq!(restored["games"][0]["title"], json!("Пик дня"));
+    assert_eq!(restored["board"].as_array().unwrap().len(), 1);
+    assert_eq!(restored["board"][0]["title"], json!("Куратор с доски"));
+
+    // Library game not in snapshot still hydrates full PageView (title, summary + artwork) offline
+    // WITHOUT fabricating `listed: true` / `likes: 0` or leaking into «Отборочные».
+    let pv = serde_json::to_value(super::view::page(&offline, lib_game)).unwrap();
+    assert_eq!(pv["title"], json!("Локальная игра"));
+    assert_eq!(pv["summary"], json!("Подробное офлайн-описание"));
+    assert_eq!(pv["cover"], reference(lib_cover));
+    assert_eq!(pv["hero"], reference(lib_hero));
+    assert!(pv["listed"].is_null());
+    assert!(pv["likes"].is_null());
+    assert!(restored["fresh"].as_array().unwrap().is_empty());
+
+    // 3. Offline refresh failure keeps cached cards (`state == "ready"` + `error`) and skips `sweep()`.
+    let extra_blob = seal(&objects, b"extra cached blob");
+    {
+        let mut c = offline.locked();
+        c.cache = super::cache::Journal::open(dir.path().join("showcase-cache.json"));
+        track(&mut c, extra_blob, 300, 1);
+    }
+    refresh(&offline);
+    let after_fail = serde_json::to_value(view(&offline)).unwrap();
+    assert_eq!(after_fail["state"], json!("ready"));
+    assert!(after_fail["error"].is_string());
+    assert_eq!(after_fail["games"].as_array().unwrap().len(), 1);
+    assert_eq!(after_fail["board"].as_array().unwrap().len(), 1);
+    // Offline failure must not have wiped the snapshot on disk or swept cached objects.
+    assert!(snap_path.is_file());
+    assert!(tracked(&offline.locked()).contains(&extra_blob));
+
+    // 4. `open_page` failure on an uncached record sets `open_page_error_at`, NOT `read_at`.
+    let missing = GameKey([0xfe; 32]);
+    open_page(&offline, missing);
+    {
+        let c = offline.locked();
+        let rec = c.cards.get(&missing).unwrap();
+        assert!(rec.read_at.is_none(), "failed open_page must not poison read_at");
+        assert!(rec.open_page_error_at.is_some());
+    }
+
+    // 5. Corrupt snapshot or mismatched `storeRoot` is safely ignored (no panic, no bleed).
+    let wrong_root = dir.path().join("wrong-root-snapshot.json");
+    let mut mutated: Value =
+        serde_json::from_slice(&std::fs::read(&snap_path).unwrap()).unwrap();
+    mutated["storeRoot"] = json!("0:deadbeef");
+    std::fs::write(&wrong_root, serde_json::to_vec(&mutated).unwrap()).unwrap();
+    let isolated = showcase_on(
+        delivery.clone(),
+        &objects,
+        0,
+        &[],
+        Arc::new(|_| anyhow::bail!("offline")),
+    );
+    super::snapshot::load(&isolated, wrong_root);
+    assert!(isolated.locked().cards.get(&PICK).is_none());
+
+    let corrupt = dir.path().join("corrupt-snapshot.json");
+    std::fs::write(&corrupt, b"{not valid json").unwrap();
+    let recovered = showcase_on(
+        delivery.clone(),
+        &objects,
+        0,
+        &[],
+        Arc::new(|_| anyhow::bail!("offline")),
+    );
+    super::snapshot::load(&recovered, corrupt);
+    assert!(recovered.locked().cards.get(&PICK).is_none());
+
     let _ = delivery.stop_role();
 }

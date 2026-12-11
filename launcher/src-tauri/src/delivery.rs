@@ -333,6 +333,13 @@ pub struct SharingStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+struct LibraryObject {
+    blake3: String,
+    size: u64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct LibraryGame {
     #[serde(rename = "gameKey")]
     game: GameKey,
@@ -344,6 +351,8 @@ struct LibraryGame {
     price_usd: Option<String>,
     asset_notice: Option<dodged_package::AssetNotice>,
     open_source: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cover: Option<LibraryObject>,
 }
 
 impl Delivery {

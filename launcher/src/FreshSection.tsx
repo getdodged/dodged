@@ -93,7 +93,7 @@ export default function FreshSection({
           </p>
         ) : (
           <p className="subtle-copy">
-            {catalog.state === "loading"
+            {catalog.state === "loading" || catalog.refreshing
               ? t("Читаем последние записи…")
               : t("Новых игр со страницей и раздающим пока нет.")}
           </p>

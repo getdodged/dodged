@@ -65,7 +65,7 @@ export function useGameLicense(
           : sent
             ? 6_000
             : 30_000,
-      immediate: !sent,
+      immediate: !sent && !voteSent,
       deps: [Boolean(sent), voteSent],
     },
   );
@@ -120,6 +120,10 @@ export function useGameLicense(
         : null,
     sent,
     error: error ?? (paid === true ? null : rpc.error),
+    retry: () => {
+      setError(null);
+      if (cacheKey) invalidate(cacheKey, { refetch: true });
+    },
     buy,
   };
 }
@@ -140,7 +144,7 @@ export default function GameLicense({
   control: ReturnType<typeof useGameLicense>;
   onWallet?: () => void;
 }) {
-  const { paid, busy, sent, error } = control;
+  const { paid, busy, sent, error, retry } = control;
   const state =
     paid === true
       ? t("Лицензия подтверждена.")
@@ -165,16 +169,29 @@ export default function GameLicense({
     >
       <strong>{state}</strong>
       {error && <p>{error}</p>}
-      {needsTopUp && (
+      {(needsTopUp || (error && !sent && paid === null)) && (
         <div className="actions">
-          <button
-            type="button"
-            className="secondary-button small"
-            onClick={onWallet}
-          >
-            <Icon name="wallet" size={14} />
-            {t("Пополнить кошелёк")}
-          </button>
+          {needsTopUp && onWallet && (
+            <button
+              type="button"
+              className="secondary-button small"
+              onClick={onWallet}
+            >
+              <Icon name="wallet" size={14} />
+              {t("Пополнить кошелёк")}
+            </button>
+          )}
+          {error && !sent && paid === null && (
+            <button
+              type="button"
+              className="secondary-button small"
+              disabled={busy !== null}
+              onClick={retry}
+            >
+              <Icon name="refresh" size={14} />
+              {t("Повторить")}
+            </button>
+          )}
         </div>
       )}
       {sent && (

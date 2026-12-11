@@ -68,6 +68,15 @@ fn ton_reads_gate_prioritizes_interactive_over_background() {
     assert_eq!(default_priority(), Priority::Interactive);
     in_background(|| assert_eq!(default_priority(), Priority::Background));
     assert_eq!(default_priority(), Priority::Interactive);
+
+    // Offline circuit breaker: arms on mark_offline and resets on clear_offline.
+    assert!(!gate.is_offline_now());
+    gate.mark_offline(Duration::from_secs(20));
+    assert!(gate.is_offline_now());
+    gate.clear_offline();
+    assert!(!gate.is_offline_now());
+    assert!(is_offline_error(&anyhow::anyhow!(ReadError::Offline).context("wrapped")));
+    assert!(!is_offline_error(&anyhow::anyhow!("contract error")));
 }
 
 #[test]

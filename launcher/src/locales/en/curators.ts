@@ -10,6 +10,10 @@ export default {
   "Перевод отправлен. Сообщение:": "Transfer sent. Message:",
   "список не получен": "list not received",
   "список не обновился": "list not updated",
+  "Нет связи с сетью · показаны сохранённые данные.":
+    "No network connection · showing saved data.",
+  "Обновляем…": "Refreshing…",
+  "Не удалось запустить игру.": "Could not launch the game.",
   "{picks} в списке, {labels} меток": "{picks} in the list, {labels} labels",
   "загружается…": "loading…",
   "запись куратора {tag}": "curator record {tag}",
@@ -105,7 +109,7 @@ export default {
   "Ищем доступные серверы…": "Looking for available servers…",
   "{ms} мс": "{ms} ms",
   "Запустить {title}": "Launch {title}",
-  "Выберите игру": "Choose a game",
+  "Игры нет в библиотеке": "Game is not in the library",
   "Запуск…": "Launching…",
   Подключиться: "Connect",
 

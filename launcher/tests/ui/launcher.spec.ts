@@ -1531,12 +1531,106 @@ async function replyServerQuery(
   );
 }
 
+test("server browser defaults to all games, labels each server's game and joins via its gameKey", async ({
+  page,
+}) => {
+  const browser = await openServerBrowser(page);
+  await expect(browser.getByLabel("Игра", { exact: true })).toHaveText(
+    "Все игры",
+  );
+  expect((await callsOf(page, "servers_query"))[0]).toEqual({
+    gameKey: null,
+    extraAddresses: [],
+  });
+  await page.evaluate(
+    ({ key2, key3 }) => {
+      (window as unknown as Mocked).serverQueries[0].resolve([
+        {
+          name: "Alpha server",
+          gameKey: key2,
+          fingerprint: "aa".repeat(32),
+          host: "203.0.113.8",
+          gamePort: 27016,
+          queryPort: 27018,
+          players: 12,
+          maxPlayers: 64,
+          pingMs: 25,
+          address: "203.0.113.8:27016",
+        },
+        {
+          name: "Beta server",
+          gameKey: key3,
+          fingerprint: "bb".repeat(32),
+          host: "198.51.100.9",
+          gamePort: 28016,
+          queryPort: 28018,
+          players: 4,
+          maxPlayers: 32,
+          pingMs: 42,
+          address: "198.51.100.9:28016",
+        },
+        {
+          name: "Foreign server",
+          gameKey: "ff".repeat(32),
+          fingerprint: "cc".repeat(32),
+          host: "192.0.2.10",
+          gamePort: 29016,
+          queryPort: 29018,
+          players: 1,
+          maxPlayers: 16,
+          pingMs: 55,
+          address: "192.0.2.10:29016",
+        },
+      ]);
+    },
+    { key2: KEY2, key3: KEY3 },
+  );
+  const rows = browser.locator(".server-rows > .row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText("Server game 2");
+  await expect(rows.nth(1)).toContainText("Server game 3");
+  await expect(
+    rows.nth(2).getByRole("button", { name: "Подключиться" }),
+  ).toBeDisabled();
+  await rows.nth(1).getByRole("button", { name: "Подключиться" }).click();
+  await expect(rows.nth(1)).toContainText("Игра запускается");
+  expect((await callsOf(page, "game_launch"))[0]).toEqual({
+    gameKey: KEY3,
+    connectServer: {
+      address: "198.51.100.9:28016",
+      fingerprint: "bb".repeat(32),
+    },
+  });
+
+  // Switching to a specific game passes its gameKey and shows the game-specific empty copy.
+  await browser.getByLabel("Игра", { exact: true }).click();
+  await browser.getByRole("option", { name: "Server game 3" }).click();
+  await serverQueriesAre(page, 2);
+  expect((await callsOf(page, "servers_query"))[1]).toEqual({
+    gameKey: KEY3,
+    extraAddresses: [],
+  });
+  await replyServerQuery(page, 1, null);
+  await expect(
+    browser.getByText(/Доступных серверов выбранной игры пока нет/),
+  ).toBeVisible();
+
+  // Switching back to «Все игры» queries with gameKey: null again.
+  await browser.getByLabel("Игра", { exact: true }).click();
+  await browser.getByRole("option", { name: "Все игры" }).click();
+  await serverQueriesAre(page, 3);
+  expect((await callsOf(page, "servers_query"))[2]).toEqual({
+    gameKey: null,
+    extraAddresses: [],
+  });
+});
+
 test("server browser discards a late response for a different selected game", async ({
   page,
 }) => {
   const browser = await openServerBrowser(page);
   await browser.getByLabel("Игра", { exact: true }).click();
-  await browser.getByRole("option").nth(1).click();
+  await browser.getByRole("option", { name: "Server game 3" }).click();
   await serverQueriesAre(page, 2);
   await replyServerQuery(page, 1, "Current game server", KEY3);
   await expect(
@@ -1567,7 +1661,7 @@ test("server browser refreshes automatically and removes servers that no longer 
     browser.getByRole("heading", { name: "Available server" }),
   ).toHaveCount(0);
   await expect(
-    browser.getByText(/Доступных серверов выбранной игры пока нет/),
+    browser.getByText(/Доступных серверов пока нет/),
   ).toBeVisible();
 });
 
@@ -1588,7 +1682,7 @@ test("server browser shows network errors and can retry a manual query address",
     .click();
   await serverQueriesAre(page, 2);
   expect((await callsOf(page, "servers_query"))[1]).toEqual({
-    gameKey: KEY2,
+    gameKey: null,
     extraAddresses: ["203.0.113.8:27018"],
   });
   await replyServerQuery(page, 1, "Manual server");

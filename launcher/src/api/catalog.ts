@@ -98,6 +98,8 @@ export interface BoardCurator extends CuratorView {
 
 export interface NetworkCatalog {
   state: "loading" | "ready" | "empty" | "error";
+  /** True while a background refresh is running (even when cached data is shown). */
+  refreshing?: boolean;
   error: string | null;
   /** The curators' picks, by the number of curators that picked them;
    * the marked ones last. */
@@ -138,9 +140,9 @@ export function catalogStatus() {
   return invoke<NetworkCatalog>("catalog_status");
 }
 
-/** Main reads TON again in the background. */
-export function catalogRefresh() {
-  return invoke<NetworkCatalog>("catalog_refresh");
+/** Main reads TON again in the background. Pass `force: true` on explicit Retry. */
+export function catalogRefresh(force = false) {
+  return invoke<NetworkCatalog>("catalog_refresh", force ? { force: true } : undefined);
 }
 
 /** «Показать ещё» of «Отборочные». */
@@ -211,6 +213,11 @@ export interface CatalogPage {
   activationAt: number | null;
   /** The page text failed the text filter: the line to show. */
   hiddenText: string | null;
+  /** Verified title & genres of the page (passed through text filter; available offline). */
+  title?: string | null;
+  genres?: string[];
+  /** Verified page summary (available offline for library games without a showcase card). */
+  summary?: string | null;
   /** Verified page artwork, available even for direct `dodged://` links or library cards. */
   cover?: ObjectRef | null;
   header?: ObjectRef | null;

@@ -62,6 +62,9 @@ fn record_by(
 fn game_count(state: &Showcase) -> Result<u64> {
     #[cfg(test)]
     if let Some(test) = state.catalog.lock().ok().and_then(|c| c.test.clone()) {
+        if test.offline {
+            anyhow::bail!(dodged_ton::lite::pool::ReadError::Offline);
+        }
         return Ok(test.count);
     }
     let _ = state;
@@ -72,6 +75,9 @@ fn game_count(state: &Showcase) -> Result<u64> {
 fn board(state: &Showcase) -> Result<(BoardState, u32)> {
     #[cfg(test)]
     if let Some(test) = state.catalog.lock().ok().and_then(|c| c.test.clone()) {
+        if test.offline {
+            anyhow::bail!(dodged_ton::lite::pool::ReadError::Offline);
+        }
         return Ok((super::tests::board_of(&test.board), 0));
     }
     let _ = state;
@@ -119,7 +125,43 @@ pub(super) fn cached(state: &Showcase, hash: &Hash, limit: u64) -> Option<Vec<u8
     Some(bytes)
 }
 
+/// Fast local existence check for already-sealed `Purpose::Image` objects so
+/// `get()` does not read and BLAKE3-hash full images just to discard the bytes.
+/// Actual serving (`catalog_image`) still performs full BLAKE3 + format checks.
+fn has_cached_image(state: &Showcase, hash: &Hash, exact_size: u64) -> bool {
+    let id = dodged_net::ObjectId::from_bytes(*hash);
+    let check_dir = |dir: &std::path::Path| {
+        std::fs::metadata(dodged_net::sealed_object_path(dir, id))
+            .is_ok_and(|meta| meta.is_file() && meta.len() == exact_size)
+    };
+    #[cfg(test)]
+    let found = match state.catalog.lock().ok().and_then(|c| c.test.clone()) {
+        Some(test) => check_dir(&test.objects),
+        None => state
+            .delivery
+            .pack_stores()
+            .iter()
+            .any(|dir| check_dir(dir)),
+    };
+    #[cfg(not(test))]
+    let found = state
+        .delivery
+        .pack_stores()
+        .iter()
+        .any(|dir| check_dir(dir));
+    if found {
+        if let Ok(mut catalog) = state.catalog.lock() {
+            catalog.cache.used(hash, unix_now());
+        }
+    }
+    found
+}
+
 pub(super) fn get(state: &Showcase, needs: Vec<Need>) {
+    get_with(state, needs, false);
+}
+
+fn get_with(state: &Showcase, needs: Vec<Need>, verify_images: bool) {
     let catalog = &state.catalog;
     for need in needs {
         let hash = need.object.blake3;
@@ -131,10 +173,18 @@ pub(super) fn get(state: &Showcase, needs: Vec<Need>) {
         // The page of a pick is asked from the seeders again
         // (`rules::RECHECK`): it leaves the cache first, so only they can
         // answer. A page delivery holds stays — this node serves it itself.
+        // Never delete a cached local pack while offline or when TON/DHT is unreachable.
+        let offline = crate::ton_reads::is_offline() || state.delivery.dht_unreachable();
         let due = match need.purpose {
-            Purpose::Card(key) => catalog.lock().is_ok_and(|c| {
-                !c.verdict_of(key, None).picked_by.is_empty() && c.recheck_due(key, unix_now())
-            }).then_some(key),
+            Purpose::Card(key) if !offline => catalog
+                .lock()
+                .is_ok_and(|c| {
+                    !c.offline
+                        && c.error.is_none()
+                        && !c.verdict_of(key, None).picked_by.is_empty()
+                        && c.recheck_due(key, unix_now())
+                })
+                .then_some(key),
             _ => None,
         };
         let mut recheck = false;
@@ -152,8 +202,12 @@ pub(super) fn get(state: &Showcase, needs: Vec<Need>) {
             }
         }
         if !recheck {
-            if let Some(bytes) = cached(state, &hash, limit) {
-                arrived(state, need.purpose, &hash, &bytes);
+            if !verify_images && matches!(need.purpose, Purpose::Image) && !need.bounded {
+                if has_cached_image(state, &hash, limit) {
+                    continue;
+                }
+            } else if let Some(bytes) = cached(state, &hash, limit) {
+                arrived(state, need.purpose, &hash, &bytes, true);
                 continue;
             }
         }
@@ -197,12 +251,16 @@ pub(super) fn get(state: &Showcase, needs: Vec<Need>) {
 
 fn record_of(read: &releases::Read) -> Record {
     let (price, price_usd) = crate::ton_reads::shown_price(&read.record, read.at);
+    let qualifying = read
+        .current()
+        .is_some_and(|(_, activation_at)| super::rules::qualifying(activation_at, read.at));
     Record {
         game_id: Some(read.game_id),
         price: Some(price),
         price_usd,
         listed: read.record.listed,
         frozen: read.record.frozen,
+        qualifying,
         likes: read.record.likes,
         dislikes: read.record.dislikes,
         seller: read.record.keys.seller_payout.to_hex(),
@@ -230,11 +288,13 @@ fn allowed_curator_root(catalog: &super::Catalog, key: GameKey) -> Option<Hash> 
     }
 }
 
-/// Reads a curator record and asks for the list it may show.
-pub(super) fn read_curator(state: &Showcase, key: GameKey) -> Vec<Need> {
+/// Reads a curator record and asks for the list it may show. Returns
+/// `(succeeded, needs)` so callers (`read_board`) never mistake an offline
+/// suppressed error on a cached curator for a fresh successful read.
+pub(super) fn read_curator(state: &Showcase, key: GameKey) -> (bool, Vec<Need>) {
     let raw = record(state, key);
     let Ok(mut catalog) = state.catalog.lock() else {
-        return Vec::new();
+        return (false, Vec::new());
     };
     let saved = catalog.saved.curators.contains(&key);
     let read = match raw {
@@ -252,12 +312,18 @@ pub(super) fn read_curator(state: &Showcase, key: GameKey) -> Vec<Need> {
                 if saved && catalog.saved.enabled.remove(&key).is_some() {
                     let _ = catalog.save();
                 }
-                return Vec::new();
+                return (true, Vec::new());
             }
         },
         Err(error) => {
-            catalog.curators.entry(key).or_default().record.error = Some(format!("{error:#}"));
-            return Vec::new();
+            let entry = catalog.curators.entry(key).or_default();
+            // When TON is offline and a restored list is already shown, let
+            // the single global offline notice speak instead of marking every
+            // cached curator as broken.
+            if entry.list.is_none() || !crate::ton_reads::is_offline_error(&error) {
+                entry.record.error = Some(format!("{error:#}"));
+            }
+            return (false, Vec::new());
         }
     };
     let fresh = record_of(&read);
@@ -282,7 +348,7 @@ pub(super) fn read_curator(state: &Showcase, key: GameKey) -> Vec<Need> {
         curator.list = None;
         curator.record.root = None;
         curator.record.manifest = None;
-        return Vec::new();
+        return (true, Vec::new());
     }
     // A frozen record enables no new list (§3.7).
     let target = allowed_curator_root(&catalog, key);
@@ -294,7 +360,7 @@ pub(super) fn read_curator(state: &Showcase, key: GameKey) -> Vec<Need> {
     {
         curator.pending = None;
     }
-    match target {
+    let needs = match target {
         Some(root) if first || curator.list.as_ref().map(|(shown, _)| *shown) != Some(root) => {
             vec![Need {
                 purpose: Purpose::Curator(key),
@@ -307,7 +373,8 @@ pub(super) fn read_curator(state: &Showcase, key: GameKey) -> Vec<Need> {
             }]
         }
         _ => Vec::new(),
-    }
+    };
+    (true, needs)
 }
 
 /// Reads the GameSale of a card and asks for its root. Policy §6: a release
@@ -333,11 +400,11 @@ fn read_card(state: &Showcase, key: GameKey) -> Vec<Need> {
     if read.as_ref().is_ok_and(usd) {
         crate::ton_reads::shown_rate();
     }
+    let in_library = state.delivery.has_library_game(key);
     let Ok(mut catalog) = state.catalog.lock() else {
         return Vec::new();
     };
     let picked = !catalog.verdict_of(key, None).picked_by.is_empty();
-    let in_library = state.delivery.library_games().contains(&key);
     // A page shown already is asked again when the seeders are due to be asked.
     let current_root = read.as_ref().ok().and_then(|read| read.current()).map(|(root, _)| root);
     let due = picked && current_root.is_some() && catalog.recheck_due(key, unix_now());
@@ -345,7 +412,9 @@ fn read_card(state: &Showcase, key: GameKey) -> Vec<Need> {
     let read = match read {
         Ok(read) => read,
         Err(error) => {
-            card.error = Some(format!("{error:#}"));
+            if card.manifest.is_none() || !crate::ton_reads::is_offline_error(&error) {
+                card.error = Some(format!("{error:#}"));
+            }
             // Allow retry immediately rather than blocking for READ_AGAIN.
             card.read_at = None;
             return Vec::new();
@@ -361,7 +430,7 @@ fn read_card(state: &Showcase, key: GameKey) -> Vec<Need> {
     });
     let shown = read
         .current()
-        .filter(|(_, activation_at)| picked || qualifying(*activation_at, read.at));
+        .filter(|(_, activation_at)| picked || in_library || qualifying(*activation_at, read.at));
     let current = shown.map(|(root, _)| root);
     let keep = card.root == current;
     *card = Record {
@@ -460,6 +529,7 @@ pub(super) fn apply_read(state: &Showcase, key: GameKey, read: &releases::Read) 
     if *read.record.effective_price_usd(read.at) != num_bigint::BigUint::ZERO {
         crate::ton_reads::shown_rate();
     }
+    let in_library = state.delivery.has_library_game(key);
     let mut needs = Vec::new();
     let mut changed = false;
     {
@@ -467,11 +537,13 @@ pub(super) fn apply_read(state: &Showcase, key: GameKey, read: &releases::Read) 
             return;
         };
         let picked = !catalog.verdict_of(key, None).picked_by.is_empty();
-        if let Some(card) = catalog.cards.get_mut(&key) {
+        let should_apply = catalog.cards.contains_key(&key) || picked || in_library;
+        if should_apply {
+            let card = catalog.cards.entry(key).or_default();
             let fresh = record_of(read);
             let shown = read
                 .current()
-                .filter(|(_, activation_at)| picked || qualifying(*activation_at, read.at));
+                .filter(|(_, activation_at)| picked || in_library || qualifying(*activation_at, read.at));
             let current = shown.map(|(root, _)| root);
             let keep = card.root == current;
             let same = card.game_id == fresh.game_id
@@ -491,6 +563,7 @@ pub(super) fn apply_read(state: &Showcase, key: GameKey, read: &releases::Read) 
                 not_game: card.not_game && keep,
                 originals: card.originals.take().filter(|_| keep),
                 read_at: Some(Instant::now()),
+                open_page_error_at: None,
                 ..fresh
             };
             if let Some(root) = current {
@@ -582,15 +655,34 @@ pub(super) fn read_board(state: &Showcase, keys: &[GameKey]) {
         })
     };
     for key in keys.iter().copied().filter(claim) {
-        let needs = read_curator(state, key);
+        if crate::ton_reads::is_offline() {
+            if let Ok(mut catalog) = state.catalog.lock() {
+                if let Some(curator) = catalog.curators.get_mut(&key) {
+                    curator.record.read_at = None;
+                }
+            }
+            break;
+        }
+        let (ok, needs) = read_curator(state, key);
         // The read replaced the record: keep the claim only when the read
-        // succeeded, so transient TON errors can retry immediately (`catalog_linked`).
+        // succeeded, so transient/offline TON errors retry on reconnect.
         if let Ok(mut catalog) = state.catalog.lock() {
             if let Some(curator) = catalog.curators.get_mut(&key) {
-                curator.record.read_at = curator.record.error.is_none().then(Instant::now);
+                curator.record.read_at = ok.then(Instant::now);
             }
         }
         get(state, needs);
+    }
+}
+
+/// Clears `Catalog::reading_pages` even if an `open_page` read panics.
+struct PageReadGuard<'a>(&'a Showcase, GameKey);
+
+impl Drop for PageReadGuard<'_> {
+    fn drop(&mut self) {
+        if let Ok(mut c) = self.0.catalog.lock() {
+            c.reading_pages.remove(&self.1);
+        }
     }
 }
 
@@ -603,42 +695,82 @@ const OPEN_PAGE_ERROR_RETRY: Duration = Duration::from_secs(15);
 /// If the record itself has not been read yet, only its TON numbers (`GameSale`)
 /// are read — never an unverified page or images from P2P (policy §9).
 pub(super) fn open_page(state: &Showcase, key: GameKey) {
-    let unread = state.catalog.lock().is_ok_and(|c| {
-        c.cards.get(&key).is_none_or(|card| {
-            card.price.is_none()
-                && (card.error.is_none()
-                    || card
-                        .read_at
-                        .is_none_or(|at| at.elapsed() >= OPEN_PAGE_ERROR_RETRY))
+    let (claimed, has_manifest) = state
+        .catalog
+        .lock()
+        .map(|mut c| {
+            let card = c.cards.get(&key);
+            let unread = card.is_none_or(|card| {
+                (card.game_id.is_none() || card.price.is_none())
+                    && (card.error.is_none()
+                        || card
+                            .open_page_error_at
+                            .is_none_or(|at| at.elapsed() >= OPEN_PAGE_ERROR_RETRY))
+            });
+            let has_manifest = card.is_some_and(|card| card.manifest.is_some());
+            let claimed = unread && c.reading_pages.insert(key);
+            (claimed, has_manifest)
         })
-    });
-    if unread {
-        // The price in dollars may read the rate: before the lock.
-        let read = card_record(state, key).map(|read| record_of(&read));
-        let mut updated = false;
-        if let Ok(mut catalog) = state.catalog.lock() {
-            let card = catalog.cards.entry(key).or_default();
-            if card.price.is_none() {
-                match read {
-                    Ok(fresh) => {
-                        *card = Record {
-                            root: card.root,
-                            manifest: card.manifest.take(),
-                            not_game: card.not_game,
-                            read_at: Some(Instant::now()),
-                            ..fresh
-                        };
-                        updated = true;
-                    }
-                    Err(error) => {
-                        card.error = Some(format!("{error:#}"));
-                        card.read_at = Some(Instant::now());
+        .unwrap_or((false, false));
+    if claimed {
+        let refresh_facts = move |state: Showcase| {
+            let _guard = PageReadGuard(&state, key);
+            // The price in dollars may read the rate: before the lock.
+            let raw = card_record(&state, key);
+            let mut updated = false;
+            if let Ok(mut catalog) = state.catalog.lock() {
+                let card = catalog.cards.entry(key).or_default();
+                if card.game_id.is_none() || card.price.is_none() {
+                    match raw {
+                        Ok(read) => {
+                            let current_root = read.current().map(|(r, _)| r);
+                            let fresh = record_of(&read);
+                            let existing_root = card.root;
+                            let existing_manifest = card.manifest.take();
+                            let existing_originals = card.originals.take();
+                            // Keep `read_at` untouched when `manifest` is absent OR
+                            // when TON names a newer root than our cached manifest, so
+                            // the next refresh still fetches the new manifest instead of
+                            // skipping it for `READ_AGAIN` (180 s).
+                            let manifest_matches =
+                                existing_manifest.is_some() && existing_root == current_root;
+                            let keep_read_at = manifest_matches.then(Instant::now);
+                            *card = Record {
+                                root: existing_root,
+                                manifest: existing_manifest,
+                                originals: existing_originals,
+                                not_game: card.not_game,
+                                read_at: keep_read_at.or(card.read_at),
+                                open_page_error_at: None,
+                                ..fresh
+                            };
+                            updated = true;
+                        }
+                        Err(error) => {
+                            if card.manifest.is_none()
+                                || !crate::ton_reads::is_offline_error(&error)
+                            {
+                                card.error = Some(format!("{error:#}"));
+                            }
+                            card.open_page_error_at = Some(Instant::now());
+                        }
                     }
                 }
             }
-        }
-        if updated {
-            state.notify_updated();
+            if updated {
+                super::snapshot::save(&state, false);
+                state.notify_updated();
+            }
+        };
+        if has_manifest || crate::ton_reads::is_offline() {
+            // Cached/installed page (or already-offline state): refresh TON facts
+            // in the background without blocking `catalog_open_page`.
+            let state = state.clone();
+            std::thread::spawn(move || {
+                crate::ton_reads::in_background(|| refresh_facts(state));
+            });
+        } else {
+            refresh_facts(state.clone());
         }
     }
     let needs = match state.catalog.lock() {
@@ -757,19 +889,28 @@ pub(super) fn shown_header(state: &Showcase, hash: &Hash) {
             })
     });
     if let Some(need) = need {
-        get(state, vec![need]);
+        // `shown_header` runs only after `catalog_image`'s full BLAKE3 check
+        // failed, so bypass metadata-only `has_cached_image` to self-heal
+        // corrupted sealed files via P2P re-fetch.
+        get_with(state, vec![need], true);
     }
 }
 
 /// The verified root `hash` of a release of record `key`.
-fn root_of(key: GameKey, hash: &Hash, bytes: &[u8]) -> Result<Manifest> {
+pub(super) fn root_of(key: GameKey, hash: &Hash, bytes: &[u8]) -> Result<Manifest> {
     let manifest = Manifest::decode_verified(hash, bytes)?;
     manifest.check_record(&key.0)?;
     Ok(manifest)
 }
 
 /// A verified object arrived: parse it and ask for what follows from it.
-fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8]) {
+/// `inline` is true when called synchronously from `get()` (e.g. during
+/// `read_curators` in `refresh_once`), and false for async `on_event` arrivals.
+fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8], inline: bool) {
+    let in_library = match purpose {
+        Purpose::Card(key) => state.delivery.has_library_game(key),
+        _ => false,
+    };
     let mut follow = Vec::new();
     let mut cards = Vec::new();
     {
@@ -858,7 +999,6 @@ fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8]) {
                     }
                     // «Отборочные» show no cover: only a pick's or installed library game's is asked for.
                     let picked = !catalog.verdict_of(key, None).picked_by.is_empty();
-                    let in_library = state.delivery.library_games().contains(&key);
                     if let Some(cover) = manifest.page.cover.filter(|_| picked || in_library) {
                         follow.push(Need {
                             purpose: Purpose::Image,
@@ -938,8 +1078,11 @@ fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8]) {
                     // The root a subscription showed — the default curator's
                     // too — is shown at the next start before any read.
                     if subscribed {
-                        catalog.saved.enabled.insert(key, hex::encode(root));
-                        catalog.save()?;
+                        let root_hex = hex::encode(root);
+                        if catalog.saved.enabled.get(&key) != Some(&root_hex) {
+                            catalog.saved.enabled.insert(key, root_hex);
+                            catalog.save()?;
+                        }
                     }
                 }
                 Purpose::Originals(key) => {
@@ -996,58 +1139,29 @@ fn arrived(state: &Showcase, purpose: Purpose, hash: &Hash, bytes: &[u8]) {
         }
     }
     get(state, follow);
-    if !cards.is_empty() {
+    let during_inline_refresh = inline && state.locked().refreshing;
+    if !cards.is_empty() && !during_inline_refresh {
         let state = state.clone();
         std::thread::spawn(move || {
             crate::ton_reads::in_background(|| {
-                let needs = cards
-                    .into_iter()
-                    .flat_map(|card| read_card(&state, card))
-                    .collect();
+                let mut needs = Vec::new();
+                for card in cards {
+                    if crate::ton_reads::is_offline() {
+                        break;
+                    }
+                    needs.extend(read_card(&state, card));
+                }
                 get(&state, needs);
             });
             remember_metadata(&state);
+            super::snapshot::save(&state, false);
             state.notify_updated();
         });
     }
 }
 
-/// After a restart: the list each subscribed curator showed last, with the
-/// titles and covers of its cards, parsed from the role's cache, so that the
-/// showcase is there before the first read of TON. Nothing is asked from the
-/// network here; a list that is not in the cache comes with the first refresh.
-pub(super) fn restore_lists(state: &Showcase) {
-    let shown: Vec<(GameKey, Hash)> = match state.catalog.lock() {
-        Ok(catalog) => catalog
-            .saved
-            .curators
-            .iter()
-            .copied()
-            .filter_map(|key| Some((key, catalog.saved.shown(&key)?)))
-            .collect(),
-        Err(_) => return,
-    };
-    for (key, root) in shown {
-        let list = (|| {
-            let manifest = cached(state, &root, MAX_MANIFEST_BYTES)?;
-            let manifest = root_of(key, &root, &manifest).ok()?;
-            let object = manifest.list()?.list;
-            let list = cached(state, &object.blake3, object.size)?;
-            Some((manifest.decode_list(&list).ok()?, manifest))
-        })();
-        if let (Some((list, manifest)), Ok(mut catalog)) = (list, state.catalog.lock()) {
-            let picks: Vec<GameKey> = list.picks.iter().map(|pick| GameKey(pick.game)).collect();
-            let curator = catalog.curators.entry(key).or_default();
-            curator.record.manifest = Some(manifest);
-            curator.record.root = Some(root);
-            curator.list = Some((root, list));
-            catalog.first_seen(&picks, unix_now());
-        }
-    }
-}
-
 /// Gives delivery the display hints of the games its library owns.
-fn remember_metadata(state: &Showcase) {
+pub(super) fn remember_metadata(state: &Showcase) {
     let games = state.delivery.library_games();
     let known: Vec<_> = match state.catalog.lock() {
         Ok(catalog) => games
@@ -1156,7 +1270,7 @@ pub fn on_event(state: &Showcase, event: &Event) {
                 Some(bytes) => {
                     for purpose in fetch.purposes {
                         if bytes.len() as u64 <= limit_of(purpose) {
-                            arrived(state, purpose, &fetch.hash, &bytes);
+                            arrived(state, purpose, &fetch.hash, &bytes, false);
                         } else {
                             failed(state, purpose, "объект не прошёл проверку".into());
                         }
@@ -1170,6 +1284,7 @@ pub fn on_event(state: &Showcase, event: &Event) {
             }
         }
     }
+    super::snapshot::save(state, false);
     state.notify_updated();
 }
 
@@ -1247,12 +1362,18 @@ impl Drop for RefreshGuard<'_> {
 pub(super) fn refresh_claimed(state: &Showcase, mut kind: super::PendingRefresh) {
     let guard = RefreshGuard(state);
     crate::ton_reads::in_background(|| loop {
+        let clear_offline = {
+            let mut c = state.locked();
+            std::mem::take(&mut c.clear_offline_on_refresh)
+        };
+        if clear_offline {
+            crate::ton_reads::clear_offline();
+        }
         match kind {
             super::PendingRefresh::Full => refresh_once(state),
             super::PendingRefresh::More => refresh_fresh_only(state),
             super::PendingRefresh::None => break,
         }
-        state.notify_updated();
         let next = {
             let mut c = state.locked();
             let pending = std::mem::take(&mut c.pending_refresh);
@@ -1261,6 +1382,9 @@ pub(super) fn refresh_claimed(state: &Showcase, mut kind: super::PendingRefresh)
             }
             pending
         };
+        // Notify AFTER clearing `c.refreshing = false` so coalesced `dodged-catalog`
+        // dispatches always observe the settled `refreshing: false` state.
+        state.notify_updated();
         if next == super::PendingRefresh::None {
             break;
         }
@@ -1288,6 +1412,9 @@ pub(super) fn refresh_fresh_only(state: &Showcase) {
             .into_iter()
             .filter_map(|id| crate::ton_reads::game_key_by_id(id).ok());
         for key in fresh {
+            if crate::ton_reads::is_offline() {
+                anyhow::bail!("TON сейчас не отвечает: повторите позже");
+            }
             let already_tried = state
                 .locked()
                 .cards
@@ -1298,15 +1425,22 @@ pub(super) fn refresh_fresh_only(state: &Showcase) {
                 get(state, needs);
             }
         }
+        if crate::ton_reads::is_offline() {
+            anyhow::bail!("TON сейчас не отвечает: повторите позже");
+        }
         Ok(())
     })();
+    let ok = result.is_ok();
     if let Ok(mut c) = state.catalog.lock() {
         c.error = result
             .err()
             .map(|error| format!("каталог в TON: {error:#}"));
     }
     remember_metadata(state);
-    super::cache::sweep(state);
+    if ok {
+        super::snapshot::save(state, true);
+        super::cache::sweep(state);
+    }
 }
 
 /// Reads TON and asks for what the showcase shows; one refresh at a time,
@@ -1335,6 +1469,9 @@ fn refresh_once(state: &Showcase) {
     let result = (|| -> Result<()> {
         // The curators and their picks first: they are the showcase.
         read_curators(state);
+        if crate::ton_reads::is_offline() {
+            anyhow::bail!("TON сейчас не отвечает: повторите позже");
+        }
         let picks: Vec<GameKey> = catalog
             .lock()
             .map(|c| {
@@ -1346,6 +1483,9 @@ fn refresh_once(state: &Showcase) {
             .unwrap_or_default();
         let mut seen = BTreeSet::new();
         for key in picks {
+            if crate::ton_reads::is_offline() {
+                anyhow::bail!("TON сейчас не отвечает: повторите позже");
+            }
             if seen.insert(key) {
                 let needs = read_card(state, key);
                 get(state, needs);
@@ -1369,6 +1509,9 @@ fn refresh_once(state: &Showcase) {
             let keys: Vec<GameKey> = places.into_iter().map(|(key, _)| key).collect();
             read_board(state, &keys);
         }
+        if crate::ton_reads::is_offline() {
+            anyhow::bail!("TON сейчас не отвечает: повторите позже");
+        }
         let count = game_count(state)?;
         let shown_fresh = {
             let mut c = state.locked();
@@ -1380,13 +1523,20 @@ fn refresh_once(state: &Showcase) {
             .into_iter()
             .filter_map(|id| crate::ton_reads::game_key_by_id(id).ok());
         for key in fresh {
+            if crate::ton_reads::is_offline() {
+                anyhow::bail!("TON сейчас не отвечает: повторите позже");
+            }
             if seen.insert(key) {
                 let needs = read_card(state, key);
                 get(state, needs);
             }
         }
+        if crate::ton_reads::is_offline() {
+            anyhow::bail!("TON сейчас не отвечает: повторите позже");
+        }
         Ok(())
     })();
+    let ok = result.is_ok();
     if let Ok(mut c) = catalog.lock() {
         c.error = result
             .err()
@@ -1394,7 +1544,10 @@ fn refresh_once(state: &Showcase) {
     }
     remember_metadata(state);
     share_lists(state);
-    super::cache::sweep(state);
+    if ok {
+        super::snapshot::save(state, true);
+        super::cache::sweep(state);
+    }
 }
 
 /// Reads the record of each subscribed curator, and asks for the list it may
@@ -1402,7 +1555,10 @@ fn refresh_once(state: &Showcase) {
 pub(super) fn read_curators(state: &Showcase) {
     let curators = state.locked().saved.curators.clone();
     for key in curators {
-        let needs = read_curator(state, key);
+        if crate::ton_reads::is_offline() {
+            break;
+        }
+        let (_, needs) = read_curator(state, key);
         get(state, needs);
     }
 }

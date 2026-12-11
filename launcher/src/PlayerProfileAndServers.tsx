@@ -177,24 +177,24 @@ export function PlayerProfile({
   );
 }
 
-/** «Браузер серверов»: servers of a library game, «Подключиться» starts it. */
+/** «Браузер серверов»: servers across all library games by default (or one
+ * chosen game), «Подключиться» launches the server's game. */
 export function ServerBrowser({
   games,
 }: {
-  /** Library games: the browser looks up and joins servers of the chosen one. */
+  /** Library games: the browser looks up and joins servers across all of them or the chosen one. */
   games: api.LibraryGame[];
 }) {
   const [customAddr, setCustomAddr] = useState("");
   const [extraAddrs, setExtraAddrs] = useState<string[]>([]);
-  const [gameKey, setGameKey] = useState<string | null>(
-    games[0]?.gameKey ?? null,
-  );
+  // `null` means «Все игры» (default).
+  const [gameKey, setGameKey] = useState<string | null>(null);
   const [serverView, setServerView] = useState<{
     gameKey: string | null;
     servers: api.GameServerEntry[];
     loading: boolean;
     error: string | null;
-  }>({ gameKey, servers: [], loading: false, error: null });
+  }>({ gameKey: null, servers: [], loading: false, error: null });
   const serverRequest = useRef(0);
   const {
     servers,
@@ -212,6 +212,7 @@ export function ServerBrowser({
   } | null>(null);
   const joinRequest = useRef(0);
   const selectedGame = games.find((game) => game.gameKey === gameKey) ?? null;
+  const active = api.desktop && (games.length > 0 || extraAddrs.length > 0);
 
   const refreshServers = useCallback(async () => {
     if (!api.desktop) return;
@@ -257,7 +258,6 @@ export function ServerBrowser({
     let stopped = false;
     let inFlight = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const active = api.desktop && (gameKey !== null || extraAddrs.length > 0);
     const clear = () => {
       if (timer !== undefined) {
         clearTimeout(timer);
@@ -297,13 +297,13 @@ export function ServerBrowser({
       clear();
       unsight();
     };
-  }, [refreshServers]);
+  }, [refreshServers, active]);
 
   useEffect(() => {
-    if (gameKey === null || !games.some((game) => game.gameKey === gameKey)) {
-      setGameKey(games[0]?.gameKey ?? null);
+    if (gameKey !== null && !games.some((game) => game.gameKey === gameKey)) {
+      setGameKey(null);
     }
-  }, [games]);
+  }, [games, gameKey]);
 
   useEffect(() => {
     setJoining(null);
@@ -313,13 +313,16 @@ export function ServerBrowser({
     };
   }, [gameKey]);
 
-  const join = async (srv: api.GameServerEntry) => {
-    if (!api.desktop || gameKey === null || joining) return;
+  const join = async (
+    srv: api.GameServerEntry,
+    targetGameKey: string | null,
+  ) => {
+    if (!api.desktop || targetGameKey === null || joining) return;
     const request = ++joinRequest.current;
     setJoining(srv.address);
     setJoined(null);
     try {
-      await api.gameLaunch(gameKey, {
+      await api.gameLaunch(targetGameKey, {
         address: srv.address,
         fingerprint: srv.fingerprint,
       });
@@ -360,10 +363,17 @@ export function ServerBrowser({
           value={gameKey ?? ""}
           disabled={games.length === 0}
           placeholder={t("Нет игр в библиотеке")}
-          choices={games.map((game) => ({
-            value: game.gameKey,
-            label: game.title,
-          }))}
+          choices={
+            games.length === 0
+              ? []
+              : [
+                  { value: "", label: t("Все игры") },
+                  ...games.map((game) => ({
+                    value: game.gameKey,
+                    label: game.title,
+                  })),
+                ]
+          }
           onChange={(value) => setGameKey(value || null)}
         />
       </div>
@@ -378,59 +388,75 @@ export function ServerBrowser({
             ? t("Ищем доступные серверы…")
             : serverError
               ? t("Поиск повторится автоматически.")
-              : t(
-                  "Доступных серверов выбранной игры пока нет. Список обновляется сам.",
-                )}
+              : gameKey === null
+                ? t("Доступных серверов пока нет. Список обновляется сам.")
+                : t(
+                    "Доступных серверов выбранной игры пока нет. Список обновляется сам.",
+                  )}
         </p>
       ) : (
         <ul className="rows server-rows">
-          {servers.map((srv) => (
-            <li key={`${srv.host}:${srv.gamePort}`} className="row">
-              <div className="server-name">
-                <h3>{srv.name}</h3>
-                <p>
-                  <code>{srv.address}</code> ·{" "}
-                  <code title={srv.fingerprint}>
-                    {start(srv.fingerprint, 8)}
-                  </code>
-                </p>
-              </div>
-              <p className="server-load">
-                <span>
-                  {srv.players} / {srv.maxPlayers}
-                </span>
-                <span className={srv.pingMs >= SLOW_PING ? "slow" : ""}>
-                  {t("{ms} мс", { ms: srv.pingMs })}
-                </span>
-              </p>
-              <button
-                type="button"
-                className="accent-button small"
-                disabled={
-                  !api.desktop || selectedGame === null || joining !== null
-                }
-                aria-busy={joining === srv.address || undefined}
-                title={
-                  selectedGame
-                    ? t("Запустить {title}", {
-                        title: selectedGame.title,
-                      })
-                    : t("Выберите игру")
-                }
-                onClick={() => void join(srv)}
+          {servers.map((srv) => {
+            const targetGame =
+              selectedGame ??
+              games.find((game) => game.gameKey === srv.gameKey) ??
+              null;
+            return (
+              <li
+                key={`${srv.host}:${srv.gamePort}:${srv.queryPort}`}
+                className="row"
               >
-                {joining === srv.address ? t("Запуск…") : t("Подключиться")}
-              </button>
-              {joined?.address === srv.address && (
-                <p
-                  className={`server-result ${joined.error ? "bad" : ""}`}
-                  role={joined.error ? "alert" : "status"}
-                >
-                  {joined.text}
+                <div className="server-name">
+                  <h3>{srv.name}</h3>
+                  <p>
+                    {gameKey === null && targetGame && (
+                      <>
+                        <span>{targetGame.title}</span> ·{" "}
+                      </>
+                    )}
+                    <code>{srv.address}</code> ·{" "}
+                    <code title={srv.fingerprint}>
+                      {start(srv.fingerprint, 8)}
+                    </code>
+                  </p>
+                </div>
+                <p className="server-load">
+                  <span>
+                    {srv.players} / {srv.maxPlayers}
+                  </span>
+                  <span className={srv.pingMs >= SLOW_PING ? "slow" : ""}>
+                    {t("{ms} мс", { ms: srv.pingMs })}
+                  </span>
                 </p>
-              )}
-            </li>
-          ))}
+                <button
+                  type="button"
+                  className="accent-button small"
+                  disabled={
+                    !api.desktop || targetGame === null || joining !== null
+                  }
+                  aria-busy={joining === srv.address || undefined}
+                  title={
+                    targetGame
+                      ? t("Запустить {title}", {
+                          title: targetGame.title,
+                        })
+                      : t("Игры нет в библиотеке")
+                  }
+                  onClick={() => void join(srv, targetGame?.gameKey ?? null)}
+                >
+                  {joining === srv.address ? t("Запуск…") : t("Подключиться")}
+                </button>
+                {joined?.address === srv.address && (
+                  <p
+                    className={`server-result ${joined.error ? "bad" : ""}`}
+                    role={joined.error ? "alert" : "status"}
+                  >
+                    {joined.text}
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       <details>

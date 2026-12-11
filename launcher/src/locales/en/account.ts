@@ -169,6 +169,9 @@ export default {
   "Адрес TON": "TON address",
   "Никнейм в играх": "In-game nickname",
   "Поиск повторится автоматически.": "The search will repeat by itself.",
+  "Все игры": "All games",
+  "Доступных серверов пока нет. Список обновляется сам.":
+    "No available servers yet. The list updates by itself.",
   "Доступных серверов выбранной игры пока нет. Список обновляется сам.":
     "No servers of the chosen game yet. The list updates by itself.",
   "Добавить по адресу": "Add by address",

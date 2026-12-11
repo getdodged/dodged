@@ -93,7 +93,7 @@ impl Journal {
     }
 
     /// Writes what changed: `now`, or when the last write is old enough.
-    fn save(&mut self, now: bool) {
+    pub(super) fn save(&mut self, now: bool) {
         let due = now || self.saved_at.is_none_or(|at| at.elapsed() >= WRITE_EVERY);
         let (true, true, Some(path)) = (self.unsaved, due, &self.path) else {
             return;
@@ -156,7 +156,12 @@ impl Catalog {
         }
         for (&key, curator) in &self.curators {
             if !keys.contains(&key) {
-                if let Some((_, list)) = &curator.list {
+                needed.extend(curator.record.root);
+                if let Some(manifest) = curator.record.manifest.as_ref() {
+                    needed.extend(manifest.list().map(|l| l.list.blake3));
+                }
+                if let Some((root, list)) = &curator.list {
+                    needed.insert(*root);
                     let covers = list
                         .picks
                         .iter()
@@ -166,11 +171,20 @@ impl Catalog {
                 }
             }
         }
-        for card in self.cards.values() {
+        for (&key, card) in &self.cards {
             needed.extend(card.root);
             if let Some(page) = card.manifest.as_ref().map(|m| &m.page) {
                 needed.extend(page.cover.map(|cover| cover.blake3));
                 needed.extend(page.header.map(|header| header.blake3));
+                if self.opened_pages.contains(&key) {
+                    needed.extend(page.hero.map(|hero| hero.blake3));
+                    needed.extend(
+                        page.screenshots
+                            .iter()
+                            .take(super::PAGE_SCREENSHOTS)
+                            .map(|shot| shot.blake3),
+                    );
+                }
             }
             // The game of a pick (policy §6) is read once per release.
             let game = card.manifest.as_ref().and_then(|m| m.game());

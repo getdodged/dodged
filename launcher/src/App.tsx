@@ -263,21 +263,86 @@ export default function App() {
   };
   const toggleSharing = () => void switchSharing(!status.requested);
   const openNetworkCard = (game: Game) => {
+    setGroup(null);
     setSelected(game);
     setPage("discover");
   };
+  const [launching, setLaunching] = useState<{ game: Game; seq: number } | null>(
+    null,
+  );
+  const launchSeq = useRef(0);
+  const launchInFlight = useRef<string | null>(null);
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+  const groupRef = useRef(group);
+  groupRef.current = group;
   const playGame = (game: Game) => {
     if (!api.desktop) {
       openNetworkCard(game);
       return;
     }
+    if (launchInFlight.current === game.id || launching?.game.id === game.id) {
+      return;
+    }
+    launchInFlight.current = game.id;
+    setError(null);
     void api
       .gameLaunch(game.id)
-      .then(() => sharing.again())
-      .catch(() => openNetworkCard(game));
+      .then((next) => {
+        sharing.again();
+        if (next.phase === "launchError" || next.phase === "error") {
+          setGroup(null);
+          setSelected(game);
+        } else if (next.phase === "launching") {
+          setLaunching({ game, seq: ++launchSeq.current });
+        }
+      })
+      .catch((err) => setError(String(err)))
+      .finally(() => {
+        if (launchInFlight.current === game.id) launchInFlight.current = null;
+      });
   };
+  useEffect(() => {
+    if (!api.desktop || !launching) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      if (!active) return;
+      void api
+        .gameStatus(launching.game.id)
+        .then((next) => {
+          if (!active) return;
+          if (next.phase === "launching") {
+            timer = setTimeout(check, 400);
+            return;
+          }
+          setLaunching(null);
+          sharing.again();
+          if (next.phase === "launchError" || next.phase === "error") {
+            const onGameList =
+              pageNow.current === "library" ||
+              pageNow.current === "downloads" ||
+              pageNow.current === "discover";
+            if (!selectedRef.current && !groupRef.current && onGameList) {
+              setSelected(launching.game);
+            } else {
+              setError(next.message ?? t("Не удалось запустить игру."));
+            }
+          }
+        })
+        .catch(() => {
+          if (active) setLaunching(null);
+        });
+    };
+    timer = setTimeout(check, 400);
+    return () => {
+      active = false;
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, [launching]);
   const stopGame = (game: Game) => {
     if (!api.desktop) return;
+    if (launching?.game.id === game.id) setLaunching(null);
     void action(() => api.gameStop(game.id)).then((ok) => {
       if (ok) sharing.again();
     });
@@ -351,6 +416,14 @@ export default function App() {
   const opened =
     selected &&
     (known.games.find((game) => game.id === selected.id) ?? selected);
+  const serverBrowserGames = useMemo(() => {
+    const dataOnly = new Set(
+      known.games.filter((g) => g.dataOnly).map((g) => g.id),
+    );
+    return dataOnly.size === 0
+      ? status.libraryGames
+      : status.libraryGames.filter((g) => !dataOnly.has(g.gameKey));
+  }, [known.games, status.libraryGames]);
   const promoPlace: PromoPlace | null =
     opened || group ? "game" : page === "wallet" ? null : page;
 
@@ -653,7 +726,7 @@ export default function App() {
                       }
                     />
                     {account?.exists && account.authenticated && (
-                      <ServerBrowser games={status.libraryGames} />
+                      <ServerBrowser games={serverBrowserGames} />
                     )}
                     {/* «Доход» — раздел «Аккаунта» (h2#income), не пункт дока. */}
                     {accountAddress && (
@@ -682,6 +755,7 @@ export default function App() {
                     onDownload={(game) => requestDownload(game)}
                     onPause={(game) => void sharing.pause(game.id)}
                     onPlay={playGame}
+                    launchingGameId={launching?.game.id ?? null}
                     onStop={stopGame}
                     onUpdateGame={updateGame}
                     category={category}

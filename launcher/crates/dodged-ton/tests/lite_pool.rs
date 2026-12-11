@@ -687,7 +687,7 @@ async fn paid_game_access_needs_the_current_wallets_access_receipt() {
     let other = TonAddress::from_base64_url(BUYER).unwrap();
     assert!(!matches!(
         s.access(&a, Some(&other)).await,
-        Ok(Access::Free | Access::Licensed { .. })
+        Ok(Access::Free { .. } | Access::Licensed { .. })
     ));
 }
 

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-clear-dep-folder"
+description = "Enables the game_clear_dep_folder command without any pre-configured scope."
+commands.allow = ["game_clear_dep_folder"]
+
+[[permission]]
+identifier = "deny-game-clear-dep-folder"
+description = "Denies the game_clear_dep_folder command without any pre-configured scope."
+commands.deny = ["game_clear_dep_folder"]

@@ -173,9 +173,13 @@ struct Gate {
     wake: std::sync::Condvar,
 }
 
+/// How long background TON reads fast-fail after all liteservers are unreachable.
+const OFFLINE_COOLDOWN: Duration = Duration::from_secs(20);
+
 struct GateState {
     busy: bool,
     interactive_waiting: usize,
+    offline_until: Option<Instant>,
 }
 
 impl Gate {
@@ -184,9 +188,34 @@ impl Gate {
             state: std::sync::Mutex::new(GateState {
                 busy: false,
                 interactive_waiting: 0,
+                offline_until: None,
             }),
             wake: std::sync::Condvar::new(),
         }
+    }
+
+    fn is_offline_now(&self) -> bool {
+        let s = self
+            .state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        s.offline_until.is_some_and(|until| Instant::now() < until)
+    }
+
+    fn mark_offline(&self, duration: Duration) {
+        let mut s = self
+            .state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        s.offline_until = Some(Instant::now() + duration);
+    }
+
+    fn clear_offline(&self) {
+        let mut s = self
+            .state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        s.offline_until = None;
     }
 
     fn enter(&self, priority: Priority) -> GateGuard<'_> {
@@ -309,9 +338,8 @@ fn servers(state: &Path) -> (Vec<LiteServer>, Vec<LiteServer>) {
                 match download_config(urls, &file) {
                     Ok(fresh) => {
                         let merged = merge_servers(embedded_liteservers(NETWORK), fresh);
-                        // Priority::Interactive: instant (<1 µs) list swap so dead
-                        // embedded servers stop blocking queued interactive reads.
-                        let _ = block_with(Priority::Interactive, async move {
+                        // Local non-network swap: do not alter `OFFLINE_COOLDOWN`.
+                        let _ = block_local(async move {
                             if let Some(Ok(store)) = READS.get() {
                                 store.lock().await.reader.set_servers(merged);
                             }
@@ -374,18 +402,61 @@ fn fetch_public_config(url: &str) -> Result<(String, Vec<LiteServer>)> {
     Ok((json, list))
 }
 
+/// True while TON recently proved unreachable across all liteservers.
+pub(crate) fn is_offline() -> bool {
+    GATE.is_offline_now()
+}
+
+/// Clears the offline fast-fail cooldown (e.g. when the user explicitly clicks Retry).
+pub(crate) fn clear_offline() {
+    GATE.clear_offline();
+}
+
+/// Whether `error` represents an unreachable TON network (vs. a contract/proof error).
+pub(crate) fn is_offline_error(error: &anyhow::Error) -> bool {
+    error
+        .chain()
+        .any(|cause| matches!(cause.downcast_ref::<ReadError>(), Some(ReadError::Offline)))
+}
+
+/// Runs a purely local runtime operation (e.g. `forget_head`, `set_servers`)
+/// without touching `OFFLINE_COOLDOWN` or queuing behind background network reads.
+fn block_local<T: Send + 'static>(
+    work: impl Future<Output = Result<T>> + Send + 'static,
+) -> Result<T> {
+    let _guard = GATE.enter(Priority::Interactive);
+    let (tx, rx) = std::sync::mpsc::channel();
+    tauri::async_runtime::spawn(async move {
+        let _ = tx.send(work.await);
+    });
+    rx.recv().map_err(|_| anyhow!("операция TON прервана"))?
+}
+
 /// Runs a read on the async runtime and waits for it behind [`GATE`]:
-/// background reads yield to waiting interactive actions.
+/// background reads yield to waiting interactive actions and fast-fail during
+/// [`OFFLINE_COOLDOWN`] instead of queuing 30 s × N timeouts when offline.
 fn block_with<T: Send + 'static>(
     priority: Priority,
     read: impl Future<Output = Result<T>> + Send + 'static,
 ) -> Result<T> {
+    if matches!(priority, Priority::Background) && GATE.is_offline_now() {
+        return Err(anyhow!(ReadError::Offline));
+    }
     let _guard = GATE.enter(priority);
+    if matches!(priority, Priority::Background) && GATE.is_offline_now() {
+        return Err(anyhow!(ReadError::Offline));
+    }
     let (tx, rx) = std::sync::mpsc::channel();
     tauri::async_runtime::spawn(async move {
         let _ = tx.send(read.await);
     });
-    rx.recv().map_err(|_| anyhow!("чтение TON прервано"))?
+    let result = rx.recv().map_err(|_| anyhow!("чтение TON прервано"))?;
+    match &result {
+        Ok(_) => GATE.clear_offline(),
+        Err(error) if is_offline_error(error) => GATE.mark_offline(OFFLINE_COOLDOWN),
+        Err(_) => {}
+    }
+    result
 }
 
 #[cfg(test)]
@@ -461,6 +532,23 @@ pub(crate) fn ensure_game_access(game: GameKey, owner: Option<&TonAddress>) -> R
     Ok(())
 }
 
+/// Records or clears a library game's proven free-access window from a fresh
+/// TON release read (`delivery::note_release`).
+pub(crate) fn note_free_read(
+    state: &Path,
+    game: GameKey,
+    record: &read::GameMutable,
+    proven_at: u32,
+) {
+    licenses::note_free_read(
+        state,
+        &game_identity(game),
+        record,
+        proven_at,
+        family().constants.terms_delay,
+    );
+}
+
 // ---- DTOs returned to the frontend ----
 
 /// What the testnet stands read of a record without its rules.
@@ -533,7 +621,7 @@ fn current_record(game: GameKey, need: Freshness) -> Result<crate::releases::Rea
 }
 
 fn root_state() -> Result<read::RootState> {
-    Ok(block_with(Priority::Background, async {
+    Ok(block_with(default_priority(), async {
         let mut store = reads()?.lock().await;
         Ok(store.root(Freshness::Display).await?)
     })?
@@ -548,7 +636,7 @@ pub(crate) fn game_count() -> Result<u64> {
 /// The next read proves a new head: the publisher wizard (`publish`) looks
 /// for a message it has just sent.
 pub(crate) fn forget_head() -> Result<()> {
-    block_with(default_priority(), async {
+    block_local(async {
         reads()?.lock().await.reader.forget_head();
         Ok(())
     })
@@ -557,7 +645,7 @@ pub(crate) fn forget_head() -> Result<()> {
 /// Drops the cached head only when it is older than `age`, avoiding redundant
 /// head proofs on rapid repeated UI opens/polls.
 pub(crate) fn forget_head_older_than(age: Duration) -> Result<()> {
-    block_with(default_priority(), async move {
+    block_local(async move {
         reads()?.lock().await.reader.forget_head_older_than(age);
         Ok(())
     })
@@ -604,11 +692,13 @@ pub fn send(boc: &[u8]) -> Result<String> {
         .and_then(|b| b.single_root())
         .map_err(|e| anyhow!("external message BoC: {e}"))?;
     let bytes = boc.to_vec();
-    let taken = block_with(Priority::Interactive, async move {
+    let taken = block_local(async move {
         let mut store = reads()?.lock().await;
         Ok(store.reader.broadcast(&bytes).await)
     })?;
-    if taken == 0 {
+    if taken > 0 {
+        GATE.clear_offline();
+    } else {
         fallback_send_boc(boc).context("ни один liteserver не принял сообщение")?;
     }
     Ok(hex::encode(root.cell_hash().as_slice()))
@@ -812,9 +902,20 @@ pub(crate) fn send_external(dest: &TonAddress, body: &tonlib_core::cell::ArcCell
     let boc = dodged_ton::external(dest, body)?;
     let taken = block_with(default_priority(), async move {
         let mut store = reads()?.lock().await;
-        Ok(store.reader.broadcast(&boc).await)
+        let taken = store.reader.broadcast(&boc).await;
+        if taken == 0 {
+            return Err(anyhow!(ReadError::Offline));
+        }
+        Ok(taken)
+    })
+    .map_err(|e| {
+        if is_offline_error(&e) {
+            anyhow!("ни один liteserver не принял сообщение")
+        } else {
+            e
+        }
     })?;
-    anyhow::ensure!(taken > 0, "ни один liteserver не принял сообщение");
+    let _ = taken;
     Ok(())
 }
 
@@ -1022,7 +1123,7 @@ pub(crate) fn receipt_paid(
             return Ok(None);
         };
         let (owner, key, sale) = (owner.clone(), key.clone(), sale(game));
-        block_with(Priority::Interactive, async move {
+        block_with(default_priority(), async move {
             let mut store = reads()?.lock().await;
             if fresh {
                 store.reader.forget_head();

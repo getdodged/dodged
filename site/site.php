@@ -42,10 +42,10 @@ function t($k) {
   return str_replace(array('{gh}', '{file}', '{vt}'), array($ghRepo, h($build['file']), $vtHref), $s);
 }
 
-// Сборка: build.json рядом со страницей (из dist-<версия>/); нет файла или он битый — значения поставки 0.1.32.
-$build = array('version' => '0.1.32', 'file' => 'dodged.exe', 'bytes' => 36110848,
-  'sha256' => '80f34328c985f2316ab528d90073da3cbc3fc7b449fc10fdccd83bfde137b9b2',
-  'blake3' => '15016f119127d25818db530c2e20904dcdef04f6a90f87ce0d88aecdda6be6b4');
+// Сборка: build.json рядом со страницей (из dist-<версия>/); нет файла или он битый — значения поставки 0.1.33.
+$build = array('version' => '0.1.33', 'file' => 'dodged.exe', 'bytes' => 36352512,
+  'sha256' => '6af5ebd4926f481fddd5683a0562231b45f4fbaa47944e14d1a12308c6912b43',
+  'blake3' => '7d1acd55ef93bff5e37ec6a6ef27274a729df3f513ab01341d1b59221db6abf4');
 $json = is_file(__DIR__ . '/build.json') ? json_decode((string)file_get_contents(__DIR__ . '/build.json'), true) : null;
 if (is_array($json) && isset($json['version'], $json['executable']) && is_array($json['executable'])) {
   $x = $json['executable'];

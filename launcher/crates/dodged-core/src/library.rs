@@ -58,6 +58,9 @@ pub struct GameMetadata {
     /// The release names its sources: the mark «Open source».
     #[serde(default)]
     pub open_source: bool,
+    /// Library Capsule (2:3) of the installed release so Library renders cover art offline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<dodged_package::ObjectRef>,
 }
 
 /// Release chain of one TON game: `manifestHash` → required packs.
@@ -227,6 +230,7 @@ impl PackLibrary {
     pub fn open(paths: &Paths) -> Result<Self> {
         paths::ensure_dir(&paths.library_packs())?;
         let journal_path = paths.ensure_state()?.join("network-installs.json");
+        let existed = journal_path.is_file();
         let mut journal = match fs::read(&journal_path) {
             Ok(bytes) => {
                 let parsed = serde_json::from_slice::<serde_json::Value>(&bytes)
@@ -253,6 +257,7 @@ impl PackLibrary {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Journal::default(),
             Err(error) => return Err(error).context("Не удалось прочитать журнал установки"),
         };
+        let original = journal.clone();
         // Older launchers reject schema 3 instead of reading GameKeys as
         // gameIds (schema 2 did the same for BYOA downloads).
         journal.schema_version = 3;
@@ -275,7 +280,9 @@ impl PackLibrary {
             }
         }
         Self::refresh(&mut library.journal, &library.paths.pack_dirs());
-        library.save()?;
+        if !existed || library.journal != original {
+            library.save()?;
+        }
         // Removal may have committed its journal before a locked pack could
         // be deleted. Retry even when no releases remain to resume. A failed
         // cleanup stays journalled and must not prevent opening the library.
@@ -385,11 +392,43 @@ impl PackLibrary {
         &mut self,
         games: impl IntoIterator<Item = (GameKey, GameMetadata)>,
     ) -> Result<()> {
+        let updates: Vec<_> = games
+            .into_iter()
+            .filter(|(game, metadata)| {
+                self.journal.releases.contains_key(game)
+                    && self.journal.metadata.get(game) != Some(metadata)
+            })
+            .collect();
+        if updates.is_empty() {
+            return Ok(());
+        }
         self.update_journal(|journal, _| {
-            for (game, metadata) in games {
+            for (game, metadata) in updates {
                 if journal.releases.contains_key(&game) {
                     journal.metadata.insert(game, metadata);
                 }
+            }
+            Ok(())
+        })
+    }
+
+    /// Backfills `cover` on an existing library metadata entry when absent.
+    pub fn remember_cover(
+        &mut self,
+        game: GameKey,
+        cover: dodged_package::ObjectRef,
+    ) -> Result<()> {
+        if self
+            .journal
+            .metadata
+            .get(&game)
+            .is_none_or(|meta| meta.cover == Some(cover))
+        {
+            return Ok(());
+        }
+        self.update_journal(|journal, _| {
+            if let Some(meta) = journal.metadata.get_mut(&game) {
+                meta.cover = Some(cover);
             }
             Ok(())
         })
@@ -434,6 +473,7 @@ impl PackLibrary {
                             price_usd,
                             asset_notice: None,
                             open_source: false,
+                            cover: None,
                         },
                     );
                 }

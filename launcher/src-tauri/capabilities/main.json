@@ -49,6 +49,8 @@
     "allow-game-update",
     "allow-game-find-sources",
     "allow-game-choose-source",
+    "allow-game-choose-dep-folder",
+    "allow-game-clear-dep-folder",
     "allow-game-prepare",
     "allow-game-cancel-prepare",
     "allow-game-launch",

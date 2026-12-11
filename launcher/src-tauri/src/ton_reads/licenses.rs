@@ -1,12 +1,16 @@
-//! `state/licenses.json`: the receipts this computer has seen proven.
-//! **A receipt of a wallet for a game, once read as paid with proofs, is
-//! paid here without the network** (policy §4): the license (receipt key 0)
-//! opens the game, any other receipt answers `check_receipt`. The protocol
-//! has no refund and no revocation, so the record never goes stale. Nothing
-//! unpaid is ever written, and a free game leaves no record. The key is the
-//! network, the StoreRoot of the family, the game, the wallet and the receipt
-//! key: another wallet or another network reads TON again. A game server
-//! still checks by its own read.
+//! `state/licenses.json`: proven access records this computer has seen.
+//! - **Paid receipts (`licenses`)**: a receipt of a wallet for a game, once
+//!   read as paid with proofs, is paid here without the network (policy §4).
+//!   The protocol has no refund and no revocation, so paid receipts never go
+//!   stale. Keyed by `(network, storeRoot, gameSale, wallet, receiptKey)`.
+//! - **Proven free games (`freeAccess`)**: a game proven free (`price == 0`)
+//!   is cached with its protocol-enforced `freeUntil` (`provenAt + termsDelay`,
+//!   capped by any scheduled paid `pendingPrice.activationAt`). Within that
+//!   window launch succeeds offline with zero TON I/O; after `freeUntil`, TON
+//!   is queried (clearing the entry and blocking launch if the game became
+//!   paid, while still allowing offline launch of an already-proven free game
+//!   when TON is unreachable). Nothing unpaid for a paid game is ever written.
+//! A game server still checks by its own read.
 
 use anyhow::Result;
 use dodged_core::game::GameIdentity;
@@ -19,6 +23,10 @@ const FILE: &str = "licenses.json";
 /// More receipts than this are not remembered: the one proven longest ago
 /// goes first and is simply read from TON again when it is asked for.
 const MAX: usize = 4096;
+/// Allowed wall-clock jitter behind TON shard `gen_utime` when checking a
+/// cached `FreeAccess` window (prevents rollback-to-1970 abuse without false
+/// misses when a freshly read shard block is a few seconds ahead of PC time).
+const FREE_CLOCK_SKEW_SECS: u64 = 300;
 
 /// What a proven read of TON says of the right to launch a game.
 pub(super) use dodged_ton::providers::Access;
@@ -40,9 +48,23 @@ struct License {
     voted: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct FreeAccess {
+    game: GameIdentity,
+    /// Proven block `gen_utime` when effective price was 0.
+    proven_at: u32,
+    /// Earliest Unix time when price could become > 0 on-chain.
+    free_until: u32,
+}
+
 #[derive(Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Saved {
+    #[serde(default)]
     licenses: Vec<License>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    free_access: Vec<FreeAccess>,
 }
 
 /// One receipt in the file: of this game, this wallet and this key (`None`
@@ -112,13 +134,104 @@ impl Slot<'_> {
     }
 }
 
-/// The right of `owner` to launch `game`: a remembered license answers
-/// without `read`; otherwise `read` proves it in TON, and a paid license it
-/// proved is remembered in `state`.
+fn find_free(state: &Path, game: &GameIdentity) -> Option<FreeAccess> {
+    let saved = dodged_core::load_json::<Saved>(&state.join(FILE)).unwrap_or_default();
+    saved.free_access.into_iter().find(|f| f.game == *game)
+}
+
+fn remember_free(state: &Path, game: &GameIdentity, proven_at: u32, free_until: u32) {
+    let path = state.join(FILE);
+    if let Some(existing) = find_free(state, game) {
+        if existing.proven_at > proven_at
+            || (existing.proven_at == proven_at && existing.free_until == free_until)
+        {
+            return;
+        }
+    }
+    let updated = dodged_core::update_json(&path, |saved: &mut Saved| {
+        if let Some(existing) = saved.free_access.iter_mut().find(|f| f.game == *game) {
+            if existing.proven_at > proven_at {
+                return Ok(());
+            }
+            existing.proven_at = proven_at;
+            existing.free_until = free_until;
+        } else {
+            saved.free_access.push(FreeAccess {
+                game: game.clone(),
+                proven_at,
+                free_until,
+            });
+            saved
+                .free_access
+                .sort_by_key(|f| std::cmp::Reverse(f.proven_at));
+            saved.free_access.truncate(MAX);
+        }
+        Ok(())
+    });
+    if let Err(error) = updated {
+        eprintln!("state/{FILE}: {error:#}");
+    }
+}
+
+fn forget_free(state: &Path, game: &GameIdentity) {
+    if find_free(state, game).is_none() {
+        return;
+    }
+    let path = state.join(FILE);
+    let updated = dodged_core::update_json(&path, |saved: &mut Saved| {
+        saved.free_access.retain(|f| f.game != *game);
+        Ok(())
+    });
+    if let Err(error) = updated {
+        eprintln!("state/{FILE}: {error:#}");
+    }
+}
+
+/// Records or clears a library game's proven free-access window from a fresh
+/// TON release read (`delivery::note_release`). Zero disk writes if unchanged.
+pub(super) fn note_free_read(
+    state: &Path,
+    game: &GameIdentity,
+    record: &dodged_ton::read::GameMutable,
+    proven_at: u32,
+    terms_delay: u32,
+) {
+    if let Some(free_until) = record.free_until(proven_at, terms_delay) {
+        remember_free(state, game, proven_at, free_until);
+    } else {
+        forget_free(state, game);
+    }
+}
+
+/// The right of `owner` to launch `game`: a remembered paid license or valid
+/// proven free window answers without `read`; otherwise `read` proves it in
+/// TON, updating `state/licenses.json`. After a proven free window expires, an
+/// offline error still allows launching the previously proven free game, while
+/// any online `Access::Closed` clears the record and blocks launch.
 pub(super) fn access(
     state: &Path,
     game: &GameIdentity,
     owner: Option<&TonAddress>,
+    read: impl FnOnce() -> Result<Access>,
+) -> Result<bool> {
+    access_at(
+        state,
+        game,
+        owner,
+        crate::freshness::unix_now(),
+        super::is_offline(),
+        super::is_offline_error,
+        read,
+    )
+}
+
+fn access_at(
+    state: &Path,
+    game: &GameIdentity,
+    owner: Option<&TonAddress>,
+    now: u64,
+    already_offline: bool,
+    is_offline: impl FnOnce(&anyhow::Error) -> bool,
     read: impl FnOnce() -> Result<Access>,
 ) -> Result<bool> {
     let slot = owner.map(|owner| Slot {
@@ -130,15 +243,39 @@ pub(super) fn access(
     if slot.as_ref().is_some_and(Slot::known) {
         return Ok(true);
     }
-    let (seqno, proven_at) = match read()? {
-        Access::Free => return Ok(true),
-        Access::Closed => return Ok(false),
-        Access::Licensed { seqno, gen_utime } => (seqno, gen_utime),
-    };
-    if let Some(slot) = slot {
-        slot.remember(seqno, proven_at, false);
+    let remembered_free = find_free(state, game);
+    if let Some(entry) = &remembered_free {
+        let lower = u64::from(entry.proven_at).saturating_sub(FREE_CLOCK_SKEW_SECS);
+        if (now >= lower && now < u64::from(entry.free_until)) || already_offline {
+            return Ok(true);
+        }
     }
-    Ok(true)
+    match read() {
+        Ok(Access::Free {
+            gen_utime,
+            free_until,
+        }) => {
+            remember_free(state, game, gen_utime, free_until);
+            Ok(true)
+        }
+        Ok(Access::Closed) => {
+            forget_free(state, game);
+            Ok(false)
+        }
+        Ok(Access::Licensed { seqno, gen_utime }) => {
+            forget_free(state, game);
+            if let Some(slot) = slot {
+                slot.remember(seqno, gen_utime, false);
+            }
+            Ok(true)
+        }
+        Err(error) => {
+            if remembered_free.is_some() && is_offline(&error) {
+                return Ok(true);
+            }
+            Err(error)
+        }
+    }
 }
 
 /// UI status `(paid, voted)` for the game page (`game_license` only; purchase
@@ -311,29 +448,110 @@ mod tests {
         );
     }
 
-    /// Nothing unpaid is remembered: a free game and a refused one are read
-    /// again every time, and neither writes the file.
+    /// Nothing unpaid for a paid game is ever written: `Access::Closed` and a
+    /// paid answer without a wallet leave no file, while proven `Access::Free`
+    /// lives strictly in `freeAccess` (never in `licenses`), skips TON within
+    /// `[proven_at - 300, free_until)`, re-reads TON afterwards (clearing itself
+    /// on `Access::Closed` if the game became paid), and still allows offline
+    /// launch of an already-proven free game on `ReadError::Offline`.
     #[test]
-    fn ton_reads_license_file_holds_paid_licenses_only() {
+    fn ton_reads_license_file_holds_paid_licenses_and_free_windows_safely() {
         let state = tempfile::tempdir().unwrap();
         let (a, owner) = (game("ton-testnet", "0:01"), wallet(1));
-        for (answer, allowed) in [(Access::Free, true), (Access::Closed, false)] {
-            for _ in 0..2 {
-                let mut reads = 0;
-                let read = || {
-                    reads += 1;
-                    Ok(answer)
-                };
-                assert_eq!(
-                    access(state.path(), &a, Some(&owner), read).unwrap(),
-                    allowed
-                );
-                assert_eq!(reads, 1);
-            }
+        for _ in 0..2 {
+            let mut reads = 0;
+            let read = || {
+                reads += 1;
+                Ok(Access::Closed)
+            };
+            assert!(
+                !access_at(state.path(), &a, Some(&owner), 1_000, false, |_| false, read).unwrap()
+            );
+            assert_eq!(reads, 1);
         }
         // A paid license without a wallet cannot be: nothing is written.
-        assert!(access(state.path(), &a, None, || Ok(PAID)).unwrap());
+        assert!(access_at(state.path(), &a, None, 1_000, false, |_| false, || Ok(PAID)).unwrap());
         assert!(!state.path().join(FILE).exists());
+
+        // Proven free game: recorded in `freeAccess` (NOT `licenses`), then 0 ms within window.
+        let free = Access::Free {
+            gen_utime: 1_000,
+            free_until: 1_000 + 7 * 86_400,
+        };
+        assert!(access_at(state.path(), &a, None, 1_000, false, |_| false, || Ok(free)).unwrap());
+        let saved: Saved = dodged_core::load_json(&state.path().join(FILE)).unwrap();
+        assert!(saved.licenses.is_empty(), "free game must never enter paid licenses");
+        assert_eq!(saved.free_access.len(), 1);
+        assert!(access_at(state.path(), &a, None, 1_000 + 86_400, false, |_| false, no_read).unwrap());
+
+        // Stale older block read cannot overwrite a newer shorter `free_until`.
+        remember_free(state.path(), &a, 1_500, 2_000);
+        remember_free(state.path(), &a, 1_200, 9_999_999);
+        assert_eq!(find_free(state.path(), &a).unwrap().free_until, 2_000);
+        // Restore original window for remaining assertions.
+        remember_free(state.path(), &a, 1_600, 1_000 + 7 * 86_400);
+
+        // Clock rollback below `proven_at - 300` forces a live TON read instead of trusting cache.
+        let mut rolled_reads = 0;
+        assert!(access_at(
+            state.path(),
+            &a,
+            None,
+            500,
+            false,
+            |_| false,
+            || {
+                rolled_reads += 1;
+                Ok(free)
+            }
+        )
+        .unwrap());
+        assert_eq!(rolled_reads, 1);
+
+        // Past `free_until` when already known offline: returns 0 ms without waiting 30 s.
+        let after = 1_000 + 7 * 86_400 + 10;
+        assert!(access_at(state.path(), &a, None, after, true, |_| false, no_read).unwrap());
+        // Past `free_until`: offline error still allows previously proven free game (Option A).
+        let offline = || Err(anyhow::anyhow!(dodged_ton::lite::pool::ReadError::Offline));
+        assert!(
+            access_at(state.path(), &a, None, after, false, super::super::is_offline_error, offline)
+                .unwrap()
+        );
+        // Non-offline error past `free_until` still fails.
+        assert!(access_at(
+            state.path(),
+            &a,
+            None,
+            after,
+            false,
+            super::super::is_offline_error,
+            || anyhow::bail!("proof failed")
+        )
+        .is_err());
+        // Online `Access::Closed` (game became paid): clears `freeAccess` and blocks launch.
+        assert!(!access_at(
+            state.path(),
+            &a,
+            Some(&owner),
+            after,
+            false,
+            super::super::is_offline_error,
+            || Ok(Access::Closed)
+        )
+        .unwrap());
+        let saved: Saved = dodged_core::load_json(&state.path().join(FILE)).unwrap();
+        assert!(saved.free_access.is_empty());
+        // Once cleared, going offline again stays blocked!
+        assert!(access_at(
+            state.path(),
+            &a,
+            Some(&owner),
+            after,
+            true,
+            super::super::is_offline_error,
+            offline
+        )
+        .is_err());
     }
 
     /// A damaged file reads as an empty one and does not stop the launch: the
@@ -427,6 +645,7 @@ mod tests {
         };
         let full = Saved {
             licenses: (1..=MAX).map(license).collect(),
+            free_access: Vec::new(),
         };
         dodged_core::atomic_json(&state.path().join(FILE), &full).unwrap();
         let new = game("ton-testnet", "0:new");

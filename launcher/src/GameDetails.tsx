@@ -104,12 +104,13 @@ function releaseText(page: CatalogPage) {
  * until it is here, and without one, the header or the cover, blurred; no
  * picture — the quiet surface of the card.
  */
-function useTopArt(game: Game, page: CatalogPage | null) {
-  const hero = useCatalogImage(game.hero ?? page?.hero).url;
-  const other = useCatalogImage(
-    hero ? null : (game.header ?? page?.header ?? game.cover ?? page?.cover),
-  ).url;
-  return hero ? { url: hero, hero: true } : { url: other, hero: false };
+function useTopArt(game: Game) {
+  const hero = useCatalogImage(game.hero).url;
+  const header = useCatalogImage(hero ? null : game.header).url;
+  const cover = useCatalogImage(hero || header ? null : game.cover).url;
+  return hero
+    ? { url: hero, hero: true }
+    : { url: header ?? cover, hero: false };
 }
 
 /**
@@ -216,17 +217,37 @@ export default function GameDetails({
   onEnableSharing?: () => void;
 }) {
   const page = useGamePage(desktop ? game.id : undefined);
-  const art = useTopArt(game, page);
+  const pagePriceKnown = page?.price != null;
+  const effectiveGenres = page?.genres?.length
+    ? page.genres
+    : game.genres.length
+      ? game.genres
+      : game.genre
+          .split(" · ")
+          .map((item) => item.trim())
+          .filter(Boolean);
   const effectiveGame: Game = {
     ...game,
-    price: game.price ?? page?.price ?? null,
-    priceUsd: game.priceUsd ?? page?.priceUsd ?? null,
-    gameId: game.gameId ?? page?.gameId ?? null,
-    likes: game.likes ?? page?.likes ?? undefined,
-    dislikes: game.dislikes ?? page?.dislikes ?? undefined,
+    title: page?.title || game.title,
+    genres: effectiveGenres,
+    genre: effectiveGenres.join(" · "),
+    price: pagePriceKnown ? (page?.price ?? null) : game.price,
+    priceUsd: pagePriceKnown
+      ? (page?.priceUsd ?? null)
+      : (game.priceUsd ?? null),
+    gameId: page?.gameId ?? game.gameId ?? null,
+    cover: page?.cover ?? game.cover ?? null,
+    header: page?.header ?? game.header ?? null,
+    hero: page?.hero ?? game.hero ?? null,
+    likes: page?.likes ?? game.likes,
+    dislikes: page?.dislikes ?? game.dislikes,
     marks: game.marks?.length ? game.marks : (page?.marks ?? game.marks),
+    hiddenText: page?.hiddenText ?? game.hiddenText ?? null,
     openSource: game.openSource || Boolean(page?.sources),
+    requireSeeding: game.requireSeeding || Boolean(page?.requireSeeding),
+    dataOnly: game.dataOnly || Boolean(page?.dataOnly),
   };
+  const art = useTopArt(effectiveGame);
   const isPaid = paid(effectiveGame);
   const installation = useNetworkGameInstall(
     desktop ? game.id : undefined,
@@ -322,6 +343,7 @@ export default function GameDetails({
   // A disabled one stands after the step that can be taken, and the launch
   // is not offered while the licence notice says the licence is missing.
   const ownBusy = Boolean(downloadBusy || checkingInstall);
+  const waitingPaidCheck = isPaid && licence.paid === null;
   const own =
     !managed &&
     (status?.download && !checkingInstall && onPause ? (
@@ -331,7 +353,11 @@ export default function GameDetails({
       </button>
     ) : purchase ? null : onDownload && !networkReady ? (
       <button
-        className={ownBusy ? "secondary-button" : "primary-button large"}
+        className={
+          ownBusy || waitingPaidCheck
+            ? "secondary-button"
+            : "primary-button large"
+        }
         disabled={ownBusy}
         aria-busy={ownBusy || undefined}
         onClick={() => onDownload(!isPaid)}
@@ -431,16 +457,18 @@ export default function GameDetails({
           )}
           <header className="game-head">
             <div className="game-title">
-              <h1>{game.title}</h1>
+              <h1>{effectiveGame.title}</h1>
             </div>
             <div className="game-chips">
-              {game.genre && <span className="tag">{game.genre}</span>}
-              {(page?.dataOnly || status?.dataOnly) && (
+              {effectiveGame.genres.length > 0 && (
+                <span className="tag">
+                  {effectiveGame.genres.map((g) => t(g)).join(" · ")}
+                </span>
+              )}
+              {(effectiveGame.dataOnly || status?.dataOnly) && (
                 <span className="tag">{t("Пакет файлов")}</span>
               )}
-              {(effectiveGame.requireSeeding ||
-                page?.requireSeeding ||
-                status?.requireSeeding) && (
+              {(effectiveGame.requireSeeding || status?.requireSeeding) && (
                 <span
                   className="tag"
                   title={t(
@@ -533,7 +561,9 @@ export default function GameDetails({
             !(
               managed &&
               ((status?.missingDeps && status.missingDeps.length > 0) ||
-                (status?.outdatedDeps && status.outdatedDeps.length > 0))
+                (status?.outdatedDeps && status.outdatedDeps.length > 0) ||
+                (status?.depFolders &&
+                  Object.keys(status.depFolders).length > 0))
             ) && (
             <div className="notice">
               <span>{t("Требуется пакет файлов:")}</span>{" "}
@@ -584,12 +614,16 @@ export default function GameDetails({
           <div className="card-head">
             <h2>{t("Об игре")}</h2>
           </div>
-          {page?.hiddenText && <p className="notice warn">{page.hiddenText}</p>}
-          <p>
-            {launcherText(game.description)
-              ? t(game.description)
-              : game.description}
-          </p>
+          {effectiveGame.hiddenText ? (
+            <p className="notice warn">{effectiveGame.hiddenText}</p>
+          ) : (
+            <p>
+              {page?.summary ||
+                (launcherText(game.description)
+                  ? t(game.description)
+                  : game.description)}
+            </p>
+          )}
         </section>
         <GameVotes
           game={effectiveGame}
@@ -600,7 +634,7 @@ export default function GameDetails({
       </div>
       <GameRequirements requirements={page?.requirements} />
       <GameAssetNotice notice={assetNotice} />
-      <GameLabels game={effectiveGame} />
+      <GameLabels game={{ ...effectiveGame, hiddenText: null }} />
       {desktop && page?.sources && (
         <Sources
           gameKey={game.id}

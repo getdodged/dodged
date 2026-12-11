@@ -203,31 +203,56 @@ impl Delivery {
         }
     }
 
+    /// Library games' active manifest hashes + cached display metadata for
+    /// cold-start offline showcase hydration (`catalog::snapshot`).
+    pub(crate) fn library_manifests(
+        &self,
+    ) -> Vec<(GameKey, ObjectHash, Option<dodged_core::GameMetadata>)> {
+        self.with_library(|library| {
+            Ok(library
+                .releases()
+                .iter()
+                .map(|(&game, release)| {
+                    (game, release.manifest, library.game_metadata(game).cloned())
+                })
+                .collect())
+        })
+        .unwrap_or_default()
+    }
+
     /// What in the role's cache is not the showcase's to remove: the roots and
     /// objects of the releases and updates of the library, the roots and
     /// objects of the publish journal, what the launcher's updater shares,
     /// every object a game asked for and every download that still runs.
     /// `None` while the library cannot say.
     pub(crate) fn held_objects(&self) -> Option<BTreeSet<ObjectHash>> {
-        let (mut held, library_packs) = self
+        let (mut held, library_roots, library_packs) = self
             .with_library(|library| {
-                let releases = library
+                let releases: Vec<_> = library
                     .releases()
                     .values()
-                    .chain(library.updates().values());
+                    .chain(library.updates().values())
+                    .collect();
+                let roots: Vec<ObjectHash> = releases.iter().map(|r| r.manifest).collect();
                 let mut objects: BTreeSet<ObjectHash> = releases
+                    .into_iter()
                     .flat_map(|release| {
                         let packs = release.packs.iter().map(|(hash, _)| *hash);
                         packs.chain([release.manifest])
                     })
                     .collect();
                 objects.extend(library.installed_packs());
-                Ok((objects, library.paths().object_dirs()))
+                Ok((objects, roots, library.paths().object_dirs()))
             })
             .ok()?;
-        let mut dirs = library_packs;
-        if let Ok(cache) = dodged_net::managed_pack_root() {
-            dirs.push(cache);
+        let dirs = library_packs;
+        // Keep installed/updating games' artwork (cover, header, hero, screenshots)
+        // pinned out of the 256 MiB showcase LRU sweep so offline Library & game
+        // pages never lose their images.
+        for root in library_roots {
+            if let Ok((manifest, _)) = dodged_core::game::read_manifest(&dirs, &root) {
+                held.extend(manifest.page.images().map(|image| image.blake3));
+            }
         }
         let published_roots: Vec<ObjectHash> = {
             let book = lock(&self.releases);
@@ -296,6 +321,20 @@ impl Delivery {
     pub(crate) fn library_games(&self) -> Vec<GameKey> {
         self.with_library(|library| Ok(library.releases().keys().copied().collect::<Vec<_>>()))
             .unwrap_or_default()
+    }
+
+    /// Cheap membership check without cloning the full library key list.
+    pub(crate) fn has_library_game(&self, game: GameKey) -> bool {
+        self.with_library(|library| Ok(library.releases().contains_key(&game)))
+            .unwrap_or(false)
+    }
+
+    /// Backfills `GameMetadata.cover` from a locally verified library manifest
+    /// without touching price or triggering disk writes if already stored.
+    pub(crate) fn remember_cover(&self, game: GameKey, cover: dodged_package::ObjectRef) {
+        if let Err(error) = self.with_library(|library| library.remember_cover(game, cover)) {
+            eprintln!("library cover backfill: {error}");
+        }
     }
 
     /// Display hints of the showcase for the games the library owns.

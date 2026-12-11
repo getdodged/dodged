@@ -141,6 +141,8 @@ pub struct BoardView {
 pub struct CatalogView {
     /// "loading" | "ready" | "empty" | "error".
     state: &'static str,
+    /// True while a background refresh is running (even when cached data is already shown).
+    refreshing: bool,
     error: Option<String>,
     /// The curators' picks, by the number of curators that picked them;
     /// the marked ones last.
@@ -347,7 +349,7 @@ impl Catalog {
     /// iroh `list.json` (`until = 0`).
     fn board(&self, own_wallet: Option<&str>) -> (Vec<BoardView>, bool) {
         let places = self.board_places();
-        let mut loading = false;
+        let mut loading = self.board.is_none() && self.refreshing;
         let mut shown = Vec::new();
         let mut seen = std::collections::BTreeSet::new();
         for (key, until) in &places {
@@ -561,8 +563,10 @@ impl Catalog {
             };
             let mut view = self.game_view(key, None, &copies, &verdicts);
             // A page is kept only while the record qualifies or is picked
-            // (`reads::read_card`): a picked one stands among the picks.
-            let waits = view.verified && view.curators.is_empty();
+            // (`reads::read_card`), or is installed in the library; only
+            // qualifying non-picked records stand in «Отборочные».
+            let qualifies = self.cards.get(&key).is_some_and(|c| c.qualifying);
+            let waits = view.verified && view.curators.is_empty() && qualifies;
             // A page whose text fails the filter is not in «Отборочные».
             let shows = view.listed && view.copy_of.is_none() && view.hidden_text.is_none();
             if waits && shows {
@@ -580,16 +584,22 @@ impl Catalog {
         let loading = self.refreshing || !self.fetches.is_empty();
         let empty = games.is_empty() && fresh.is_empty();
         let (board, board_loading) = self.board(own_wallet.as_deref());
+        let has_cached = !empty || !board.is_empty();
         CatalogView {
-            state: if loading {
+            state: if !has_cached && loading {
                 "loading"
-            } else if self.error.is_some() && empty {
+            } else if self.error.is_some() && !has_cached {
                 "error"
-            } else if empty {
+            } else if empty
+                && !loading
+                && self.error.is_none()
+                && (board.is_empty() || !subscribed.is_empty())
+            {
                 "empty"
             } else {
                 "ready"
             },
+            refreshing: loading,
             error: self.error.clone(),
             games,
             fresh,
@@ -654,6 +664,17 @@ pub struct PageView {
     activation_at: Option<u32>,
     /// The page text failed the text filter: the line to show.
     hidden_text: Option<&'static str>,
+    /// Verified title of the page (passed through text filter; available offline
+    /// for library games and full-length for «Отборочные» cards).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    title: Option<String>,
+    /// Verified genres of the page (passed through text filter).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    genres: Vec<String>,
+    /// Verified summary text of the page (available offline for library games
+    /// even when the showcase has no card for them).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    summary: Option<String>,
     /// Verified artwork references of the page, available even when opened by
     /// direct link (`dodged://`) or from the library without a showcase card.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -684,7 +705,7 @@ pub struct PageView {
 pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
     let catalog = state.locked();
     let card = catalog.cards.get(&key);
-    let read_card = card.filter(|c| c.price.is_some());
+    let read_card = card.filter(|c| c.game_id.is_some() && c.price.is_some());
     let release = card.and_then(|c| c.release);
     let page = card.and_then(|c| c.manifest.as_ref()).map(|m| &m.page);
     let shots = page.map(|p| p.screenshots.as_slice()).unwrap_or_default();
@@ -692,6 +713,22 @@ pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
     let hidden_text = catalog
         .game_view(key, None, &BTreeMap::new(), &VerdictIndex::default())
         .hidden_text;
+    let shown_text = if hidden_text.is_some() {
+        None
+    } else {
+        catalog.page_text(key).flatten()
+    };
+    let title = shown_text
+        .as_ref()
+        .map(|text| text.title.clone())
+        .filter(|text| !text.is_empty());
+    let genres = shown_text
+        .as_ref()
+        .map(|text| text.genres.clone())
+        .unwrap_or_default();
+    let summary = shown_text
+        .map(|text| text.summary)
+        .filter(|text| !text.is_empty());
     let requirements = if hidden_text.is_some() {
         None
     } else {
@@ -701,8 +738,8 @@ pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
     PageView {
         link: dodged_sdk_proto::ids::link(crate::ton_reads::family().network_id, &key),
         game_id: card.and_then(|c| c.game_id),
-        price: card.and_then(|c| c.price.clone()),
-        price_usd: card.and_then(|c| c.price_usd.clone()),
+        price: read_card.and_then(|c| c.price.clone()),
+        price_usd: read_card.and_then(|c| c.price_usd.clone()),
         listed: read_card.map(|c| c.listed),
         frozen: card.is_some_and(|c| c.frozen),
         likes: read_card.map(|c| c.likes),
@@ -711,6 +748,9 @@ pub(super) fn page(state: &Showcase, key: GameKey) -> PageView {
         release_id: release.map(|(id, _)| id),
         activation_at: release.map(|(_, at)| at),
         hidden_text,
+        title,
+        genres,
+        summary,
         cover: page.and_then(|p| p.cover).map(ObjectView::from),
         header: page.and_then(|p| p.header).map(ObjectView::from),
         hero: page.and_then(|p| p.hero).map(ObjectView::from),

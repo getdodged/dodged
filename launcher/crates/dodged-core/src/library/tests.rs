@@ -598,6 +598,7 @@ fn failed_metadata_write_can_be_retried_with_identical_metadata() -> Result<()> 
         price_usd: None,
         asset_notice: None,
         open_source: false,
+        cover: None,
     };
     library.remember_game(g(5), old.clone())?;
     let new = GameMetadata {

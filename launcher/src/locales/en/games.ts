@@ -173,6 +173,12 @@ export default {
     "File package installed. It cannot be launched directly — other games use it.",
   "Для запуска установите требуемый пакет файлов:":
     "Install the required file package to launch:",
+  "Для запуска установите требуемый пакет файлов или укажите свою папку:":
+    "Install the required file package or choose your own local folder:",
+  "Указать свою папку": "Choose local folder",
+  "Папка файлов ({id})": "Local files folder ({id})",
+  "Изменить папку": "Change folder",
+  "Отвязать": "Unlink",
   "Требуется пакет файлов:": "Requires file package:",
   "Доступно обновление для требуемого пакета файлов:":
     "An update is available for a required file package:",

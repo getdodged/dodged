@@ -125,9 +125,10 @@ shots("10-profile", [
     target: browser,
     steps: async (page) => {
       await open(page);
-      await expect(browser(page)).toContainText(
-        "Доступных серверов выбранной игры пока нет",
+      await expect(browser(page).getByLabel("Игра", { exact: true })).toHaveText(
+        "Все игры",
       );
+      await expect(browser(page)).toContainText("Доступных серверов пока нет");
     },
   },
   {

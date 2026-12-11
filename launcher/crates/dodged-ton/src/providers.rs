@@ -80,8 +80,9 @@ impl VipPass {
 /// The right of a wallet to launch a game (§3.10).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
-    /// The effective price is 0: no license is needed.
-    Free,
+    /// The effective price is 0: no license is needed, and the contract
+    /// guarantees price stays 0 until at least `free_until`.
+    Free { gen_utime: u32, free_until: u32 },
     /// The license `Receipt(sale, wallet, 0)` is paid, proven in this block.
     Licensed { seqno: u32, gen_utime: u32 },
     /// A paid game without a paid license of this wallet, or without a wallet.
@@ -91,12 +92,20 @@ pub enum Access {
 /// `None` means a paid game's wallet-specific access receipt must be proven.
 /// `at` is the `gen_utime` of the block the record was read in: the effective
 /// price is taken at that time (§3.7); at price 0 no license is needed (§3.10).
-fn access_without_receipt(game: &GameState, at: u32, has_owner: bool) -> Result<Option<Access>> {
+fn access_without_receipt(
+    game: &GameState,
+    at: u32,
+    terms_delay: u32,
+    has_owner: bool,
+) -> Result<Option<Access>> {
     let Some(record) = &game.mutable else {
         bail!("игра #{} не настроена в магазине", game.game_id);
     };
-    Ok(if !record.needs_license(at) {
-        Some(Access::Free)
+    Ok(if let Some(free_until) = record.free_until(at, terms_delay) {
+        Some(Access::Free {
+            gen_utime: at,
+            free_until,
+        })
     } else if !has_owner {
         Some(Access::Closed)
     } else {
@@ -245,8 +254,12 @@ impl<T: LiteTransport> Store<T> {
         owner: Option<&TonAddress>,
     ) -> Result<Access, ReadError> {
         let game = self.game(sale, Freshness::Action).await?;
-        if let Some(access) = access_without_receipt(&game.value, game.gen_utime, owner.is_some())?
-        {
+        if let Some(access) = access_without_receipt(
+            &game.value,
+            game.gen_utime,
+            self.family.constants.terms_delay,
+            owner.is_some(),
+        )? {
             return Ok(access);
         }
         let owner = owner.expect("paid access requires a current wallet");
@@ -646,7 +659,8 @@ mod tests {
             mutable: None,
         };
         // A record before ConfigureGame is not a game.
-        assert!(access_without_receipt(&game, 100, true).is_err());
+        let delay = 7 * 86_400;
+        assert!(access_without_receipt(&game, 100, delay, true).is_err());
         let mut record = GameMutable {
             listed: true,
             frozen: false,
@@ -666,23 +680,51 @@ mod tests {
         };
         game.mutable = Some(record.clone());
         assert_eq!(
-            access_without_receipt(&game, 100, false).unwrap(),
-            Some(Access::Free)
+            access_without_receipt(&game, 100, delay, false).unwrap(),
+            Some(Access::Free {
+                gen_utime: 100,
+                free_until: 100 + delay,
+            })
         );
         assert_eq!(
-            access_without_receipt(&game, 100, true).unwrap(),
-            Some(Access::Free)
+            access_without_receipt(&game, 100, delay, true).unwrap(),
+            Some(Access::Free {
+                gen_utime: 100,
+                free_until: 100 + delay,
+            })
         );
+        // A scheduled non-zero pending price caps `free_until` at `activation_at`.
+        record.pending_price = Some(crate::read::PendingPrice {
+            price: BigUint::from(50_000_000u32),
+            price_usd: BigUint::ZERO,
+            usd_rate: TonAddress::NULL,
+            activation_at: 500,
+        });
+        game.mutable = Some(record.clone());
+        assert_eq!(
+            access_without_receipt(&game, 100, delay, false).unwrap(),
+            Some(Access::Free {
+                gen_utime: 100,
+                free_until: 500,
+            })
+        );
+        // Once `activation_at` is reached, a license is required.
+        assert_eq!(
+            access_without_receipt(&game, 500, delay, false).unwrap(),
+            Some(Access::Closed)
+        );
+        assert_eq!(access_without_receipt(&game, 500, delay, true).unwrap(), None);
+        record.pending_price = None;
         record.price = BigUint::from(50_000_000u32);
         game.mutable = Some(record.clone());
         assert_eq!(
-            access_without_receipt(&game, 100, false).unwrap(),
+            access_without_receipt(&game, 100, delay, false).unwrap(),
             Some(Access::Closed)
         );
-        assert_eq!(access_without_receipt(&game, 100, true).unwrap(), None);
+        assert_eq!(access_without_receipt(&game, 100, delay, true).unwrap(), None);
         // Delisting stops new purchases, not an owner's existing access.
         record.listed = false;
         game.mutable = Some(record);
-        assert_eq!(access_without_receipt(&game, 100, true).unwrap(), None);
+        assert_eq!(access_without_receipt(&game, 100, delay, true).unwrap(), None);
     }
 }

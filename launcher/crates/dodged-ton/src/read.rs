@@ -78,6 +78,29 @@ impl GameMutable {
         *self.effective_price(at) != BigUint::ZERO
     }
 
+    /// Earliest proven Unix time until which a currently free record cannot
+    /// become paid (`terms_delay` from `Family::constants`, capped by any
+    /// already-scheduled non-zero `pending_price.activation_at`). Returns
+    /// `None` if the record already requires a license at `at`.
+    pub fn free_until(&self, at: u32, terms_delay: u32) -> Option<u32> {
+        if self.needs_license(at) {
+            return None;
+        }
+        let ceiling = at.saturating_add(terms_delay);
+        let pending_paid = self
+            .pending_price
+            .as_ref()
+            .filter(|p| {
+                p.activation_at > at
+                    && (p.price != BigUint::ZERO || p.price_usd != BigUint::ZERO)
+            })
+            .map(|p| p.activation_at);
+        Some(match pending_paid {
+            Some(starts_at) => ceiling.min(starts_at),
+            None => ceiling,
+        })
+    }
+
     /// The price in dollars in force at `at`, as [`Self::effective_price`].
     pub fn effective_price_usd(&self, at: u32) -> &BigUint {
         match &self.pending_price {

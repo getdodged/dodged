@@ -117,6 +117,8 @@ fn main() {
         "game_update",
         "game_find_sources",
         "game_choose_source",
+        "game_choose_dep_folder",
+        "game_clear_dep_folder",
         "game_prepare",
         "game_cancel_prepare",
         "game_launch",

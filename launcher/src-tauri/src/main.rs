@@ -692,8 +692,10 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
     });
     // Restore the journal before public sharing or the catalogue can start
     // the role: its first restore_requests must include installed packs.
+    let mut initial_open_failed = false;
     if let Some(paths) = &initial_paths {
         if let Err(message) = open_state(&delivery, &showcase, paths) {
+            initial_open_failed = true;
             delivery.role_failed(message);
         }
     }
@@ -733,18 +735,20 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
     showcase.own_wallet(|| crate::core::wallet_address().map(|w| w.to_hex()));
     let has_paths = initial_paths.is_some();
     // The open nodes of the Board, read with proofs in the background and
-    // saved for the next start of the role — and applied immediately if the
-    // running role could not reach the DHT (policy §5).
-    let board_delivery = delivery.clone();
-    std::thread::spawn(move || {
-        ton_reads::in_background(|| {
-            if let Ok(count) = ton_reads::refresh_board_nodes() {
-                if count > 0 {
-                    board_delivery.apply_board_nodes();
+    // saved for the next start of the role — only needed as a standalone pass
+    // on hidden tray startups (visible launches read the Board via `catalog_refresh`).
+    if background {
+        let board_delivery = delivery.clone();
+        std::thread::spawn(move || {
+            ton_reads::in_background(|| {
+                if let Ok(count) = ton_reads::refresh_board_nodes() {
+                    if count > 0 {
+                        board_delivery.apply_board_nodes();
+                    }
                 }
-            }
+            });
         });
-    });
+    }
     // Background keeper: flushes timed-out UsdRate quotes and refreshes DHT
     // node lists for this wallet's places on the Board.
     let keeper = delivery.clone();
@@ -761,8 +765,14 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
         // Unfinished release downloads continue after a launcher restart.
         let (resumed, showcase) = (delivery.clone(), showcase.clone());
         std::thread::spawn(move || {
-            let result =
-                open_state(&resumed, &showcase, &paths).and_then(|()| resumed.resume(&paths));
+            let result = if initial_open_failed {
+                open_state(&resumed, &showcase, &paths).and_then(|()| {
+                    showcase.notify_updated();
+                    resumed.resume(&paths)
+                })
+            } else {
+                resumed.resume(&paths)
+            };
             if let Err(message) = result {
                 resumed.role_failed(message);
             }
@@ -823,11 +833,6 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
         return Err(reason.into());
     }
     window.build()?;
-    // The window opened: a new version on trial passed it, and the updater
-    // begins to read the network.
-    if let Some(updater) = app.try_state::<Updater>() {
-        updater.window_opened();
-    }
     if let Some(paths) = &initial.paths {
         let licenses_root = paths.app_data.clone();
         std::thread::spawn(move || {
@@ -866,6 +871,8 @@ fn setup_app(app: &mut tauri::App, background: bool) -> Result<(), Box<dyn std::
         }
         if let Some(updater) = app.try_state::<Updater>() {
             updater.on_updated(emit("dodged-updater"));
+            // Notify after listener registration so early updater events aren't dropped.
+            updater.window_opened();
         }
         crate::core::on_vip_updated(emit("dodged-vip"));
         publish::on_collection_updated(emit("dodged-collection"));
@@ -1115,6 +1122,8 @@ fn main() {
             game_update,
             game_find_sources,
             game_choose_source,
+            game_choose_dep_folder,
+            game_clear_dep_folder,
             game_prepare,
             game_cancel_prepare,
             game_launch,
@@ -1200,6 +1209,9 @@ fn main() {
                     let delivery = app.state::<Delivery>();
                     delivery.shutdown_games();
                     let _ = delivery.stop_role();
+                    if let Some(showcase) = app.try_state::<Showcase>() {
+                        showcase.flush_snapshot();
+                    }
                     crate::core::flush_delivered();
                     // A version staged for the automatic update: the next
                     // start runs it.

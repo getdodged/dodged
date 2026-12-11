@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-choose-dep-folder"
+description = "Enables the game_choose_dep_folder command without any pre-configured scope."
+commands.allow = ["game_choose_dep_folder"]
+
+[[permission]]
+identifier = "deny-game-choose-dep-folder"
+description = "Denies the game_choose_dep_folder command without any pre-configured scope."
+commands.deny = ["game_choose_dep_folder"]

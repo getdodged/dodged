@@ -19,12 +19,23 @@ use tauri::State;
 pub async fn game_check_update(
     state: State<'_, Games>,
     game_key: GameKey,
+    interactive: Option<bool>,
 ) -> Result<SharingStatus, String> {
     let games = state.inner().clone();
+    let explicit = interactive.unwrap_or(false);
     blocking(move || {
-        games
-            .delivery
-            .recheck_now(game_key, crate::ton_reads::release_record)
+        if explicit {
+            crate::ton_reads::clear_offline();
+            games
+                .delivery
+                .recheck_now(game_key, crate::ton_reads::release_record)
+        } else {
+            crate::ton_reads::in_background(|| {
+                games
+                    .delivery
+                    .recheck_now(game_key, crate::ton_reads::release_record)
+            })
+        }
     })
     .await?;
     Ok(state.delivery.status())
@@ -124,6 +135,29 @@ pub async fn game_choose_source(
 ) -> Result<GameStatus, String> {
     let state = state.inner().clone();
     blocking(move || state.bind_originals(game_key, Some(source_id))).await
+}
+
+/// «Указать свою папку» for a `deps/1` (`payload.uses`) package: the folder
+/// comes from the native dialog only; a closed dialog changes nothing.
+#[tauri::command]
+pub async fn game_choose_dep_folder(
+    state: State<'_, Games>,
+    game_key: GameKey,
+    dep_key: GameKey,
+) -> Result<GameStatus, String> {
+    let state = state.inner().clone();
+    blocking(move || state.choose_dep_folder(game_key, dep_key)).await
+}
+
+/// Unbinds a user-chosen local folder for a `deps/1` (`payload.uses`) package.
+#[tauri::command]
+pub async fn game_clear_dep_folder(
+    state: State<'_, Games>,
+    game_key: GameKey,
+    dep_key: GameKey,
+) -> Result<GameStatus, String> {
+    let state = state.inner().clone();
+    blocking(move || state.clear_dep_folder(game_key, dep_key)).await
 }
 
 #[tauri::command]
