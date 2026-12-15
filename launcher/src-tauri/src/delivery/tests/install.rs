@@ -300,7 +300,10 @@ fn sharing_status_reports_installing_games_without_leaking_game_text() -> anyhow
     let status = state.status();
     assert_eq!(status.installing_games.len(), 1);
     assert_eq!(status.installing_games[0].phase, "installing");
-    assert_eq!(status.installing_games[0].message, "Установка файлов…");
+    assert_eq!(
+        status.installing_games[0].message,
+        "Распаковка файлов на диск…"
+    );
 
     // 3. Active preparation never copies `from_game == true` text into `InstallingGame`.
     let (token, _) = state
@@ -341,7 +344,10 @@ fn sharing_status_reports_installing_games_without_leaking_game_text() -> anyhow
     );
     let status = state.status();
     assert_eq!(status.installing_games[0].phase, "installing");
-    assert_eq!(status.installing_games[0].message, "Установка файлов…");
+    assert_eq!(
+        status.installing_games[0].message,
+        "Распаковка файлов на диск…"
+    );
     assert!(!status.installing_games[0]
         .message
         .contains("EVIL GAME TEXT"));

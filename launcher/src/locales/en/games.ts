@@ -92,7 +92,12 @@ export default {
   Ошибка: "Error",
   Пиры: "Peers",
   "Проверка файлов…": "Verifying files…",
+  "Проверка файлов на диске…": "Verifying files on disk…",
+  "Проверка скачанных файлов на диске…": "Verifying downloaded files on disk…",
   "Установка файлов…": "Installing files…",
+  "Распаковка файлов на диск…": "Unpacking files to disk…",
+  "Скачивание файлов из сети": "Downloading files from the network",
+  "Ищем раздающих файлы игры": "Finding seeders for game files",
   "Завершаем отмену…": "Finishing cancellation…",
   "Файлы игры будут удалены. Сохранения останутся.":
     "Game files will be removed. Saves will remain.",
@@ -125,6 +130,14 @@ export default {
   "Готово к установке": "Ready to install",
   "Релиз на проверке": "Release pending",
   "Проверка файлов": "Verifying files",
+  "Проверка файлов на диске": "Verifying files on disk",
+  "Распаковка на диск": "Unpacking to disk",
+  "Загрузка из сети завершена — файлы распаковываются на диск.":
+    "Download complete — unpacking files to disk locally.",
+  "Проверяем целостность файлов на диске — повторная загрузка не идёт.":
+    "Verifying file integrity on disk — nothing is being re-downloaded.",
+  "Загрузка из сети завершена — проверяем скачанные файлы перед распаковкой.":
+    "Download complete — verifying downloaded files before unpacking.",
   Установка: "Installing",
   "Ошибка установки": "Installation error",
   "Ошибка запуска": "Launch error",

@@ -1491,6 +1491,11 @@ fn refresh_once(state: &Showcase) {
                 get(state, needs);
             }
         }
+        // Surface subscribed curators' picks to the UI and persist the snapshot
+        // immediately instead of waiting for Board and «Отборочные» TON reads.
+        remember_metadata(state);
+        super::snapshot::save(state, false);
+        state.notify_updated();
         // «Доска кураторов»: the records standing on the Board are read as
         // curators without a subscription. A failed read of the Board keeps
         // the places read before and fails nothing else.
@@ -1508,6 +1513,7 @@ fn refresh_once(state: &Showcase) {
             };
             let keys: Vec<GameKey> = places.into_iter().map(|(key, _)| key).collect();
             read_board(state, &keys);
+            state.notify_updated();
         }
         if crate::ton_reads::is_offline() {
             anyhow::bail!("TON сейчас не отвечает: повторите позже");

@@ -293,3 +293,104 @@ fn download_eta_reports_remaining_seconds_for_single_game_and_hides_when_multipl
     assert_eq!(state.download_progress(game_a).unwrap().unwrap().remaining_seconds, None);
     assert_eq!(state.status().download_remaining_seconds, None);
 }
+
+#[test]
+fn pause_and_resume_does_not_double_count_completed_packs() -> anyhow::Result<()> {
+    let root = tempfile::tempdir()?;
+    let (state, _) = temp_state(root.path())?;
+    let game = test_game(15);
+    let gib = 1u64 << 30;
+    let pack1 = [0x11; 32];
+    let pack2 = [0x22; 32];
+    let size1 = 160 * gib;
+    let size2 = 48 * gib;
+    let pending = vec![
+        (pack1, ObjectSize::Exact(size1)),
+        (pack2, ObjectSize::Exact(size2)),
+    ];
+
+    let first = state
+        .reserve_release(game, pending.clone())
+        .map_err(anyhow::Error::msg)?
+        .expect("initial reserve");
+    state.apply_event(Event::DownloadComplete {
+        request_id: first[0].0,
+        hash: pack1,
+        total_bytes: size1,
+        downloaded_bytes: size1,
+        providers_used: 1,
+    });
+
+    // Pause keeps completed pack1 for the paused Downloads view and pauses pack2.
+    state
+        .pause_game_download(game)
+        .map_err(anyhow::Error::msg)?;
+    assert_eq!(state.status().downloads.len(), 2);
+
+    // Resume twice in a row: totals must stay at exactly 208 GiB, never 368+ GiB.
+    for _ in 0..2 {
+        let resumed = state
+            .reserve_release(game, pending.clone())
+            .map_err(anyhow::Error::msg)?
+            .expect("resumed reserve");
+        assert_eq!(state.status().downloads.len(), 2);
+        state.apply_event(Event::DownloadComplete {
+            request_id: resumed[0].0,
+            hash: pack1,
+            total_bytes: size1,
+            downloaded_bytes: 0,
+            providers_used: 0,
+        });
+        state.apply_event(Event::DownloadProgress {
+            request_id: resumed[1].0,
+            hash: pack2,
+            verified_bytes: gib / 2,
+            total_bytes: size2,
+            peers: 1,
+        });
+        let progress = state
+            .download_progress(game)
+            .map_err(anyhow::Error::msg)?
+            .expect("active progress");
+        assert_eq!(progress.files, 2);
+        assert_eq!(progress.total_bytes, Some(size1 + size2));
+        assert_eq!(progress.verified_bytes, size1 + gib / 2);
+        assert_eq!(state.status().downloads.len(), 2);
+
+        state
+            .pause_game_download(game)
+            .map_err(anyhow::Error::msg)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn reserve_batch_replaces_completed_entries_for_same_hash() {
+    let state = Delivery::alone();
+    let game = test_game(16);
+    let manifest = [0xaa; 32];
+    let pack = [0xbb; 32];
+    let mut network = state.network.lock().unwrap();
+    let id1 = network.reserve(Some(game), manifest, ObjectSize::Exact(4096));
+    network.downloads.get_mut(&id1).unwrap().state = DownloadState::Completed;
+    network.downloads.get_mut(&id1).unwrap().verified_bytes = 4096;
+    // Also seed a stale completed entry from a previous install (`retain_for_install = false`).
+    let old = network.reserve(Some(game), [0xcc; 32], ObjectSize::Exact(9999));
+    {
+        let entry = network.downloads.get_mut(&old).unwrap();
+        entry.state = DownloadState::Completed;
+        entry.retain_for_install = false;
+    }
+
+    let batch = network.reserve_batch(
+        Some(game),
+        [
+            (manifest, ObjectSize::Exact(4096)),
+            (pack, ObjectSize::Exact(100_000)),
+        ],
+    );
+    assert_eq!(batch.len(), 2);
+    assert_eq!(network.downloads.len(), 2);
+    assert!(!network.downloads.contains_key(&id1));
+    assert!(!network.downloads.contains_key(&old));
+}

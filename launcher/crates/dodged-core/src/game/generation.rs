@@ -137,7 +137,7 @@ pub(super) fn materialize_releasing(
     let mut dropped_broken = Vec::new();
     let mut throttle = ProgressThrottle::start(
         "installing",
-        "Установка файлов…",
+        "Распаковка файлов на диск…",
         reused_bytes,
         total_bytes,
         progress,
@@ -325,7 +325,13 @@ fn copy_reusable_files(
         return Ok((reused, 0));
     };
     let total_bytes: u64 = payload_files.iter().map(|file| file.size).sum();
-    let mut throttle = ProgressThrottle::start("verifying", "Проверка файлов…", 0, total_bytes, progress);
+    let mut throttle = ProgressThrottle::start(
+        "verifying",
+        "Проверка файлов на диске…",
+        0,
+        total_bytes,
+        progress,
+    );
     let mut buffer = vec![0u8; 256 * 1024];
     let mut reused_bytes = 0u64;
     for (slot, file) in reused.iter_mut().zip(payload_files) {

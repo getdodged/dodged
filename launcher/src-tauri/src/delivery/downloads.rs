@@ -127,7 +127,7 @@ impl NetworkSnapshot {
         hash: ObjectHash,
         size: ObjectSize,
     ) -> u64 {
-        self.prepare_reserve(game);
+        self.prepare_reserve(game, std::iter::once(&hash));
         self.insert_reserved(game, hash, size)
     }
 
@@ -138,7 +138,8 @@ impl NetworkSnapshot {
         game: Option<GameKey>,
         items: impl IntoIterator<Item = (ObjectHash, ObjectSize)>,
     ) -> Vec<(u64, ObjectHash, ObjectSize)> {
-        self.prepare_reserve(game);
+        let items: Vec<_> = items.into_iter().collect();
+        self.prepare_reserve(game, items.iter().map(|(hash, _)| hash));
         items
             .into_iter()
             .map(|(hash, size)| {
@@ -148,12 +149,30 @@ impl NetworkSnapshot {
             .collect()
     }
 
-    fn prepare_reserve(&mut self, game: Option<GameKey>) {
+    fn prepare_reserve<'a>(
+        &mut self,
+        game: Option<GameKey>,
+        replacing: impl IntoIterator<Item = &'a ObjectHash>,
+    ) {
         if let Some(g) = game {
-            self.downloads.retain(|_, d| {
-                !(d.game == Some(g)
-                    && matches!(d.state, DownloadState::Paused | DownloadState::Failed))
-            });
+            let replacing: HashSet<String> = replacing.into_iter().map(hex::encode).collect();
+            let stale_ids: Vec<u64> = self
+                .downloads
+                .values()
+                .filter(|d| {
+                    d.game == Some(g)
+                        && (matches!(d.state, DownloadState::Paused | DownloadState::Failed)
+                            || (d.state == DownloadState::Completed && !d.retain_for_install)
+                            || (d.state != DownloadState::Downloading
+                                && !d.installing
+                                && replacing.contains(&d.hash)))
+                })
+                .map(|d| d.request_id)
+                .collect();
+            for id in stale_ids {
+                self.downloads.remove(&id);
+                self.manifests.remove(&id);
+            }
         }
         self.trim_finished();
     }
@@ -508,6 +527,11 @@ impl Delivery {
         }) {
             return Ok(None);
         }
+        // `pending` is the full set of objects still missing from the library;
+        // clear all prior entries for `game` (including completed receipts kept
+        // while paused) so resuming never double-counts packs in progress totals.
+        network.downloads.retain(|_, d| d.game != Some(game));
+        network.manifests.retain(|_, (other, _)| *other != game);
         let reserved = network.reserve_batch(Some(game), pending);
         Ok(Some(reserved))
     }

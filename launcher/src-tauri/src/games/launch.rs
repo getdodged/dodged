@@ -167,16 +167,36 @@ impl Games {
         thread::spawn(move || {
             let result = (|| -> anyhow::Result<()> {
                 ensure_consent(&plan, crate::core::confirm)?;
+                anyhow::ensure!(
+                    !cancel.load(Ordering::Acquire),
+                    "game operation cancelled"
+                );
                 let account = crate::core::wallet_address();
                 crate::ton_reads::ensure_game_access(game, account.as_ref())?;
                 for dep in &resolved_deps {
+                    anyhow::ensure!(
+                        !cancel.load(Ordering::Acquire),
+                        "game operation cancelled"
+                    );
                     if let ResolvedDep::Installed(dep_key, _) = dep {
                         crate::ton_reads::ensure_game_access(*dep_key, account.as_ref())?;
                     }
                 }
+                anyhow::ensure!(
+                    !cancel.load(Ordering::Acquire),
+                    "game operation cancelled"
+                );
                 if require_seeding && !state.delivery.sharing_requested() {
                     anyhow::bail!("{}", crate::delivery::SEEDING_STOPPED_GAME);
                 }
+                crate::nvidia_profile::ensure(
+                    plan.descriptor.manifest.nvidia_shader_heap(),
+                    &cancel,
+                );
+                anyhow::ensure!(
+                    !cancel.load(Ordering::Acquire),
+                    "game operation cancelled"
+                );
                 // Counted from its start until its last process is gone (the
                 // end of this closure), with or without an SDK channel: every
                 // native window of the launcher pauses all its processes.

@@ -174,7 +174,7 @@ impl Games {
         self.operated(game, &shelf, &mut status)?;
         if self.delivery.is_install_pending(game) && status.phase == InstallPhase::ReadyToPrepare {
             status.phase = InstallPhase::Preparing;
-            status.message = Some("Установка файлов…".to_owned());
+            status.message = Some("Распаковка файлов на диск…".to_owned());
         }
         if status.download.is_some()
             || self.delivery.is_busy_installing(game)
@@ -192,11 +192,11 @@ impl Games {
         if let Some(download) = self.delivery.download_progress(game)? {
             status.message = Some(
                 if download.checking {
-                    "Проверяем загруженные файлы"
+                    "Проверка скачанных файлов на диске…"
                 } else if download.waiting_for_peers {
                     "Ищем раздающих файлы игры"
                 } else {
-                    "Скачиваем файлы игры"
+                    "Скачивание файлов из сети"
                 }
                 .into(),
             );

@@ -237,7 +237,7 @@ test("completed download remains cancellable while local verification releases i
   // One row per game: both objects of the fixture game are in it.
   const row = page.locator(".network-download-row");
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText("Проверка файлов…");
+  await expect(row).toContainText("Проверка скачанных файлов на диске…");
   await expect(row.getByRole("progressbar")).not.toHaveAttribute(
     "aria-valuenow",
   );
@@ -329,14 +329,14 @@ test("downloads page reports verifying and installing progress from installingGa
         phase: "verifying",
         completed: 0,
         total: null,
-        message: "Проверка файлов…",
+        message: "Проверка скачанных файлов на диске…",
       },
     ];
   }, KEY9);
   await page.locator("nav .nav-item").nth(2).click();
   const row = page.locator(".network-download-row");
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText("Проверка файлов…");
+  await expect(row).toContainText("Проверка скачанных файлов на диске…");
   await expect(row.locator(".network-download-state")).not.toContainText(
     "Готово",
   );

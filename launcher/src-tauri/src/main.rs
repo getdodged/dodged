@@ -17,6 +17,7 @@ mod links;
 use links::link_take;
 mod runtime;
 mod setup;
+mod nvidia_profile;
 mod startup;
 mod webview_memory;
 mod webview_privacy;
@@ -970,6 +971,13 @@ fn main() {
     if let Some(sid) = command_line.prepare_program_files {
         if let Err(error) = setup::prepare_program_files(&sid) {
             eprintln!("prepare Program Files failed: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
+    if let Some(exes) = command_line.nvidia_shader_heap {
+        if let Err(error) = nvidia_profile::apply_elevated(&exes) {
+            eprintln!("nvidia shader heap setup failed: {error:#}");
             std::process::exit(1);
         }
         return;

@@ -1061,3 +1061,50 @@ fn page_requirements_validate_plain_text_and_limits() {
         "N".repeat(MAX_REQ_NOTES_BYTES + 1).into();
     assert!(package(&long_notes, &bytes).is_err());
 }
+
+#[test]
+fn nvidia_shader_heap_validates_paths_names_uniqueness_and_content() {
+    let bytes = content(
+        vec![
+            file("launcher.exe", b"MZlauncher"),
+            file("bin/runtime/larp.exe", b"MZlarp"),
+            file("bin/alt/larp.exe", b"MZdup"),
+            file("bin/bad name.exe", b"MZspace"),
+        ],
+        vec![],
+    );
+    let mut valid = manifest_value(&bytes);
+    valid["payload"]["entrypoint"] = "launcher.exe".into();
+    valid["payload"]["nvidiaShaderHeap"] = json!(["bin/runtime/larp.exe"]);
+    let pkg = package(&valid, &bytes).unwrap();
+    assert_eq!(pkg.manifest.nvidia_shader_heap(), &["bin/runtime/larp.exe"]);
+
+    for mutate in [
+        // Missing from content.json.
+        Box::new(|v: &mut Value| {
+            v["payload"]["nvidiaShaderHeap"] = json!(["bin/runtime/missing.exe"])
+        }) as Box<dyn Fn(&mut Value)>,
+        // Duplicate basename across directories.
+        Box::new(|v: &mut Value| {
+            v["payload"]["nvidiaShaderHeap"] = json!(["bin/runtime/larp.exe", "bin/alt/larp.exe"])
+        }),
+        // Unsafe basename (contains space).
+        Box::new(|v: &mut Value| v["payload"]["nvidiaShaderHeap"] = json!(["bin/bad name.exe"])),
+        // Non-exe path.
+        Box::new(|v: &mut Value| v["payload"]["nvidiaShaderHeap"] = json!(["bin/runtime/larp.dll"])),
+        // Too many entries (> MAX_NVIDIA_SHADER_HEAP).
+        Box::new(|v: &mut Value| {
+            v["payload"]["nvidiaShaderHeap"] =
+                json!(["a.exe", "b.exe", "c.exe", "d.exe", "e.exe"])
+        }),
+        // Forbidden on launcher releases.
+        Box::new(|v: &mut Value| {
+            v["kind"] = "launcher".into();
+            v["payload"]["source"] = reference(&bytes);
+        }),
+    ] {
+        let mut bad = valid.clone();
+        mutate(&mut bad);
+        assert!(package(&bad, &bytes).is_err(), "{bad}");
+    }
+}

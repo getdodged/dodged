@@ -116,7 +116,7 @@ impl Delivery {
                                 installing_map.entry(game).or_insert_with(|| InstallingGame {
                                     game,
                                     phase: "verifying",
-                                    message: "Проверка файлов…".to_owned(),
+                                    message: "Проверка скачанных файлов на диске…".to_owned(),
                                     completed: 0,
                                     total: None,
                                     remaining_seconds: None,

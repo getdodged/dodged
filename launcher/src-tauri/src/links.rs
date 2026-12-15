@@ -46,6 +46,10 @@ pub const REPLACE_ARG: &str = "--replace";
 /// `C:\Program Files\DODGED` (+ `library\`) and grant Modify access to the
 /// installing user's SID, then exit immediately.
 pub const PREPARE_PROGRAM_FILES_ARG: &str = "--prepare-program-files=";
+/// One-shot elevated helper invoked via UAC by `nvidia_profile` to set the
+/// NVIDIA driver large shader heap bit (`0x001A_BC0F |= 0x4000_0000`) for
+/// validated game `.exe` basenames, then exit immediately.
+pub const NVIDIA_SHADER_HEAP_ARG: &str = "--nvidia-shader-heap=";
 /// Where the scheme is registered, under `HKEY_CURRENT_USER`.
 pub const CLASS_KEY: &str = r"Software\Classes\dodged";
 
@@ -74,6 +78,9 @@ pub struct CommandLine {
     pub replace: bool,
     /// Elevated one-shot setup helper target SID (`PREPARE_PROGRAM_FILES_ARG`).
     pub prepare_program_files: Option<String>,
+    /// Elevated one-shot NVIDIA shader heap helper target `.exe` basenames
+    /// (`NVIDIA_SHADER_HEAP_ARG`).
+    pub nvidia_shader_heap: Option<Vec<String>>,
 }
 
 impl CommandLine {
@@ -114,6 +121,10 @@ impl CommandLine {
                 let sid = arg.strip_prefix(PREPARE_PROGRAM_FILES_ARG)?;
                 is_user_sid(sid).then(|| sid.to_owned())
             }),
+            nvidia_shader_heap: args.iter().find_map(|arg| {
+                let list = arg.strip_prefix(NVIDIA_SHADER_HEAP_ARG)?;
+                parse_nvidia_shader_heap_list(list)
+            }),
         }
     }
 }
@@ -126,6 +137,25 @@ fn is_user_sid(sid: &str) -> bool {
             .bytes()
             .skip("S-1-5-21-".len())
             .all(|b| b.is_ascii_digit() || b == b'-')
+}
+
+/// Parses a comma-separated list of 1..=[`dodged_package::MAX_NVIDIA_SHADER_HEAP`]
+/// safe `.exe` basenames passed to `--nvidia-shader-heap=`.
+fn parse_nvidia_shader_heap_list(list: &str) -> Option<Vec<String>> {
+    if list.is_empty() {
+        return None;
+    }
+    let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for item in list.split(',') {
+        if !dodged_package::is_safe_exe_basename(item) {
+            return None;
+        }
+        if seen.insert(item.to_ascii_lowercase()) {
+            out.push(item.to_owned());
+        }
+    }
+    (!out.is_empty() && out.len() <= dodged_package::MAX_NVIDIA_SHADER_HEAP).then_some(out)
 }
 
 /// A link without its scheme: exactly `//<network>/<64 hex digits>` (a
@@ -434,5 +464,31 @@ mod tests {
         assert_eq!(registry::read(&name, ""), None);
         assert_eq!(registry::read(&command_key, ""), None);
         Ok(())
+    }
+
+    #[test]
+    fn nvidia_shader_heap_arg_is_strictly_validated_and_ignored_on_links() {
+        let parsed = CommandLine::parse(["--nvidia-shader-heap=larp.exe,Game-1.exe"], || NETWORK);
+        assert_eq!(
+            parsed.nvidia_shader_heap,
+            Some(vec!["larp.exe".to_owned(), "Game-1.exe".to_owned()])
+        );
+        for bad in [
+            "--nvidia-shader-heap=",
+            "--nvidia-shader-heap=bin/larp.exe",
+            "--nvidia-shader-heap=..\\larp.exe",
+            "--nvidia-shader-heap=larp.dll",
+            "--nvidia-shader-heap=a b.exe",
+            "--nvidia-shader-heap=a.exe,b.exe,c.exe,d.exe,e.exe",
+        ] {
+            assert_eq!(
+                CommandLine::parse([bad], || NETWORK).nvidia_shader_heap,
+                None,
+                "accepted {bad}"
+            );
+        }
+        let with_link = CommandLine::parse([&link(), "--nvidia-shader-heap=larp.exe"], || NETWORK);
+        assert_eq!(with_link.link, Some(Link::Record(key())));
+        assert_eq!(with_link.nvidia_shader_heap, None);
     }
 }

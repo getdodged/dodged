@@ -110,8 +110,8 @@ const LAYERS: [&[&str]; 12] = [
         "webview_privacy",
         "work",
     ],
-    // The self-install: over the scheme of links and the start with Windows.
-    &["setup"],
+    // The self-install and one-shot elevated host helpers over `links`.
+    &["setup", "nvidia_profile"],
     &["tray"],
     // The release rules and their book; then the proven reads of TON.
     &["releases"],

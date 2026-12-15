@@ -188,7 +188,9 @@ pub(super) fn environment(temp: &Path, inputs: &[File]) -> io::Result<Vec<u16>> 
     let mut variables = BTreeMap::new();
     // Windows needs LOCALAPPDATA to locate the AppContainer profile during
     // creation, then redirects it to that profile's isolated storage.
-    for name in ["SystemRoot", "WINDIR", "SystemDrive"] {
+    // ALLUSERSPROFILE lets GPU drivers (notably NVIDIA DRS / nvdrsdb0.bin)
+    // read machine-wide application profiles from %ALLUSERSPROFILE%\NVIDIA Corporation\Drs.
+    for name in ["SystemRoot", "WINDIR", "SystemDrive", "ALLUSERSPROFILE"] {
         if let Some(value) = std::env::var_os(name) {
             variables.insert(name, value);
         }

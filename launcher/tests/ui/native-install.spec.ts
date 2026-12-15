@@ -372,7 +372,9 @@ test("preparation shows its current stage, real counters and remaining time", as
       total: null,
     };
   });
-  await expect(region.locator(".install-phase")).toHaveText("Проверка файлов");
+  await expect(region.locator(".install-phase")).toHaveText(
+    "Проверка файлов на диске",
+  );
   await expect(region.getByRole("progressbar")).not.toHaveAttribute(
     "aria-valuenow",
   );
@@ -1118,17 +1120,20 @@ test("launch stays disabled during download, verification, byte installation, an
       remainingSeconds: 480,
       progress: {
         phase: "verifying",
-        label: "Проверка файлов…",
+        label: "Проверка файлов на диске…",
         completed: 4 * 1024 * 1024,
         total: 16 * 1024 * 1024,
         fromGame: false,
       },
     };
   });
-  await expect(panel.locator(".install-phase")).toHaveText("Проверка файлов");
+  await expect(panel.locator(".install-phase")).toHaveText(
+    "Проверка файлов на диске",
+  );
   await expect(
     panel.getByText("4,0 МиБ / 16,0 МиБ · осталось 8 мин", { exact: true }),
   ).toBeVisible();
+  await expect(panel).toContainText("повторная загрузка не идёт");
   await expect(play).toHaveCount(0);
 
   await page.evaluate(() => {
@@ -1141,17 +1146,22 @@ test("launch stays disabled during download, verification, byte installation, an
       remainingSeconds: 180,
       progress: {
         phase: "installing",
-        label: "Установка файлов…",
+        label: "Распаковка файлов на диск…",
         completed: 8 * 1024 * 1024,
         total: 16 * 1024 * 1024,
         fromGame: false,
       },
     };
   });
-  await expect(panel.locator(".install-phase")).toHaveText("Установка");
+  await expect(panel.locator(".install-phase")).toHaveText(
+    "Распаковка на диск",
+  );
   await expect(
     panel.getByText("8,0 МиБ / 16,0 МиБ · осталось 3 мин", { exact: true }),
   ).toBeVisible();
+  await expect(panel).toContainText(
+    "Загрузка из сети завершена — файлы распаковываются на диск.",
+  );
   await expect(play).toHaveCount(0);
 
   await page.evaluate(() => {

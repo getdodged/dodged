@@ -13,7 +13,10 @@ use std::{
     },
     path::{Component, Path, PathBuf, Prefix},
     ptr::{null, null_mut},
-    sync::{Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+        Mutex, OnceLock,
+    },
 };
 use windows_sys::Win32::{
     Foundation::*,
@@ -73,12 +76,14 @@ pub(super) enum Access {
     Writable,
 }
 impl Lease {
-    pub(super) fn grant(path: &Path, sid: PSID, access: Access) -> io::Result<Self> {
+    pub(super) fn grant(
+        path: &Path,
+        sid: PSID,
+        access: Access,
+        cancel: Option<&AtomicBool>,
+    ) -> io::Result<Self> {
         validate_path(path)?;
         let directory = path.is_dir();
-        if directory {
-            validate_tree(path)?;
-        }
         // An inheritable entry stays on a directory: removing it would walk
         // the whole tree again after every launch.
         let keep_on_drop = directory;
@@ -123,6 +128,23 @@ impl Lease {
                 CONTAINER_INHERIT_ACE as u8,
             )?);
         }
+        // Only walk a directory subtree when we actually need to add an
+        // inheritable ACE via `write_acl` (`SetSecurityInfo`), which is the
+        // operation that would propagate permissions through a hard link or
+        // junction. When every required ACE is already present on the pinned
+        // directory, `write_acl` is not called, so repeat launches do not walk
+        // hundreds of thousands of cached files.
+        let mut validated_tree = !directory;
+        if directory {
+            let initial_aces = read_acl(&file)?;
+            let needs_write = grants
+                .iter()
+                .any(|ace| !initial_aces.iter().any(|existing| existing == ace));
+            if needs_write {
+                validate_tree(path, cancel)?;
+                validated_tree = true;
+            }
+        }
         let mut lease = Self {
             file,
             keys: Vec::new(),
@@ -163,6 +185,11 @@ impl Lease {
             lease.keys.push(key);
         }
         if acl_dirty {
+            if !validated_tree {
+                // Defensive guard if an external process stripped the ACE
+                // between our unlocked read and acquiring `entries`.
+                validate_tree(path, cancel)?;
+            }
             if let Some(aces) = &current_aces {
                 write_acl(&lease.file, aces)?;
             }
@@ -286,14 +313,27 @@ pub(super) fn validate_path(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
+fn cancelled(cancel: Option<&AtomicBool>) -> io::Result<()> {
+    if cancel.is_some_and(|flag| flag.load(Ordering::Acquire)) {
+        return Err(io::Error::new(
+            io::ErrorKind::Interrupted,
+            "game operation cancelled",
+        ));
+    }
+    Ok(())
+}
+
 /// Checks every descendant of `root`: a link or reparse point at any depth
 /// refuses the whole tree and names the entry ([`LinkedEntry`]). Nothing
 /// stays open: the files a launch must keep unchanged are pinned by whoever
 /// verified their bytes, and the child may open its own data exclusively.
-fn validate_tree(root: &Path) -> io::Result<()> {
+fn validate_tree(root: &Path, cancel: Option<&AtomicBool>) -> io::Result<()> {
     let mut pending = vec![root.to_owned()];
+    let mut files = Vec::new();
     while let Some(directory) = pending.pop() {
+        cancelled(cancel)?;
         for entry in fs::read_dir(directory)? {
+            cancelled(cancel)?;
             let entry = entry?;
             let metadata = entry.metadata()?;
             let path = entry.path();
@@ -302,10 +342,91 @@ fn validate_tree(root: &Path) -> io::Result<()> {
             }
             if metadata.is_dir() {
                 pending.push(path);
-            } else if !metadata.is_file() || link_count(&path)? != 1 {
+            } else if !metadata.is_file() {
+                return Err(linked(path));
+            } else {
+                files.push(path);
+            }
+        }
+    }
+    if files.len() <= 64 {
+        for path in files {
+            cancelled(cancel)?;
+            if link_count(&path)? != 1 {
                 return Err(linked(path));
             }
         }
+        return Ok(());
+    }
+    let workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4)
+        .clamp(1, 8)
+        .min(files.len());
+    let next = AtomicUsize::new(0);
+    let stop = AtomicBool::new(false);
+    let first_error: Mutex<Option<io::Error>> = Mutex::new(None);
+    let files = &files;
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            let next = &next;
+            let stop = &stop;
+            let first_error = &first_error;
+            scope.spawn(move || loop {
+                if stop.load(Ordering::Acquire) {
+                    return;
+                }
+                if let Err(err) = cancelled(cancel) {
+                    stop.store(true, Ordering::Release);
+                    let mut slot = first_error
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    if slot.is_none() {
+                        *slot = Some(err);
+                    }
+                    return;
+                }
+                let start = next.fetch_add(32, Ordering::Relaxed);
+                if start >= files.len() {
+                    return;
+                }
+                let end = (start + 32).min(files.len());
+                for path in &files[start..end] {
+                    if stop.load(Ordering::Acquire) {
+                        return;
+                    }
+                    if let Err(err) = cancelled(cancel) {
+                        stop.store(true, Ordering::Release);
+                        let mut slot = first_error
+                            .lock()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner);
+                        if slot.is_none() {
+                            *slot = Some(err);
+                        }
+                        return;
+                    }
+                    let err = match link_count(path) {
+                        Ok(1) => continue,
+                        Ok(_) => linked(path.clone()),
+                        Err(err) => err,
+                    };
+                    stop.store(true, Ordering::Release);
+                    let mut slot = first_error
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    if slot.is_none() {
+                        *slot = Some(err);
+                    }
+                    return;
+                }
+            });
+        }
+    });
+    if let Some(err) = first_error
+        .into_inner()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    {
+        return Err(err);
     }
     Ok(())
 }
@@ -593,7 +714,7 @@ mod tests {
         }
         let deep = root.path().join("z").join("deep");
         fs::create_dir_all(&deep).unwrap();
-        validate_tree(root.path()).unwrap();
+        validate_tree(root.path(), None).unwrap();
         // The walk keeps nothing open: a file can be opened with no sharing.
         {
             use std::os::windows::fs::OpenOptionsExt;
@@ -607,12 +728,12 @@ mod tests {
 
         let link = deep.join("link");
         fs::hard_link(root.path().join("f00"), &link).unwrap();
-        let error = validate_tree(root.path()).unwrap_err();
+        let error = validate_tree(root.path(), None).unwrap_err();
         // Either name of the linked file refuses the tree.
         let named = linked_entry(&error).expect("hard link");
         assert!(named == link || named == root.path().join("f00"), "{error}");
         fs::remove_file(&link).unwrap();
-        validate_tree(root.path()).unwrap();
+        validate_tree(root.path(), None).unwrap();
 
         let target = tempfile::tempdir().unwrap();
         let junction = deep.join("junction");
@@ -622,9 +743,58 @@ mod tests {
             .output()
             .unwrap();
         assert!(made.status.success(), "mklink /J: {made:?}");
-        let error = validate_tree(root.path()).unwrap_err();
+        let error = validate_tree(root.path(), None).unwrap_err();
         assert_eq!(linked_entry(&error), Some(junction.as_path()), "{error}");
         fs::remove_dir(&junction).unwrap();
+    }
+
+    #[test]
+    fn validate_tree_respects_cancel() {
+        let root = tempfile::tempdir().unwrap();
+        for index in 0..80 {
+            fs::write(root.path().join(format!("f{index:03}")), b"x").unwrap();
+        }
+        let cancel = AtomicBool::new(true);
+        let error = validate_tree(root.path(), Some(&cancel)).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::Interrupted);
+    }
+
+    #[test]
+    fn grant_skips_tree_walk_when_ace_present_but_validates_before_new_grant() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("saves");
+        fs::create_dir(&dir).unwrap();
+        let first_sid = super::super::LocalSid::parse("S-1-15-2-1-2-3-4-5-6-11").unwrap();
+        let second_sid = super::super::LocalSid::parse("S-1-15-2-1-2-3-4-5-6-12").unwrap();
+
+        // First grant writes the ACE onto `dir`.
+        drop(Lease::grant(&dir, first_sid.0, Access::Writable, None).unwrap());
+
+        // Add a hard link afterwards: re-granting the same SID does not touch
+        // the DACL (`write_acl` is not called), so it succeeds without walking
+        // the directory tree.
+        fs::write(dir.join("a.dat"), b"x").unwrap();
+        fs::hard_link(dir.join("a.dat"), dir.join("b.dat")).unwrap();
+        drop(Lease::grant(&dir, first_sid.0, Access::Writable, None).unwrap());
+
+        // Granting a different SID WOULD write a new inheritable ACE, so
+        // `validate_tree` must refuse the hard link before touching the DACL.
+        let error = Lease::grant(&dir, second_sid.0, Access::Writable, None)
+            .err()
+            .expect("new SID grant must refuse hard link");
+        assert!(linked_entry(&error).is_some(), "{error}");
+
+        let sid_bytes = unsafe {
+            std::slice::from_raw_parts(
+                second_sid.0.cast::<u8>(),
+                GetLengthSid(second_sid.0) as usize,
+            )
+        };
+        let aces = read_acl(&open_pinned(&dir, false, true).unwrap()).unwrap();
+        assert!(
+            !aces.iter().any(|ace| ace.get(8..) == Some(sid_bytes)),
+            "refused grant must not write ACE"
+        );
     }
 
     /// S5: a finished preparer loses its write entry on the output directory
@@ -641,8 +811,8 @@ mod tests {
         // Synthetic test SIDs: no installed profile or real account is touched.
         let preparer = super::super::LocalSid::parse("S-1-15-2-1-2-3-4-5-6-7").unwrap();
         let game = super::super::LocalSid::parse("S-1-15-2-7-6-5-4-3-2-1").unwrap();
-        drop(Lease::grant(&output, game.0, Access::Data).unwrap());
-        drop(Lease::grant(&output, preparer.0, Access::Writable).unwrap());
+        drop(Lease::grant(&output, game.0, Access::Data, None).unwrap());
+        drop(Lease::grant(&output, preparer.0, Access::Writable, None).unwrap());
         let file = output.join("made-by-preparer.bin");
         fs::write(&file, b"output").unwrap();
         let of = |sid: PSID, aces: &[Vec<u8>]| {
@@ -683,8 +853,8 @@ mod tests {
         let mut stale = original.clone();
         stale.insert(0, ace.clone());
         write_acl(&file, &stale).unwrap();
-        let a = Lease::grant(&path, sid.0, Access::Code).unwrap();
-        let b = Lease::grant(&path, sid.0, Access::Code).unwrap();
+        let a = Lease::grant(&path, sid.0, Access::Code, None).unwrap();
+        let b = Lease::grant(&path, sid.0, Access::Code, None).unwrap();
         drop(a);
         assert_eq!(
             read_acl(&file)
@@ -719,7 +889,7 @@ mod tests {
         fs::create_dir(&staging).unwrap();
 
         let net_sid = super::super::LocalSid::parse("S-1-15-2-1-2-3-4-5-6-8").unwrap();
-        drop(Lease::grant(&store, net_sid.0, Access::Writable).unwrap());
+        drop(Lease::grant(&store, net_sid.0, Access::Writable, None).unwrap());
 
         let src = publish.join("sample.pack");
         fs::write(&src, b"pack-bytes").unwrap();
@@ -762,12 +932,12 @@ mod tests {
 
         let net_sid = super::super::LocalSid::parse("S-1-15-2-1-2-3-4-5-6-8").unwrap();
         let game_sid = super::super::LocalSid::parse("S-1-15-2-1-2-3-4-5-6-9").unwrap();
-        drop(Lease::grant(&common, net_sid.0, Access::Data).unwrap());
+        drop(Lease::grant(&common, net_sid.0, Access::Data, None).unwrap());
 
         let stage = work.join("release-stage");
         let stage_files = stage.join("files");
         fs::create_dir_all(&stage_files).unwrap();
-        drop(Lease::grant(&stage_files, game_sid.0, Access::Code).unwrap());
+        drop(Lease::grant(&stage_files, game_sid.0, Access::Code, None).unwrap());
         fs::write(stage_files.join("data.bin"), b"payload").unwrap();
 
         let generation = releases.join("abc123");

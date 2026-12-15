@@ -1802,7 +1802,8 @@ fn own_native_fixture_prepares_launches_repairs_and_keeps_saves() {
 
 /// S7: what a game leaves behind cannot break its next launch without a
 /// word. Temp is emptied before every launch, links included and never
-/// followed; a link in the saves refuses the launch and names its path.
+/// followed; a pre-existing link in saves before the sandbox ACE is granted
+/// refuses the launch and names its path.
 #[test]
 #[ignore = "build own byoa_fixture example; run explicitly"]
 fn links_left_by_a_game_do_not_silently_break_its_next_launch() {
@@ -1817,25 +1818,26 @@ fn links_left_by_a_game_do_not_silently_break_its_next_launch() {
     fs::write(temporary.join("a.tmp"), b"left over").unwrap();
     fs::hard_link(temporary.join("a.tmp"), temporary.join("b.tmp")).unwrap();
     crate::tests::junction(&temporary.join("junction"), outside.path());
-    let mut running = fixture.launch(&prepared.key).unwrap();
-    let _sdk = running.take_sdk();
-    running.kill().unwrap();
-    drop(running);
-    assert_eq!(fs::read_dir(&temporary).unwrap().count(), 0);
-    assert_eq!(
-        fs::read(outside.path().join("kept.txt")).unwrap(),
-        b"not the game's"
-    );
 
+    // Pre-existing hard link in saves before the ACE is granted: `validate_tree`
+    // must refuse before `write_acl` can propagate permissions through it.
     fs::write(saves.join("save.dat"), b"progress").unwrap();
     fs::hard_link(saves.join("save.dat"), saves.join("save-link.dat")).unwrap();
     let error = format!("{:#}", fixture.launch(&prepared.key).err().unwrap());
     assert!(error.contains("Запуску мешает ссылка"), "{error}");
     assert!(error.contains("save"), "{error}");
     assert!(!error.contains(r"\\?\"), "{error}");
+    assert_eq!(fs::read_dir(&temporary).unwrap().count(), 0);
+    assert_eq!(
+        fs::read(outside.path().join("kept.txt")).unwrap(),
+        b"not the game's"
+    );
+
     fs::remove_file(saves.join("save-link.dat")).unwrap();
     let mut running = fixture.launch(&prepared.key).unwrap();
+    let _sdk = running.take_sdk();
     running.kill().unwrap();
+    drop(running);
     assert_eq!(fs::read(saves.join("save.dat")).unwrap(), b"progress");
 }
 

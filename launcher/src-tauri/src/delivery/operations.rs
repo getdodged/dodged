@@ -516,7 +516,7 @@ impl Delivery {
                     super::InstallingGame {
                         game,
                         phase: "installing",
-                        message: "Установка файлов…".to_owned(),
+                        message: "Распаковка файлов на диск…".to_owned(),
                         completed: 0,
                         total: None,
                         remaining_seconds: None,
@@ -535,7 +535,7 @@ impl Delivery {
                 (
                     "verifying",
                     own_progress.map_or_else(
-                        || "Проверка файлов…".to_owned(),
+                        || "Проверка файлов на диске…".to_owned(),
                         |progress| progress.label.clone(),
                     ),
                 )
@@ -546,7 +546,7 @@ impl Delivery {
                     "installing"
                 };
                 let message = own_progress.map_or_else(
-                    || "Установка файлов…".to_owned(),
+                    || "Распаковка файлов на диск…".to_owned(),
                     |progress| progress.label.clone(),
                 );
                 (phase, message)

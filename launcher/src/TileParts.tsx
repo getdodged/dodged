@@ -136,7 +136,10 @@ export function gameState(
   if (transfer.installing)
     return {
       kind: "progress",
-      text: t(transfer.installingEntry?.message ?? "Проверка файлов…"),
+      text: t(
+        transfer.installingEntry?.message ??
+          "Проверка скачанных файлов на диске…",
+      ),
       percent: transfer.percent,
       installing: true,
     };

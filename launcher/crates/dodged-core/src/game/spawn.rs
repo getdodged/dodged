@@ -304,14 +304,23 @@ pub(super) fn native_args(
     Ok(args)
 }
 
-/// Starts the process of `spec` (`SandboxSpec::preparer` or `::game`), a
-/// game with its SDK `channel`.
-pub(super) fn spawn_native(
+/// Prepares the sandbox (profile, SID, ACL grants) outside the launcher's
+/// native-window gate so filesystem/ACL work never blocks dialogs and honours
+/// `cancel`.
+pub(super) fn prepare_native(
     spec: dodged_roles::sandbox::SandboxSpec,
+    cancel: &AtomicBool,
+) -> Result<dodged_roles::sandbox::PreparedSandbox> {
+    dodged_roles::sandbox::prepare(spec, Some(cancel)).map_err(start_error)
+}
+
+/// Starts a prepared sandbox process, a game with its SDK `channel`.
+pub(super) fn spawn_prepared(
+    prepared: dodged_roles::sandbox::PreparedSandbox,
     channel: Option<&Channel>,
 ) -> Result<dodged_roles::sandbox::SandboxProcess> {
     let channels = channel.map(std::slice::from_ref).unwrap_or(&[]);
-    dodged_roles::sandbox::spawn_with_channels(spec, channels).map_err(start_error)
+    prepared.spawn_with_channels(channels).map_err(start_error)
 }
 /// The launcher's text for a start the sandbox refused. Only two reasons get
 /// words of their own; any other error keeps its text.

@@ -636,7 +636,7 @@ pub fn pregrant_directory(profile_name: &str, path: &Path, code: bool) -> io::Re
     } else {
         acl::Access::Data
     };
-    let _lease = acl::Lease::grant(path, sid.0, access)?;
+    let _lease = acl::Lease::grant(path, sid.0, access, None)?;
     Ok(())
 }
 
@@ -664,12 +664,24 @@ pub fn delete_profile(profile_name: &str) -> io::Result<()> {
     Ok(())
 }
 
-/// [`spawn`] plus the child ends of [`channel`]s in the explicit handle list.
-pub fn spawn_with_channels(spec: SandboxSpec, channels: &[Channel]) -> io::Result<SandboxProcess> {
+/// Validated AppContainer profile, SID, and NTFS ACL leases ready to spawn a
+/// process. Preparing this before taking the launcher's native-window gate
+/// keeps filesystem/ACL work from blocking UI dialogs and lets cancellation
+/// stop before `CreateProcessW`.
+pub struct PreparedSandbox {
+    spec: SandboxSpec,
+    active_profile: ActiveProfile,
+    sid: AppSid,
+    grants: Vec<acl::Lease>,
+}
+
+/// Validates `spec`, creates or resolves the AppContainer profile, and applies
+/// all required NTFS ACL leases (honouring `cancel` during any tree check).
+pub fn prepare(
+    spec: SandboxSpec,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+) -> io::Result<PreparedSandbox> {
     validate_spec(&spec)?;
-    if channels.len() > 4 {
-        return Err(invalid("too many sandbox channels"));
-    }
     let active_profile = ActiveProfile::acquire(&spec.profile_name)?;
     let sid = AppSid::create(&spec.profile_name)
         .map_err(|e| io::Error::new(e.kind(), format!("AppContainer profile: {e}")))?;
@@ -685,15 +697,55 @@ pub fn spawn_with_channels(spec: SandboxSpec, channels: &[Channel]) -> io::Resul
         (&spec.writable, acl::Access::Writable, "writable"),
     ] {
         for path in paths {
-            grants.push(acl::Lease::grant(path, sid.0, access).map_err(|e| {
-                // A link keeps its type: the caller names its path to the player.
-                if linked_entry(&e).is_some() {
+            grants.push(acl::Lease::grant(path, sid.0, access, cancel).map_err(|e| {
+                // A link or cancellation keeps its type for the caller.
+                if linked_entry(&e).is_some() || e.kind() == io::ErrorKind::Interrupted {
                     return e;
                 }
                 io::Error::new(e.kind(), format!("{what} sandbox grant: {e}"))
             })?);
         }
     }
+    Ok(PreparedSandbox {
+        spec,
+        active_profile,
+        sid,
+        grants,
+    })
+}
+
+impl PreparedSandbox {
+    /// Spawns the prepared sandbox process with `channels` in the explicit
+    /// handle list.
+    pub fn spawn_with_channels(self, channels: &[Channel]) -> io::Result<SandboxProcess> {
+        if channels.len() > 4 {
+            return Err(invalid("too many sandbox channels"));
+        }
+        let Self {
+            spec,
+            active_profile,
+            sid,
+            grants,
+        } = self;
+        spawn_prepared(spec, active_profile, sid, grants, channels)
+    }
+}
+
+/// [`spawn`] plus the child ends of [`channel`]s in the explicit handle list.
+pub fn spawn_with_channels(spec: SandboxSpec, channels: &[Channel]) -> io::Result<SandboxProcess> {
+    if channels.len() > 4 {
+        return Err(invalid("too many sandbox channels"));
+    }
+    prepare(spec, None)?.spawn_with_channels(channels)
+}
+
+fn spawn_prepared(
+    spec: SandboxSpec,
+    active_profile: ActiveProfile,
+    sid: AppSid,
+    grants: Vec<acl::Lease>,
+    channels: &[Channel],
+) -> io::Result<SandboxProcess> {
 
     let capabilities = capability_sids(spec.network)
         .into_iter()

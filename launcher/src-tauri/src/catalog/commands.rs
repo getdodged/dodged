@@ -223,8 +223,11 @@ pub async fn catalog_open_page(
     let state = state.inner().clone();
     blocking(move || {
         expire(&state);
-        open_page(&state, game_key);
-        Ok::<_, String>(page(&state, game_key))
+        state.locked().opened_pages.insert(game_key);
+        let current = page(&state, game_key);
+        let bg = state.clone();
+        std::thread::spawn(move || open_page(&bg, game_key));
+        Ok::<_, String>(current)
     })
     .await
 }

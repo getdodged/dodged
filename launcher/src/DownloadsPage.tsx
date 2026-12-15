@@ -152,7 +152,7 @@ export default function DownloadsPage({
                 const waiting = state === "failed" && network.downloads(key);
                 const installLabel = installEntry
                   ? t(installEntry.message)
-                  : t("Проверка файлов…");
+                  : t("Проверка скачанных файлов на диске…");
                 const rate =
                   state === "downloading" &&
                   downloadingRows === 1 &&

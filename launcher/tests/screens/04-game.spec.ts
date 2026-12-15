@@ -380,7 +380,7 @@ shots("04-game", [
         total: null,
       },
     }),
-    steps: phase("Проверка файлов"),
+    steps: phase("Проверка файлов на диске"),
   },
   {
     name: "04-game-27-prepare-error",

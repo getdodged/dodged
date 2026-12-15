@@ -246,7 +246,9 @@ export function ProgressLine({
 /** The download of a game's files as `ProgressLine`: «293 МиБ / 734 МиБ · 1,8 МиБ/с · осталось 4 мин». */
 export function DownloadProgress({ status }: { status: api.GameStatus }) {
   const download = status.download;
-  const label = status.message ?? t("Ожидаем начала загрузки файлов игры");
+  const label = status.message
+    ? t(status.message)
+    : t("Ожидаем начала загрузки файлов игры");
   if (!download) {
     if (status.downloadPaused) {
       return (
@@ -417,7 +419,11 @@ export default function NetworkGameInstall({
     readyToPrepare: t("Готово к установке"),
     held: t("Релиз на проверке"),
     preparing:
-      progress?.phase === "verifying" ? t("Проверка файлов") : t("Установка"),
+      progress?.phase === "verifying"
+        ? t("Проверка файлов на диске")
+        : progress?.phase === "installing"
+          ? t("Распаковка на диск")
+          : t("Установка"),
     ready: t("Готово"),
     error: t("Ошибка установки"),
     launchError: t("Ошибка запуска"),
@@ -613,6 +619,13 @@ export default function NetworkGameInstall({
       {status.phase === "downloading" && (
         <div className="install-transfer">
           <DownloadProgress status={status} />
+          {status.download?.checking && (
+            <p className="field-note">
+              {t(
+                "Загрузка из сети завершена — проверяем скачанные файлы перед распаковкой.",
+              )}
+            </p>
+          )}
           {status.download?.waitingForPeers && (
             <p className="field-note">
               {t(
@@ -715,8 +728,11 @@ export default function NetworkGameInstall({
       {(busy || preparing || launching) && (
         <ProgressLine
           label={
-            status.message ??
-            (preparing ? t("Установка файлов…") : t("Проверка файлов…"))
+            status.message
+              ? t(status.message)
+              : progress?.phase === "verifying" || !preparing
+                ? t("Проверка файлов на диске…")
+                : t("Распаковка файлов на диск…")
           }
           value={[
             counted
@@ -738,6 +754,21 @@ export default function NetworkGameInstall({
           total={counted ? progress!.total : null}
         />
       )}
+      {preparing &&
+        !progress?.fromGame &&
+        (progress?.phase === "installing" ||
+          progress?.phase === "verifying" ||
+          progress == null) && (
+          <p className="field-note">
+            {progress?.phase === "verifying"
+              ? t(
+                  "Проверяем целостность файлов на диске — повторная загрузка не идёт.",
+                )
+              : t(
+                  "Загрузка из сети завершена — файлы распаковываются на диск.",
+                )}
+          </p>
+        )}
       {!busy &&
         !preparing &&
         !launching &&

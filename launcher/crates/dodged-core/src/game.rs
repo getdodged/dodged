@@ -39,8 +39,8 @@ use dodged_roles::sandbox::{JobProcesses, SandboxSpec};
 use generation::materialize;
 use generation::{materialize_releasing, verify_ready, verify_tree, Check};
 use spawn::{
-    child_log, fresh_log, game_failure, native_args, sdk_channel, sdk_ends, spawn_native,
-    wait_cancel,
+    child_log, fresh_log, game_failure, native_args, prepare_native, sdk_channel, sdk_ends,
+    spawn_prepared, wait_cancel,
 };
 
 /// The two AppContainer profiles of a game, each its own SID: the game
@@ -407,9 +407,14 @@ pub fn prepare_releasing(
             spec.args = native_args(context_path, None)?;
             spec.read_inputs = input_handles(&sources)?;
             (spec.stdout, spec.stderr) = (Some(stdout_file), Some(stderr_file));
-            let (mut spec, mut child) = (Some(spec), None);
+            let prepared_sandbox = prepare_native(spec, cancel)?;
+            cancelled(cancel)?;
+            let (mut prepared_sandbox, mut child) = (Some(prepared_sandbox), None);
             start(&mut || {
-                let spawned = spawn_native(spec.take().context("the preparer starts once")?, None)?;
+                let spawned = spawn_prepared(
+                    prepared_sandbox.take().context("the preparer starts once")?,
+                    None,
+                )?;
                 let processes = spawned.processes()?;
                 child = Some(spawned);
                 Ok(processes)
@@ -683,10 +688,12 @@ pub fn launch(
         spec.args = native_args(process_paths::file(&context_path)?, player_log)?;
         spec.read_inputs = input_handles(&sources)?;
         (spec.stdout, spec.stderr) = (Some(stdout), Some(stderr));
-        let (mut spec, mut child) = (Some(spec), None);
+        let prepared_sandbox = prepare_native(spec, cancel)?;
+        cancelled(cancel)?;
+        let (mut prepared_sandbox, mut child) = (Some(prepared_sandbox), None);
         start(&mut || {
-            let spec = spec.take().context("the game starts once")?;
-            let spawned = spawn_native(spec, Some(&channel))?;
+            let prepared_sandbox = prepared_sandbox.take().context("the game starts once")?;
+            let spawned = spawn_prepared(prepared_sandbox, Some(&channel))?;
             let processes = spawned.processes()?;
             child = Some(spawned);
             Ok(processes)

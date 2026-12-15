@@ -19,6 +19,9 @@ pub const BYOA: &str = "byoa/1";
 /// (up to [`MAX_USES`] other records mounted read-only into the game sandbox).
 pub const DEPS: &str = "deps/1";
 pub const MAX_USES: usize = 4;
+/// Maximum number of game executables that may request the NVIDIA large shader
+/// heap driver profile bit (`payload.nvidiaShaderHeap`).
+pub const MAX_NVIDIA_SHADER_HEAP: usize = 4;
 /// The one label of the showcase (§6): unacceptable content. The record goes
 /// to the end with the mark; nothing is hidden or blocked. Self labels share
 /// the vocabulary.
@@ -240,6 +243,12 @@ pub struct GamePayload {
     /// this game runs.
     #[serde(default, skip_serializing_if = "Vec::is_empty", with = "uses_hex")]
     pub uses: Vec<Hash>,
+    /// Optional: up to [`MAX_NVIDIA_SHADER_HEAP`] relative paths inside `files/`
+    /// of `.exe` binaries whose NVIDIA driver profile needs the large shader
+    /// heap bit (`0x001A_BC0F |= 0x4000_0000`). The launcher configures the
+    /// driver profile itself without ever elevating game code.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub nvidia_shader_heap: Vec<String>,
 }
 
 /// `payload.uses`: list of 64-hex `GameKey`s, never zero.
@@ -445,6 +454,13 @@ impl Manifest {
         self.game().map_or(&[], |game| game.uses.as_slice())
     }
 
+    /// `payload.nvidiaShaderHeap`: relative `.exe` paths inside `files/` whose
+    /// NVIDIA driver profile needs the large shader heap bit.
+    pub fn nvidia_shader_heap(&self) -> &[String] {
+        self.game()
+            .map_or(&[], |game| game.nvidia_shader_heap.as_slice())
+    }
+
     /// True when this is a data-only game package (`deps/1`, no `entrypoint`).
     pub fn is_data_only(&self) -> bool {
         self.game().is_some_and(|game| game.entrypoint.is_none())
@@ -529,6 +545,7 @@ impl Manifest {
                         !native
                             && !byoa
                             && game.uses.is_empty()
+                            && game.nvidia_shader_heap.is_empty()
                             && game.prepare.is_none()
                             && game.original_assets.is_none()
                             && page.attribution.is_none(),
@@ -550,6 +567,10 @@ impl Manifest {
                         "a launcher cannot require {DEPS}"
                     );
                     ensure!(
+                        game.nvidia_shader_heap.is_empty(),
+                        "a launcher cannot declare payload.nvidiaShaderHeap"
+                    );
+                    ensure!(
                         game.source.is_some(),
                         "a launcher names its sources in payload.source"
                     );
@@ -569,6 +590,23 @@ impl Manifest {
                     ensure!(seen_uses.insert(*dep), "duplicate dependency in payload.uses");
                 }
                 validate_executable(entrypoint)?;
+                ensure!(
+                    game.nvidia_shader_heap.len() <= MAX_NVIDIA_SHADER_HEAP,
+                    "more than {MAX_NVIDIA_SHADER_HEAP} entries in payload.nvidiaShaderHeap"
+                );
+                let mut seen_nv_exes = HashSet::new();
+                for exe in &game.nvidia_shader_heap {
+                    validate_executable(exe)?;
+                    let basename = exe.rsplit('/').next().unwrap_or(exe);
+                    ensure!(
+                        is_safe_exe_basename(basename),
+                        "nvidiaShaderHeap executable name must be simple ASCII .exe: {exe:?}"
+                    );
+                    ensure!(
+                        seen_nv_exes.insert(basename.to_ascii_lowercase()),
+                        "duplicate executable name in payload.nvidiaShaderHeap: {basename:?}"
+                    );
+                }
                 ensure!(
                     byoa == game.original_assets.is_some(),
                     "{BYOA} and originalAssets go together"
@@ -633,6 +671,22 @@ fn image_ref(image: &ObjectRef) -> Result<()> {
     Ok(())
 }
 
+/// Strict check for a bare `.exe` filename used in `payload.nvidiaShaderHeap`
+/// and the elevated `--nvidia-shader-heap=` helper argument: ASCII letters,
+/// digits, `.`, `-`, `_`, 5..=64 bytes, ending with `.exe`, no leading `.`/`-`,
+/// and no `..`.
+pub fn is_safe_exe_basename(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    (5..=64).contains(&bytes.len())
+        && !name.starts_with('.')
+        && !name.starts_with('-')
+        && !name.contains("..")
+        && name.to_ascii_lowercase().ends_with(".exe")
+        && bytes
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
 fn validate_executable(path: &str) -> Result<()> {
     validate_relative_path(path)?;
     ensure!(
@@ -669,6 +723,11 @@ impl Package {
             .map(|p| ("entrypoint", p))
             .into_iter()
             .chain(game.prepare.as_ref().map(|p| ("preparer", &p.entrypoint)))
+            .chain(
+                game.nvidia_shader_heap
+                    .iter()
+                    .map(|p| ("nvidiaShaderHeap", p)),
+            )
         {
             let file = self
                 .content
